@@ -915,9 +915,32 @@ vár, közben csak eladó fejlesztést tud venni). Az "első merge 1 mp" azért 
 - **Csak angol szöveg** (döntés 2026-11-15).
 - Még nincs: Quest panel (9. perc) – a 8. fejezettel.
 
+### Voxel sütők és tojások (2026-12-13) – ✅ Studióban tesztelve
+- A schnitzeleket és ritkaságaikat Balázs készítette (a fő place-ben élnek); a **15 sütőt** (Voxel biblia 7.2) és az **5 tojást** mi csináltuk.
+- **Generátor:** `tools/voxel/` (sima Python, csomag nélkül): `vox.py` (paletta, voxel modell, greedy meshing, GLB + paletta PNG), `eggs.py`, `ovens.py` (a modellek kódból), `build.py` (`python tools/voxel/build.py all` → `assets/models/eggs.glb`, `ovens.glb` + manifest), `render_preview.py` (Blender előnézet), `export_luau.py` (→ `Config/VoxelModels.luau`).
+- **Szabályok:** 1 közös paletta textúra (`T_Palette_Voxel.png`, 256×256), flat shading, sötétebb alj/él, világosabb tető; a világító részek (`!` kód) külön Neon mesh, az üveg (`~` kód) külön átlátszó mesh. Sütő: 0,15 stud/voxel (32 voxel = 4,8 stud, max 6 stud széles), tojás: 0,2 stud/voxel. Mesh-enként 1,8–5,6 ezer háromszög.
+- **Feltöltés:** Open Cloud (YouCsabiYou fiók), a paletta Image, a két GLB Model asset; a mesh ID-k és a részek eltolása `assets/models/roblox_ids.json`-ban (Studióból kiolvasva). A Roblox importer a modell elejét a mesh −Z oldalára forgatja.
+- **Játékban:** `Shared/VoxelModel.luau` futásidőben rakja össze (`AssetService:CreateMeshPartAsync`, mesh-enként egyszer, utána klón), így git-tel megy át a fő place-be is, nem kell a place-be menteni semmit. A sütő/tojás egy tartó Part (ütköző, feliratok, promptok), méret = a modell befoglaló doboza; amíg tölt (vagy ha nem sikerül), a régi színes helyőrző látszik. A szerver induláskor előtölti a sütőket.
+- A tér tojásai lassan forognak, a Lv14 klopfolója lebegve pörög (`Controllers/VoxelSpinController.luau`, csak kliens). A Golden Egg (Robux tojás) modellje is kész (`Egg_05_Golden`), de még nincs a világban.
+- **Fő place:** ha más fiók vagy csoport a tulajdonosa, a meshek betöltéséhez jogosultság kellhet; ilyenkor az ottani tulajdonos töltse fel újra a GLB-ket, és frissítse a `roblox_ids.json`-t (lásd `export_luau.py`).
+
+### Voxel telek elemek (2026-12-13) – ✅ Studióban tesztelve
+- **Modellek** (`tools/voxel/plot.py`, Voxel biblia 9–10.): futószalag (egyenes 4 stud, vég motorházzal, középső csomópont, csúszda vég), gyűjtőtálca (10 × 7, sütőpapírral), sütő slot talapzat (sárga-fekete szegély), Merge Pad (mályva, neon perem, "MERGE" felirat, keresztbe tett klopfolók), rálépős gomb (szürke foglalat + párna), pénz raklap (Cash pad), Drop Off asztal (kockás abrosz, alul polc tányérokkal és citromos ládával). A méretek a `Config.Plot`-hoz igazodnak.
+- **Paletta:** új színek a végére (pénzzöld J01–J03, mályva O01–O03), a paletta újra fel lett töltve (a régi cellák nem mozdultak).
+- **Bekötés (`PlotBuilder`):** a szürke dobozok maradnak ütközőnek és a feliratok gazdájának, a modell rájuk kerül (`VoxelModel.attach`). A futószalag 25 elemből áll (`VoxelModel.create`). A gombok párnája (`Tint` rész) a pad színét és anyagát követi, így a Next Generation gomb továbbra is sárga neonra vált. A 7 × 7 és 8 × 8 gombok arányosan nagyobbak. A zárolt slotok rejtve (`VoxelModel.setVisible`). Az asztal a padlón áll, a lapja maradt az ütköző (a halom ugyanott van).
+- **Szalag nyilak:** félátlátszó fehér nyíl textúra a gumiszalagon, a kliens görgeti a szalag sebességével (`Controllers/ConveyorScrollController.luau`). A Top lapon a textúra a Part −X irányába mutat, ezt Studióban mértük.
+- Még hátra (biblia): díszletek (klopfoló, fakanál, szakácssapka, tányér, citrom, menütábla, olajos hordó, morzsás zsák), 23 pet / chef.
+
+### Pult fokozatok és telek kinézet (2026-12-13) – ✅ Studióban tesztelve
+- **Pult (`tools/voxel/counters.py`, Voxel biblia 8.):** 5 fokozat, mindegyik 16 stud széles, kétoldalas felirattal (a vevők és a játékos is olvassa): 1. fa stand piros-fehér ponyvával, 2. rózsaszín büfé kioszk felhajtott ablakokkal és sütővel, 3. bisztró téglával, zöld ponyvával, izzósorral és üveg vitrinnel, 4. bécsi kávéház sötét fával, márvány pulttal, csillárral, réz kávégéppel, 5. drive-in neon "DRIVE IN" felirattal és forgó óriás schnitzel táblával.
+- **Szint → fokozat:** `Config.Sell.Counter.Stages = {1, 3, 6, 10, 15}`, `Formulas.counterStage(level)`. A biblia 1/10/25/50/100 szintjei a duplázódó XP mellett elérhetetlenek lettek volna (a 15. szint már kb. 1,6 millió eladott schnitzel). A szürke pult doboz marad ütközőnek, a modell szintlépéskor cserélődik (`PlotBuilder.setCounterStage`), a felirat és a szintlépés felugró szöveg a modell magasságához igazodik.
+- **`VoxelModel.attach`:** másik modellel újrahívva lecseréli a régit (a régi addig látszik, amíg az új betöltődik), azonos modellel nem csinál semmit. Új opció: `keepHolder` (a tartó látszik tovább, pl. a tábla a keretben).
+- **Telek:** pixel art textúrák (4×-es nagyítás, éles fugák): homokszínű kockás csempe a padlón morzsákkal, terrakotta csempe a sütő platform tetején, fehér metrócsempe piros sávval és acél peremmel a platform oldalfalain. Új modellek (`plot.py`): tulajdonos tábla oszlopon schnitzel képpel, fa keret a generáció táblának és a ritkaság táblának, zöld szőtt szőnyeg párnákkal a chef pihenőn. Kerítés nincs, hogy ne zárjon el utat.
+- **Javítások playtest után:** (1) a sütő modellek nem jelentek meg, mert a sütő Part a telekre kerülés előtt kapja a modellt, és a csere-logika ezt kihagyta (`VoxelModel.attach` most szülő nélküli tartóval is épít). (2) A slot talapzat a platformba volt süllyesztve, csak 0,04 stud lógott ki, ami messziről / lapos szögből eltűnt vagy félig kilógónak látszott: most a platformon áll, a sütők 0,38 studdal feljebb, a talapzaton. (3) A voxel meshek `RenderFidelity = Precise`-szel töltődnek (az Automatic távolról szétszedte a vékony lapokat). (4) A gombok párnája nem Neon többé (túl rikító volt), a Next Generation gomb csak a színével jelzi, ha lehet váltani.
+
 ### Későbbre hagyva
 - Lásd fent: "Mit tudnánk még csinálni" (a mi listánk) és "Nem a mi feladatunk / most nem kell" (6., 4.4, 7. fejezet, modellek).
 
 ---
 
-*Utolsó frissítés: 2026-11-16*
+*Utolsó frissítés: 2026-12-13*

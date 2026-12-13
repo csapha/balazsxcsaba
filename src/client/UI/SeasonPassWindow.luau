@@ -43,9 +43,19 @@ local REVEAL_BATCH = 3
 
 local SeasonPassWindow = {}
 
-type Pass = { season: number, xp: number, premium: boolean, free: number, paid: number, day: number, merges: number, eggs: number }
+type Pass = {
+	season: number,
+	xp: number,
+	premium: boolean,
+	free: number,
+	paid: number,
+	day: number,
+	merges: number,
+	eggs: number,
+}
 
-local EMPTY: Pass = { season = PassConfig.Season.Id, xp = 0, premium = false, free = 0, paid = 0, day = 0, merges = 0, eggs = 0 }
+local EMPTY: Pass =
+	{ season = PassConfig.Season.Id, xp = 0, premium = false, free = 0, paid = 0, day = 0, merges = 0, eggs = 0 }
 
 -- This season's pass (the server resets an older season's data on its next tick; until then it reads as empty).
 function SeasonPassWindow.pass(): Pass
@@ -172,7 +182,8 @@ local function rewardColor(reward: any): Color3
 end
 
 -- One reward card. state: "claimed" | "ready" | "locked"; dimmed: a Premium reward without Premium.
--- spin: the window's single turning value (0..360) for the claimable cards' sunburst. No pulsing (decision 2026-11-16).
+-- spin: the window's single turning value (0..360) for the claimable cards' sunburst and the Premium crowns' sway
+-- (phase: the sway's offset). No pulsing (decision 2026-11-16).
 local function rewardCard(props: {
 	reward: any,
 	premium: boolean,
@@ -180,6 +191,7 @@ local function rewardCard(props: {
 	dimmed: () -> boolean,
 	next: () -> boolean,
 	spin: () -> number,
+	phase: number,
 	onClaim: () -> (),
 	big: boolean,
 }): Frame
@@ -197,7 +209,12 @@ local function rewardCard(props: {
 	end, 0.25, 0.6)
 	local punch, kick = Parts.animated(1)
 	local stamp, play = Parts.animated(if Vide.untrack(state) == "claimed" then 1 else 0)
-	local burstLayer = create "Frame" { Name = "Burst", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 9 } :: Frame
+	local burstLayer = create("Frame")({
+		Name = "Burst",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 9,
+	}) :: Frame
 	local previous = Vide.untrack(state)
 	Vide.effect(function()
 		local current = state()
@@ -218,22 +235,32 @@ local function rewardCard(props: {
 	end)
 
 	local iconY = 0.47
-	return create "Frame" {
+	return create("Frame")({
 		Name = if props.premium then "Premium" else "Free",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		-- halo while it can be claimed
-		create "ImageLabel" {
-			Name = "Halo", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, 34, 1, 34), BackgroundTransparency = 1, Image = Ui.Textures.Soft,
-			ImageColor3 = Theme.Palettes.Yellow.light, Visible = ready,
+		create("ImageLabel")({
+			Name = "Halo",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(1, 34, 1, 34),
+			BackgroundTransparency = 1,
+			Image = Ui.Textures.Soft,
+			ImageColor3 = Theme.Palettes.Yellow.light,
+			Visible = ready,
 			ImageTransparency = function()
 				return if ready() then 0.4 else 1
 			end,
-		},
-		Kit.darkBox {
-			Name = "Card", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(1, 1), Fill = C.White, Transparency = 0, Active = true,
+		}),
+		Kit.darkBox({
+			Name = "Card",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1, 1),
+			Fill = C.White,
+			Transparency = 0,
+			Active = true,
 			Line = function()
 				return face().light
 			end,
@@ -249,21 +276,30 @@ local function rewardCard(props: {
 			MouseLeave = function()
 				hovered(false)
 			end,
-			create "UIScale" {
+			create("UIScale")({
 				Scale = function()
 					return punch() * (1 + hover() * 0.04)
 				end,
-			},
+			}),
 			Parts.gradient(face),
 			Kit.weld(function()
 				return face().light
 			end, 0.88),
-			create "Frame" {
-				Name = "Effects", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2,
-				create "ImageLabel" {
-					Name = "Sunburst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, iconY),
-					Size = UDim2.fromScale(2.1, 2.1), SizeConstraint = Enum.SizeConstraint.RelativeYY,
-					BackgroundTransparency = 1, Image = Ui.Textures.Sunburst, ZIndex = 2,
+			create("Frame")({
+				Name = "Effects",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				ClipsDescendants = true,
+				ZIndex = 2,
+				create("ImageLabel")({
+					Name = "Sunburst",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, iconY),
+					Size = UDim2.fromScale(2.1, 2.1),
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					BackgroundTransparency = 1,
+					Image = Ui.Textures.Sunburst,
+					ZIndex = 2,
 					ImageColor3 = function()
 						return face().light
 					end,
@@ -274,77 +310,120 @@ local function rewardCard(props: {
 					Rotation = function()
 						return if ready() then props.spin() else 12
 					end,
-				},
-			},
-			create "ImageLabel" {
-				Name = "Glow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, iconY),
-				Size = UDim2.fromScale(0.75, 0.75), SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				BackgroundTransparency = 1, Image = Ui.Textures.Soft, ZIndex = 3,
+				}),
+			}),
+			create("ImageLabel")({
+				Name = "Glow",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, iconY),
+				Size = UDim2.fromScale(0.75, 0.75),
+				SizeConstraint = Enum.SizeConstraint.RelativeYY,
+				BackgroundTransparency = 1,
+				Image = Ui.Textures.Soft,
+				ZIndex = 3,
 				ImageColor3 = function()
 					return face().light
 				end,
 				ImageTransparency = function()
 					return if ready() then 0.22 else 0.5
 				end,
-			},
-			create "ImageLabel" {
-				Name = "Reward", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, iconY),
-				Size = UDim2.fromScale(0.46, 0.46), SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				BackgroundTransparency = 1, Image = rewardIcon(props.reward), ScaleType = Enum.ScaleType.Fit, ZIndex = 4,
+			}),
+			create("ImageLabel")({
+				Name = "Reward",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, iconY),
+				Size = UDim2.fromScale(0.46, 0.46),
+				SizeConstraint = Enum.SizeConstraint.RelativeYY,
+				BackgroundTransparency = 1,
+				Image = rewardIcon(props.reward),
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 4,
 				Rotation = -6,
-				create "UIScale" {
+				create("UIScale")({
 					Scale = function()
 						return 1 + hover() * 0.12
 					end,
-				},
-			},
-			if props.big
-				then Parts.sparkle(UDim2.fromScale(0.22, 0.32), 16, 0.2, C.White)
-				else nil,
-			Kit.text {
-				Name = "Header", Text = rewardHeader(props.reward), TextSize = 18,
-				Position = UDim2.fromOffset(0, 3), Size = UDim2.new(1, 0, 0, 20), ZIndex = 6,
-			},
-			Kit.text {
-				Name = "Title", Text = rewardTitle(props.reward), TextSize = 14, TextWrapped = true,
-				TextColor3 = rewardColor(props.reward), AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.new(1, -8, 0, 30), ZIndex = 6,
+				}),
+			}),
+			if props.big then Parts.sparkle(UDim2.fromScale(0.22, 0.32), 16, 0.2, C.White) else nil,
+			Kit.text({
+				Name = "Header",
+				Text = rewardHeader(props.reward),
+				TextSize = 18,
+				Position = UDim2.fromOffset(0, 3),
+				Size = UDim2.new(1, 0, 0, 20),
+				ZIndex = 6,
+			}),
+			Kit.text({
+				Name = "Title",
+				Text = rewardTitle(props.reward),
+				TextSize = 14,
+				TextWrapped = true,
+				TextColor3 = rewardColor(props.reward),
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -5),
+				Size = UDim2.new(1, -8, 0, 30),
+				ZIndex = 6,
 				Visible = function()
 					return not ready()
 				end,
-			},
+			}),
 			-- a Premium reward without Premium: dimmed, with the crown badge
-			create "Frame" {
-				Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Ink, ZIndex = 7,
+			create("Frame")({
+				Name = "Dim",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = C.Ink,
+				ZIndex = 7,
 				BackgroundTransparency = function()
 					return if props.dimmed() then 0.45 else 1
 				end,
-				create "UICorner" { CornerRadius = UDim.new(0, 4) },
-			},
+				create("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+			}),
 			-- claimed: dark veil and the check
-			create "Frame" {
-				Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Ink, ZIndex = 7,
+			create("Frame")({
+				Name = "Veil",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = C.Ink,
+				ZIndex = 7,
 				BackgroundTransparency = function()
 					return 1 - math.clamp(stamp(), 0, 1) * 0.45
 				end,
-				create "UICorner" { CornerRadius = UDim.new(0, 4) },
-			},
+				create("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+			}),
 			Parts.stamp(stamp, UDim2.fromScale(0.5, iconY), 0.42, 8),
-			Kit.button {
-				Name = "Claim", Text = "CLAIM!", Color = "Green", TextSize = 15,
-				AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, -30, 0, 26),
-				ZIndex = 8, Visible = ready, Interactable = State.loaded, Activated = props.onClaim,
-			},
-		},
-		if props.premium
-			then create "ImageLabel" {
-				Name = "Crown", Image = Ui.Icons.Crown, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(34, 34),
-				Rotation = 18, ZIndex = 10,
-			}
-			else nil,
+			Kit.button({
+				Name = "Claim",
+				Text = "CLAIM!",
+				Color = "Green",
+				TextSize = 15,
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -6),
+				Size = UDim2.new(1, -30, 0, 26),
+				ZIndex = 8,
+				Visible = ready,
+				Interactable = State.loaded,
+				Activated = props.onClaim,
+			}),
+			-- a Premium korona a kártyán ül (vele együtt nő hoverre / átvételkor, korábban mellette állva maradt),
+			-- és enyhén billeg a közös spin értékből (12 lengés a 24 mp-es körre, oszloponként eltolva)
+			if props.premium
+				then create("ImageLabel")({
+					Name = "Crown",
+					Image = Ui.Icons.Crown,
+					BackgroundTransparency = 1,
+					ScaleType = Enum.ScaleType.Fit,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(1, -6, 0, 6),
+					Size = UDim2.fromOffset(34, 34),
+					ZIndex = 10,
+					Rotation = function()
+						return 18 + 8 * math.sin(math.rad(props.spin() * 12) + props.phase)
+					end,
+				})
+				else nil,
+		}),
 		burstLayer,
-	} :: Frame
+	}) :: Frame
 end
 
 -- The Pass tab ------------------------------------------------------------------------------------------------
@@ -374,11 +453,12 @@ local function column(tier: number, spin: () -> number): Frame
 	end, 0.3, 0.5)
 	local big = tier == MAX_TIER
 	local function card(track: string, premium: boolean): Frame
-		return rewardCard {
+		return rewardCard({
 			reward = PassConfig[track][tier],
 			premium = premium,
 			big = big,
 			spin = spin,
+			phase = tier * 0.7,
 			state = function()
 				return stateOf(track, tier)
 			end,
@@ -391,7 +471,7 @@ local function column(tier: number, spin: () -> number): Frame
 			onClaim = function()
 				Remotes.SeasonClaim:FireServer(track, tier)
 			end,
-		}
+		})
 	end
 	local free = card("Free", false)
 	free.AnchorPoint = Vector2.new(0.5, 0)
@@ -402,12 +482,12 @@ local function column(tier: number, spin: () -> number): Frame
 	premium.Position = UDim2.new(0.5, 0, 0.5, 22)
 	premium.Size = UDim2.new(1, -12, 0.5, -30)
 
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Tier" .. tier,
 		LayoutOrder = tier,
 		Size = UDim2.new(0, COL, 1, 0),
 		BackgroundTransparency = 1,
-		Kit.plate {
+		Kit.plate({
 			Name = "Plate",
 			Color = function()
 				return if current() then "Yellow" elseif reached() then "Orange" else "Gray"
@@ -418,36 +498,51 @@ local function column(tier: number, spin: () -> number): Frame
 			Position = UDim2.fromOffset(COL / 2, PILL_Y),
 			Size = UDim2.new(1, -16, 0, 30),
 			ZIndex = 4,
-			create "UIScale" { Scale = plateScale },
-		},
+			create("UIScale")({ Scale = plateScale }),
+		}),
 		free,
 		premium,
-	} :: Frame
+	}) :: Frame
 end
 
 -- The left labels: FREE (blue) and PREMIUM (gold, with a crown), lined up with the two rows.
 local function trackLabel(text: string, palette: string, position: UDim2, icon: string?): Frame
-	return create "Frame" {
+	return create("Frame")({
 		Name = text,
 		Position = position,
 		Size = UDim2.new(1, 0, 0.5, -30),
 		BackgroundTransparency = 1,
-		Kit.plate {
-			Name = "Plate", Color = palette, Text = text, TextSize = if #text > 5 then 15 else 18,
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.new(1, -10, 0, 34),
-		},
+		Kit.plate({
+			Name = "Plate",
+			Color = palette,
+			Text = text,
+			TextSize = if #text > 5 then 15 else 18,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.58),
+			Size = UDim2.new(1, -10, 0, 34),
+		}),
 		if icon
-			then create "ImageLabel" {
-				Name = "Icon", Image = icon, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.28),
-				Size = UDim2.fromOffset(50, 50), Rotation = -8,
-			}
-			else create "ImageLabel" {
-				Name = "Icon", Image = Ui.Icons.Gift, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.28),
-				Size = UDim2.fromOffset(46, 46), Rotation = -8,
-			},
-	} :: Frame
+			then create("ImageLabel")({
+				Name = "Icon",
+				Image = icon,
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.28),
+				Size = UDim2.fromOffset(50, 50),
+				Rotation = -8,
+			})
+			else create("ImageLabel")({
+				Name = "Icon",
+				Image = Ui.Icons.Gift,
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.28),
+				Size = UDim2.fromOffset(46, 46),
+				Rotation = -8,
+			}),
+	}) :: Frame
 end
 
 local function topRow(scrollToTier: () -> ()): Frame
@@ -457,39 +552,50 @@ local function topRow(scrollToTier: () -> ()): Frame
 	local badgePop = spring(function()
 		return SeasonPassWindow.tier()
 	end, 0.4, 0.35)
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Top",
 		Size = UDim2.new(1, 0, 0, 66),
 		BackgroundTransparency = 1,
 		-- the tier badge: a star with the tier number (tap: back to your tier on the track)
-		create "ImageButton" {
-			Name = "Badge", AutoButtonColor = false, BackgroundTransparency = 1, Image = Ui.Icons.Star,
-			ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(-2, -3),
+		create("ImageButton")({
+			Name = "Badge",
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			Image = Ui.Icons.Star,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromOffset(70, 70),
+			Position = UDim2.fromOffset(-2, -3),
 			Activated = scrollToTier,
-			create "UIScale" {
+			create("UIScale")({
 				-- bounces when the tier goes up (the spring lags behind the new tier for a moment)
 				Scale = function()
 					local value = badgePop()
 					return 1 + math.clamp(Vide.untrack(SeasonPassWindow.tier) - value, 0, 1) * 0.25
 				end,
-			},
-			Kit.text {
-				Name = "Tier", Text = function()
+			}),
+			Kit.text({
+				Name = "Tier",
+				Text = function()
 					return tostring(SeasonPassWindow.tier())
 				end,
-				TextSize = 26, Position = UDim2.fromOffset(0, 4), Size = UDim2.fromScale(1, 1), ZIndex = 2,
-			},
-		},
-		Kit.text {
+				TextSize = 26,
+				Position = UDim2.fromOffset(0, 4),
+				Size = UDim2.fromScale(1, 1),
+				ZIndex = 2,
+			}),
+		}),
+		Kit.text({
 			Name = "Title",
 			Text = function()
 				local tier = SeasonPassWindow.tier()
 				return if tier >= MAX_TIER then "MAX TIER!" else `TIER {tier}`
 			end,
-			TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(76, 0), Size = UDim2.new(1, -76 - 236, 0, 26),
-		},
-		Kit.bar {
+			TextSize = 24,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(76, 0),
+			Size = UDim2.new(1, -76 - 236, 0, 26),
+		}),
+		Kit.bar({
 			Label = function()
 				local tier = info()
 				return if tier >= MAX_TIER then "ALL REWARDS UNLOCKED" else `NEXT: TIER {tier + 1}`
@@ -505,9 +611,9 @@ local function topRow(scrollToTier: () -> ()): Frame
 			Palette = "Orange",
 			Position = UDim2.fromOffset(76, 32),
 			Size = UDim2.new(1, -76 - 236, 0, 30),
-		},
+		}),
 		-- the season clock
-		Kit.darkBox {
+		Kit.darkBox({
 			Name = "Season",
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.fromScale(1, 0),
@@ -515,16 +621,29 @@ local function topRow(scrollToTier: () -> ()): Frame
 			Fill = C.Panel,
 			Transparency = 0.15,
 			Corner = 14,
-			Kit.text {
-				Name = "Name", Text = `SEASON {PassConfig.Season.Id}: {string.upper(PassConfig.Season.Name)}`,
-				TextSize = 14, TextColor3 = C.Lemon, Gradient = false, TextScaled = false, TextTruncate = Enum.TextTruncate.AtEnd,
-				Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -16, 0, 18), ZIndex = 3,
-			},
-			create "ImageLabel" {
-				Name = "Clock", Image = Ui.Icons.Clock, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(30, 43), Size = UDim2.fromOffset(34, 34), ZIndex = 3,
-			},
-			Kit.text {
+			Kit.text({
+				Name = "Name",
+				Text = `SEASON {PassConfig.Season.Id}: {string.upper(PassConfig.Season.Name)}`,
+				TextSize = 14,
+				TextColor3 = C.Lemon,
+				Gradient = false,
+				TextScaled = false,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Position = UDim2.fromOffset(8, 6),
+				Size = UDim2.new(1, -16, 0, 18),
+				ZIndex = 3,
+			}),
+			create("ImageLabel")({
+				Name = "Clock",
+				Image = Ui.Icons.Clock,
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(30, 43),
+				Size = UDim2.fromOffset(34, 34),
+				ZIndex = 3,
+			}),
+			Kit.text({
 				Name = "Time",
 				Text = function()
 					local now = State.now()
@@ -533,11 +652,14 @@ local function topRow(scrollToTier: () -> ()): Frame
 					end
 					return timeLeft(PassConfig.Season.EndsAt - now) .. " LEFT"
 				end,
-				TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left,
-				Position = UDim2.fromOffset(52, 28), Size = UDim2.new(1, -58, 0, 30), ZIndex = 3,
-			},
-		},
-	} :: Frame
+				TextSize = 21,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Position = UDim2.fromOffset(52, 28),
+				Size = UDim2.new(1, -58, 0, 30),
+				ZIndex = 3,
+			}),
+		}),
+	}) :: Frame
 end
 
 local function bottomRow(): Frame
@@ -547,14 +669,14 @@ local function bottomRow(): Frame
 	local function maxed(): boolean
 		return SeasonPassWindow.tier() >= MAX_TIER
 	end
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Bottom",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.new(1, 0, 0, 54),
 		BackgroundTransparency = 1,
 		-- left: unlock Premium (or the Premium badge when you have it)
-		Kit.button {
+		Kit.button({
 			Name = "Premium",
 			Text = function()
 				return productLabel("SeasonPremium", "PREMIUM  ")
@@ -570,23 +692,33 @@ local function bottomRow(): Frame
 			Activated = function()
 				Remotes.ShopBuy:FireServer("Product", "SeasonPremium")
 			end,
-			create "ImageLabel" {
-				Name = "NavIcon", Image = Ui.Icons.Crown, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 28, 0.5, -4), Size = UDim2.fromOffset(50, 50),
-				Rotation = -10, ZIndex = 6,
-			},
-		},
-		Kit.text {
+			create("ImageLabel")({
+				Name = "NavIcon",
+				Image = Ui.Icons.Crown,
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0, 28, 0.5, -4),
+				Size = UDim2.fromOffset(50, 50),
+				Rotation = -10,
+				ZIndex = 6,
+			}),
+		}),
+		Kit.text({
 			Name = "PremiumPitch",
 			Text = "30 extra rewards and the\nGolden Schnitzel Griffin!",
-			TextSize = 15, TextColor3 = C.Vanilla, Gradient = false, TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(262, 4), Size = UDim2.new(0, 230, 1, -8),
+			TextSize = 15,
+			TextColor3 = C.Vanilla,
+			Gradient = false,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(262, 4),
+			Size = UDim2.new(0, 230, 1, -8),
 			-- only while CLAIM ALL is hidden: the row is too narrow for all four
 			Visible = function()
 				return not premium() and SeasonPassWindow.active() and SeasonPassWindow.readyCount() <= 1
 			end,
-		},
-		Kit.plate {
+		}),
+		Kit.plate({
 			Name = "PremiumActive",
 			Color = "Yellow",
 			Text = "PREMIUM ACTIVE",
@@ -594,22 +726,22 @@ local function bottomRow(): Frame
 			Position = UDim2.fromOffset(0, 8),
 			Size = UDim2.fromOffset(230, 38),
 			Visible = premium,
-		},
+		}),
 		-- right: +1 tier and claim all
-		create "Frame" {
+		create("Frame")({
 			Name = "Actions",
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.fromScale(1, 0),
 			Size = UDim2.new(0, 400, 1, 0),
 			BackgroundTransparency = 1,
-			create "UIListLayout" {
+			create("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
 				HorizontalAlignment = Enum.HorizontalAlignment.Right,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				Padding = UDim.new(0, 12),
 				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
-			Kit.button {
+			}),
+			Kit.button({
 				Name = "Skip",
 				LayoutOrder = 1,
 				Text = function()
@@ -624,8 +756,8 @@ local function bottomRow(): Frame
 				Activated = function()
 					Remotes.ShopBuy:FireServer("Product", "SeasonSkip")
 				end,
-			},
-			Kit.button {
+			}),
+			Kit.button({
 				Name = "ClaimAll",
 				LayoutOrder = 2,
 				Text = function()
@@ -641,16 +773,20 @@ local function bottomRow(): Frame
 				Activated = function()
 					Remotes.SeasonClaim:FireServer("All")
 				end,
-			},
-		},
-	} :: Frame
+			}),
+		}),
+	}) :: Frame
 end
 
 local function passPage(anim: Motion.Anim): Frame
 	-- one turning value for every claimable card's sunburst
 	local spin = source(0)
 	local spinValue = Instance.new("NumberValue")
-	local spinTween = TweenService:Create(spinValue, TweenInfo.new(24, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Value = 360 })
+	local spinTween = TweenService:Create(
+		spinValue,
+		TweenInfo.new(24, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1),
+		{ Value = 360 }
+	)
 	local spinConnection = spinValue.Changed:Connect(spin)
 	Vide.effect(function()
 		if anim.opened() then
@@ -665,7 +801,7 @@ local function passPage(anim: Motion.Anim): Frame
 		spinValue:Destroy()
 	end)
 
-	local scroller = create "ScrollingFrame" {
+	local scroller = create("ScrollingFrame")({
 		Name = "Track",
 		Position = UDim2.fromOffset(LABELS_W, 0),
 		Size = UDim2.new(1, -LABELS_W, 1, 0),
@@ -680,16 +816,16 @@ local function passPage(anim: Motion.Anim): Frame
 		HorizontalScrollBarInset = Enum.ScrollBarInset.None,
 		ElasticBehavior = Enum.ElasticBehavior.Always,
 		ClipsDescendants = true,
-		create "UIListLayout" {
+		create("UIListLayout")({
 			FillDirection = Enum.FillDirection.Horizontal,
 			SortOrder = Enum.SortOrder.LayoutOrder,
-		},
-		create "UIPadding" {
+		}),
+		create("UIPadding")({
 			PaddingTop = UDim.new(0, 2),
 			PaddingBottom = UDim.new(0, 10),
 			PaddingRight = UDim.new(0, 8),
-		},
-	} :: ScrollingFrame
+		}),
+	}) :: ScrollingFrame
 
 	-- the columns come in a few per frame after the window opened (Motion.reveal)
 	local shownUpTo = Motion.reveal(anim.opened, SHOWN_AT_OPEN, MAX_TIER, REVEAL_DELAY, REVEAL_BATCH)
@@ -710,7 +846,11 @@ local function passPage(anim: Motion.Anim): Frame
 			scroller.CanvasPosition = target
 			return
 		end
-		scrollTween = TweenService:Create(scroller, TweenInfo.new(0.7, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { CanvasPosition = target })
+		scrollTween = TweenService:Create(
+			scroller,
+			TweenInfo.new(0.7, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+			{ CanvasPosition = target }
+		)
 		scrollTween:Play()
 	end
 	-- the tier to show: the first reward to claim, else your tier
@@ -737,35 +877,35 @@ local function passPage(anim: Motion.Anim): Frame
 		end
 	end)
 
-	return create "Frame" {
+	return create("Frame")({
 		Name = "PassPage",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		topRow(function()
 			scrollTo(Vide.untrack(SeasonPassWindow.tier))
 		end),
-		Kit.darkBox {
+		Kit.darkBox({
 			Name = "TrackBox",
 			Position = UDim2.fromOffset(0, 76),
 			Size = UDim2.new(1, 0, 1, -76 - 64),
 			Corner = 12,
-			create "Frame" {
+			create("Frame")({
 				Name = "Content",
 				Position = UDim2.fromOffset(6, 6),
 				Size = UDim2.new(1, -12, 1, -12),
 				BackgroundTransparency = 1,
-				create "Frame" {
+				create("Frame")({
 					Name = "Labels",
 					Size = UDim2.new(0, LABELS_W, 1, 0),
 					BackgroundTransparency = 1,
 					trackLabel("FREE", "Blue", UDim2.fromOffset(0, 44)),
 					trackLabel("PREMIUM", "Yellow", UDim2.new(0, 0, 0.5, 22), Ui.Icons.Crown),
-				},
+				}),
 				scroller,
-			},
-		},
+			}),
+		}),
 		bottomRow(),
-	} :: Frame
+	}) :: Frame
 end
 
 -- The Earn XP tab ---------------------------------------------------------------------------------------------
@@ -789,67 +929,105 @@ local function xpCard(spec: {
 		return if hovered() then 1 else 0
 	end, 0.25, 0.6)
 	local iconY = 0.44
-	return create "Frame" {
+	return create("Frame")({
 		Name = spec.title,
 		LayoutOrder = spec.order,
 		BackgroundTransparency = 1,
-		Kit.darkBox {
-			Name = "Card", AnchorPoint = Vector2.new(0.5, 0.5),
+		Kit.darkBox({
+			Name = "Card",
+			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = function()
 				return UDim2.new(0.5, 0, 0.5, (1 - spec.appear()) * 40)
 			end,
-			Size = UDim2.fromScale(1, 1), Fill = C.White, Transparency = 0, Active = true, Line = palette.light,
+			Size = UDim2.fromScale(1, 1),
+			Fill = C.White,
+			Transparency = 0,
+			Active = true,
+			Line = palette.light,
 			MouseEnter = function()
 				hovered(true)
 			end,
 			MouseLeave = function()
 				hovered(false)
 			end,
-			create "UIScale" {
+			create("UIScale")({
 				Scale = function()
 					return math.max(0, spec.appear()) * (1 + hover() * 0.04)
 				end,
-			},
+			}),
 			Parts.gradient(function()
 				return palette
 			end),
 			Kit.weld(palette.light, 0.88),
-			create "Frame" {
-				Name = "Effects", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2,
-				create "ImageLabel" {
-					Name = "Sunburst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, iconY),
-					Size = UDim2.fromScale(2, 2), SizeConstraint = Enum.SizeConstraint.RelativeYY,
-					BackgroundTransparency = 1, Image = Ui.Textures.Sunburst, ImageColor3 = palette.light,
-					ImageTransparency = 0.6, Rotation = 12, ZIndex = 2,
-				},
-			},
-			create "ImageLabel" {
-				Name = "Glow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, iconY),
-				Size = UDim2.fromScale(0.8, 0.8), SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				BackgroundTransparency = 1, Image = Ui.Textures.Soft, ImageColor3 = palette.light, ImageTransparency = 0.45,
+			create("Frame")({
+				Name = "Effects",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				ClipsDescendants = true,
+				ZIndex = 2,
+				create("ImageLabel")({
+					Name = "Sunburst",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, iconY),
+					Size = UDim2.fromScale(2, 2),
+					SizeConstraint = Enum.SizeConstraint.RelativeYY,
+					BackgroundTransparency = 1,
+					Image = Ui.Textures.Sunburst,
+					ImageColor3 = palette.light,
+					ImageTransparency = 0.6,
+					Rotation = 12,
+					ZIndex = 2,
+				}),
+			}),
+			create("ImageLabel")({
+				Name = "Glow",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, iconY),
+				Size = UDim2.fromScale(0.8, 0.8),
+				SizeConstraint = Enum.SizeConstraint.RelativeYY,
+				BackgroundTransparency = 1,
+				Image = Ui.Textures.Soft,
+				ImageColor3 = palette.light,
+				ImageTransparency = 0.45,
 				ZIndex = 3,
-			},
-			create "ImageLabel" {
-				Name = "Sticker", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, iconY),
-				Size = UDim2.fromScale(0.42, 0.42), SizeConstraint = Enum.SizeConstraint.RelativeYY,
-				BackgroundTransparency = 1, Image = spec.icon, ScaleType = Enum.ScaleType.Fit, Rotation = -6, ZIndex = 4,
-				create "UIScale" {
+			}),
+			create("ImageLabel")({
+				Name = "Sticker",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, iconY),
+				Size = UDim2.fromScale(0.42, 0.42),
+				SizeConstraint = Enum.SizeConstraint.RelativeYY,
+				BackgroundTransparency = 1,
+				Image = spec.icon,
+				ScaleType = Enum.ScaleType.Fit,
+				Rotation = -6,
+				ZIndex = 4,
+				create("UIScale")({
 					Scale = function()
 						return 1 + hover() * 0.12
 					end,
-				},
-			},
-			Kit.text {
-				Name = "Amount", Text = spec.amount, TextSize = 26, TextColor3 = C.Lemon,
-				Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 30), ZIndex = 6,
-			},
-			Kit.text {
-				Name = "Title", Text = spec.title, TextSize = 20,
-				AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -32), Size = UDim2.new(1, -10, 0, 24),
+				}),
+			}),
+			Kit.text({
+				Name = "Amount",
+				Text = spec.amount,
+				TextSize = 26,
+				TextColor3 = C.Lemon,
+				Position = UDim2.fromOffset(0, 4),
+				Size = UDim2.new(1, 0, 0, 30),
 				ZIndex = 6,
-			},
+			}),
+			Kit.text({
+				Name = "Title",
+				Text = spec.title,
+				TextSize = 20,
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -32),
+				Size = UDim2.new(1, -10, 0, 24),
+				ZIndex = 6,
+			}),
 			if spec.today
-				then Kit.bar {
+				then Kit.bar({
 					Label = "TODAY",
 					Right = function()
 						local value, cap = (spec.today :: () -> (number, number))()
@@ -864,14 +1042,20 @@ local function xpCard(spec: {
 					Position = UDim2.new(0.5, 0, 1, -7),
 					Size = UDim2.new(1, -16, 0, 24),
 					ZIndex = 6,
-				}
-				else Kit.text {
-					Name = "Sub", Text = spec.sub, TextSize = 15, TextColor3 = C.Vanilla, Gradient = false,
-					AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -10, 0, 20),
+				})
+				else Kit.text({
+					Name = "Sub",
+					Text = spec.sub,
+					TextSize = 15,
+					TextColor3 = C.Vanilla,
+					Gradient = false,
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = UDim2.new(0.5, 0, 1, -8),
+					Size = UDim2.new(1, -10, 0, 20),
 					ZIndex = 6,
-				},
-		},
-	} :: Frame
+				}),
+		}),
+	}) :: Frame
 end
 
 local function xpPage(anim: Motion.Anim): Frame
@@ -886,11 +1070,37 @@ local function xpPage(anim: Motion.Anim): Frame
 	end
 	local specs = {
 		{ icon = Ui.Icons.Schnitzel, color = "Orange", title = "Play", sub = "Every minute", amount = `+{Xp.Play} XP` },
-		{ icon = Ui.Icons.MergeOvens, color = "Green", title = "Merge Ovens", sub = "Every merge", amount = `+{Xp.Merge.Amount} XP`, today = capped("merges", Xp.Merge.DailyCap) },
+		{
+			icon = Ui.Icons.MergeOvens,
+			color = "Green",
+			title = "Merge Ovens",
+			sub = "Every merge",
+			amount = `+{Xp.Merge.Amount} XP`,
+			today = capped("merges", Xp.Merge.DailyCap),
+		},
 		{ icon = Ui.Icons.Gift, color = "Blue", title = "Daily Reward", sub = "Once a day", amount = `+{Xp.Daily} XP` },
-		{ icon = Ui.Icons.Clock, color = "Pink", title = "Playtime Gifts", sub = "Every gift", amount = `+{Xp.Gift} XP` },
-		{ icon = Ui.Icons.Egg, color = "Purple", title = "Hatch Pets", sub = "Every pet", amount = `+{Xp.Egg.Amount} XP`, today = capped("eggs", Xp.Egg.DailyCap) },
-		{ icon = Ui.Icons.Rebirth, color = "Yellow", title = "Rebirth", sub = "Every rebirth", amount = `+{Xp.Rebirth} XP` },
+		{
+			icon = Ui.Icons.Clock,
+			color = "Pink",
+			title = "Playtime Gifts",
+			sub = "Every gift",
+			amount = `+{Xp.Gift} XP`,
+		},
+		{
+			icon = Ui.Icons.Egg,
+			color = "Purple",
+			title = "Hatch Pets",
+			sub = "Every pet",
+			amount = `+{Xp.Egg.Amount} XP`,
+			today = capped("eggs", Xp.Egg.DailyCap),
+		},
+		{
+			icon = Ui.Icons.Rebirth,
+			color = "Yellow",
+			title = "Rebirth",
+			sub = "Every rebirth",
+			amount = `+{Xp.Rebirth} XP`,
+		},
 	}
 	local cards = {}
 	for index, spec in specs do
@@ -898,31 +1108,31 @@ local function xpPage(anim: Motion.Anim): Frame
 		spec.appear = anim.stagger(index, #specs)
 		table.insert(cards, xpCard(spec :: any))
 	end
-	return create "Frame" {
+	return create("Frame")({
 		Name = "XpPage",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		create "Frame" {
+		create("Frame")({
 			Name = "Cards",
 			Position = UDim2.fromOffset(0, 4),
 			Size = UDim2.new(1, 0, 1, -4 - 30),
 			BackgroundTransparency = 1,
-			create "UIGridLayout" {
+			create("UIGridLayout")({
 				CellSize = UDim2.new(1 / 3, -9, 0.5, -7),
 				CellPadding = UDim2.fromOffset(13, 14),
 				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
+			}),
 			cards,
-		},
-		Kit.text {
+		}),
+		Kit.text({
 			Text = "Daily limits restart every day. Claim your rewards before the season ends!",
 			TextSize = 14,
 			TextColor3 = C.Muted,
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
 			Size = UDim2.new(1, 0, 0, 22),
-		},
-	} :: Frame
+		}),
+	}) :: Frame
 end
 
 -- The window ------------------------------------------------------------------------------------------------
@@ -939,7 +1149,7 @@ function SeasonPassWindow.render(anim: Motion.Anim)
 	end)
 
 	local function tabButton(order: number, name: string, icon: string, color: string, notice: (() -> boolean)?)
-		return Kit.button {
+		return Kit.button({
 			Name = name,
 			LayoutOrder = order,
 			Icon = icon,
@@ -954,7 +1164,7 @@ function SeasonPassWindow.render(anim: Motion.Anim)
 				tab(name)
 			end,
 			if notice
-				then create "Frame" {
+				then create("Frame")({
 					Name = "Notice",
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.new(1, -4, 0, 4),
@@ -962,15 +1172,15 @@ function SeasonPassWindow.render(anim: Motion.Anim)
 					BackgroundColor3 = C.Bad,
 					Visible = notice,
 					ZIndex = 9,
-					create "UICorner" { CornerRadius = UDim.new(1, 0) },
-					create "UIStroke" { Color = C.Ink, Thickness = 2 },
-					Kit.text { Text = "!", TextSize = 18, Size = UDim2.fromScale(1, 1), ZIndex = 10 },
-				}
+					create("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+					create("UIStroke")({ Color = C.Ink, Thickness = 2 }),
+					Kit.text({ Text = "!", TextSize = 18, Size = UDim2.fromScale(1, 1), ZIndex = 10 }),
+				})
 				else nil,
-		}
+		})
 	end
 
-	return Kit.window {
+	return Kit.window({
 		Name = "SeasonPass",
 		Title = function()
 			return if tab() == "Xp" then "Earn Pass XP" else "Schnitzel Pass"
@@ -1001,7 +1211,7 @@ function SeasonPassWindow.render(anim: Motion.Anim)
 				return tab() == "Xp"
 			end),
 		},
-	}
+	})
 end
 
 return SeasonPassWindow

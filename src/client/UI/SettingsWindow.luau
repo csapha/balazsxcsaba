@@ -88,7 +88,7 @@ local function slider(key: string, palette: Theme.Palette, preview: string?)
 	local knobScale = Vide.spring(function()
 		return if dragging() then 1.15 else 1
 	end, 0.15, 0.55)
-	track = create "ImageButton" {
+	track = create("ImageButton")({
 		Name = "Track",
 		AutoButtonColor = false,
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -96,7 +96,7 @@ local function slider(key: string, palette: Theme.Palette, preview: string?)
 		Size = UDim2.new(0.45, 0, 0, TRACK),
 		BackgroundColor3 = C.Card,
 		BackgroundTransparency = 0.2,
-		create "UICorner" { CornerRadius = UDim.new(0.5, 0) },
+		create("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 		Kit.outline(),
 		Kit.pillBorder(C.CardLine),
 		InputBegan = function(input: InputObject)
@@ -109,18 +109,18 @@ local function slider(key: string, palette: Theme.Palette, preview: string?)
 			end
 		end,
 		-- the fill is always at least as wide as it is tall, so it stays a capsule
-		create "Frame" {
+		create("Frame")({
 			Name = "Fill",
 			BackgroundColor3 = C.White,
 			ZIndex = 2,
 			Size = function()
 				return UDim2.new(value(), (1 - value()) * TRACK, 1, 0)
 			end,
-			create "UICorner" { CornerRadius = UDim.new(0.5, 0) },
-			create "UIGradient" { Rotation = 90, Color = Theme.faceGradient(palette) },
+			create("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+			create("UIGradient")({ Rotation = 90, Color = Theme.faceGradient(palette) }),
 			Kit.pillBorder(palette.light, 0.3),
-		},
-		create "Frame" {
+		}),
+		create("Frame")({
 			Name = "Knob",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = C.White,
@@ -129,15 +129,15 @@ local function slider(key: string, palette: Theme.Palette, preview: string?)
 			Position = function()
 				return UDim2.new(value(), TRACK / 2 - value() * TRACK, 0.5, 0)
 			end,
-			create "UIScale" { Scale = knobScale },
-			create "UICorner" { CornerRadius = UDim.new(0.5, 0) },
-			create "UIGradient" { Rotation = 90, Color = ColorSequence.new(C.White, Color3.fromHex("C9CDD8")) },
+			create("UIScale")({ Scale = knobScale }),
+			create("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+			create("UIGradient")({ Rotation = 90, Color = ColorSequence.new(C.White, Color3.fromHex("C9CDD8")) }),
 			Kit.outline(),
-		},
-	} :: ImageButton
+		}),
+	}) :: ImageButton
 	return {
 		track,
-		Kit.text {
+		Kit.text({
 			Name = "Percent",
 			TextSize = 22,
 			TextXAlignment = Enum.TextXAlignment.Right,
@@ -147,7 +147,7 @@ local function slider(key: string, palette: Theme.Palette, preview: string?)
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -14, 0.5, 0),
 			Size = UDim2.fromOffset(64, 28),
-		},
+		}),
 	}
 end
 
@@ -156,7 +156,7 @@ local function toggle(key: string)
 	local function on(): boolean
 		return State.settings()[key] == true
 	end
-	return Kit.button {
+	return Kit.button({
 		Name = "Toggle",
 		TextSize = 22,
 		Shine = false,
@@ -172,52 +172,55 @@ local function toggle(key: string)
 		Activated = function()
 			change(key, not on())
 		end,
-	}
+	})
 end
 
-local function row(order: number, label: string, hint: string, control: any, appear: () -> number)
-	return create "Frame" {
+-- wide: a kis kapcsoló (toggle) mellett a felirat és a súgó a gombig érhet; a csúszkás sorban csak a sor 36%-a
+-- (korábban mindig 36% volt, és a hosszabb súgó, pl. "Aura particles, event screen colours" levágódott)
+local function row(order: number, label: string, hint: string, control: any, appear: () -> number, wide: boolean?)
+	local textWidth = if wide then UDim.new(1, -170) else UDim.new(0.36, 0)
+	return create("Frame")({
 		Name = label,
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, ROW),
 		BackgroundTransparency = 1,
-		Kit.darkBox {
+		Kit.darkBox({
 			Name = "Row",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Size = UDim2.fromScale(1, 1),
 			Position = function()
 				return UDim2.new(0.5, 0, 0.5, (1 - appear()) * 30)
 			end,
-			create "UIScale" {
+			create("UIScale")({
 				Scale = function()
 					return math.max(0, appear())
 				end,
-			},
-			Kit.text {
+			}),
+			Kit.text({
 				Name = "Label",
 				Text = label,
 				TextSize = 24,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Position = UDim2.fromOffset(16, 7),
-				Size = UDim2.new(0.36, 0, 0, 28),
-			},
-			Kit.text {
+				Size = UDim2.new(textWidth, UDim.new(0, 28)),
+			}),
+			Kit.text({
 				Name = "Hint",
 				Text = hint,
 				TextSize = 14,
 				TextColor3 = C.Muted,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Position = UDim2.fromOffset(17, 36),
-				Size = UDim2.new(0.36, 0, 0, 18),
+				Size = UDim2.new(textWidth, UDim.new(0, 18)),
 				TextTruncate = Enum.TextTruncate.AtEnd,
-			},
+			}),
 			control,
-		},
-	}
+		}),
+	})
 end
 
 local function section(order: number, text: string)
-	return Kit.text {
+	return Kit.text({
 		Name = text,
 		LayoutOrder = order,
 		Text = text,
@@ -225,7 +228,7 @@ local function section(order: number, text: string)
 		TextColor3 = C.Lemon,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Size = UDim2.new(1, 0, 0, 26),
-	}
+	})
 end
 
 -- The settings, by section (the keys and defaults: Shared/Settings).
@@ -233,34 +236,59 @@ local SECTIONS = {
 	{
 		title = "AUDIO",
 		rows = {
-			{ "Sound Effects", "Buttons, coins, events", function()
-				return slider("sfx", Theme.Palettes.Blue, "Coins")
-			end },
+			{
+				"Sound Effects",
+				"Buttons, coins, events",
+				function()
+					return slider("sfx", Theme.Palettes.Blue, "Coins")
+				end,
+				slider = true,
+			},
 		},
 	},
 	{
 		title = "GRAPHICS",
 		rows = {
-			{ "Low Mode", "Faster on slow devices", function()
-				return toggle("lowMode")
-			end },
-			{ "Visual Effects", "Aura particles, event screen colours", function()
-				return toggle("effects")
-			end },
-			{ "Popup Texts", "+$ and +n above your head", function()
-				return toggle("popups")
-			end },
+			{
+				"Low Mode",
+				"Faster on slow devices",
+				function()
+					return toggle("lowMode")
+				end,
+			},
+			{
+				"Visual Effects",
+				"Aura particles, event screen colours",
+				function()
+					return toggle("effects")
+				end,
+			},
+			{
+				"Popup Texts",
+				"+$ and +n above your head",
+				function()
+					return toggle("popups")
+				end,
+			},
 		},
 	},
 	{
 		title = "OTHER PLAYERS",
 		rows = {
-			{ "Their Pets", "Pets following other players", function()
-				return toggle("otherPets")
-			end },
-			{ "Their Stacks", "Schnitzel towers on other heads", function()
-				return toggle("otherStacks")
-			end },
+			{
+				"Their Pets",
+				"Pets following other players",
+				function()
+					return toggle("otherPets")
+				end,
+			},
+			{
+				"Their Stacks",
+				"Schnitzel towers on other heads",
+				function()
+					return toggle("otherStacks")
+				end,
+			},
 		},
 	},
 }
@@ -278,10 +306,10 @@ local function settingsPage(anim: Motion.Anim, visible: () -> boolean): Frame
 		for _, entry in group.rows do
 			order += 1
 			index += 1
-			table.insert(rows, row(order, entry[1], entry[2], entry[3](), anim.stagger(index, total)))
+			table.insert(rows, row(order, entry[1], entry[2], entry[3](), anim.stagger(index, total), not entry.slider))
 		end
 	end
-	return create "ScrollingFrame" {
+	return create("ScrollingFrame")({
 		Name = "Options",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
@@ -293,15 +321,15 @@ local function settingsPage(anim: Motion.Anim, visible: () -> boolean): Frame
 		ScrollBarImageTransparency = 1,
 		VerticalScrollBarInset = Enum.ScrollBarInset.None,
 		Visible = visible,
-		create "UIPadding" {
+		create("UIPadding")({
 			PaddingLeft = UDim.new(0, 4),
 			PaddingRight = UDim.new(0, 4),
 			PaddingTop = UDim.new(0, 4),
 			PaddingBottom = UDim.new(0, 8),
-		},
-		create "UIListLayout" { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder },
+		}),
+		create("UIListLayout")({ Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 		rows,
-	} :: Frame
+	}) :: Frame
 end
 
 local function codesPage(visible: () -> boolean): Frame
@@ -325,7 +353,7 @@ local function codesPage(visible: () -> boolean): Frame
 		end
 	end)
 
-	box = create "TextBox" {
+	box = create("TextBox")({
 		Name = "Input",
 		Size = UDim2.new(1, -24, 1, 0),
 		Position = UDim2.fromOffset(12, 0),
@@ -345,48 +373,48 @@ local function codesPage(visible: () -> boolean): Frame
 				redeem()
 			end
 		end,
-	} :: TextBox
+	}) :: TextBox
 
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Codes",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Visible = visible,
-		create "UIListLayout" {
+		create("UIListLayout")({
 			Padding = UDim.new(0, 12),
 			HorizontalAlignment = Enum.HorizontalAlignment.Center,
 			VerticalAlignment = Enum.VerticalAlignment.Center,
 			SortOrder = Enum.SortOrder.LayoutOrder,
-		},
-		create "ImageLabel" {
+		}),
+		create("ImageLabel")({
 			Name = "Icon",
 			LayoutOrder = 1,
 			Size = UDim2.fromOffset(84, 84),
 			BackgroundTransparency = 1,
 			Image = Ui.Icons.Ticket,
 			ScaleType = Enum.ScaleType.Fit,
-		},
-		Kit.text {
+		}),
+		Kit.text({
 			LayoutOrder = 2,
 			Text = "Have a code? Redeem it for free rewards!",
 			TextSize = 20,
 			TextColor3 = C.Lemon,
 			Size = UDim2.new(1, 0, 0, 26),
-		},
-		create "Frame" {
+		}),
+		create("Frame")({
 			Name = "Entry",
 			LayoutOrder = 3,
 			Size = UDim2.fromOffset(500, 52),
 			BackgroundTransparency = 1,
-			Kit.darkBox {
+			Kit.darkBox({
 				Name = "Box",
 				Size = UDim2.new(1, -170, 1, 0),
 				Fill = C.Panel,
 				Line = C.PanelLine,
 				Transparency = Theme.PanelTransparency,
 				box,
-			},
-			Kit.button {
+			}),
+			Kit.button({
 				Name = "Redeem",
 				Text = "REDEEM",
 				TextSize = 24,
@@ -396,9 +424,9 @@ local function codesPage(visible: () -> boolean): Frame
 				Size = UDim2.fromOffset(156, 52),
 				Interactable = State.loaded,
 				Activated = redeem,
-			},
-		},
-		Kit.text {
+			}),
+		}),
+		Kit.text({
 			Name = "Result",
 			LayoutOrder = 4,
 			Text = function()
@@ -412,22 +440,22 @@ local function codesPage(visible: () -> boolean): Frame
 			end,
 			Gradient = false,
 			Size = UDim2.new(1, 0, 0, 26),
-		},
-		Kit.text {
+		}),
+		Kit.text({
 			LayoutOrder = 5,
 			Text = "Like the game and follow us for new codes!",
 			TextSize = 15,
 			TextColor3 = C.Muted,
 			Gradient = false,
 			Size = UDim2.new(1, 0, 0, 20),
-		},
-	} :: Frame
+		}),
+	}) :: Frame
 end
 
 function SettingsWindow.render(anim: Motion.Anim)
 	local tab = Vide.source("Settings")
 	local function tabButton(order: number, name: string, icon: string, color: string)
-		return Kit.button {
+		return Kit.button({
 			Name = name,
 			LayoutOrder = order,
 			Icon = icon,
@@ -441,10 +469,10 @@ function SettingsWindow.render(anim: Motion.Anim)
 			Activated = function()
 				tab(name)
 			end,
-		}
+		})
 	end
 
-	return Kit.window {
+	return Kit.window({
 		Name = "Settings",
 		Title = function()
 			return if tab() == "Codes" then "Codes" else "Settings"
@@ -474,7 +502,7 @@ function SettingsWindow.render(anim: Motion.Anim)
 				return tab() == "Codes"
 			end),
 		},
-	}
+	})
 end
 
 return SettingsWindow

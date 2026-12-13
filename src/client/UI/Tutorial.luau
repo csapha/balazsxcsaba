@@ -385,9 +385,10 @@ local function playIntro()
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = startCF
 		Audio.play("Whoosh")
-		local tween = TweenService:Create(camera, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-			CFrame = endCF,
-		})
+		local tween =
+			TweenService:Create(camera, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				CFrame = endCF,
+			})
 		tween:Play()
 		tween.Completed:Wait()
 		camera.CameraType = Enum.CameraType.Custom
@@ -507,17 +508,20 @@ function Tutorial.render(): Frame
 	end
 	local dots = {}
 	for i = 1, #TutorialConfig.Main - 1 do
-		table.insert(dots, create "Frame" {
-			Name = "Dot" .. i,
-			LayoutOrder = i,
-			Size = UDim2.fromOffset(DOT, DOT),
-			BackgroundColor3 = function()
-				local index = mainIndex()
-				return if index and index - 1 >= i then GOLD else C.Ink
-			end,
-			create "UICorner" { CornerRadius = UDim.new(0.5, 0) },
-			Kit.outline(nil, 2),
-		})
+		table.insert(
+			dots,
+			create("Frame")({
+				Name = "Dot" .. i,
+				LayoutOrder = i,
+				Size = UDim2.fromOffset(DOT, DOT),
+				BackgroundColor3 = function()
+					local index = mainIndex()
+					return if index and index - 1 >= i then GOLD else C.Ink
+				end,
+				create("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+				Kit.outline(nil, 2),
+			})
+		)
 	end
 
 	-- mini picture: icons and signs ("+", "=", ">")
@@ -531,48 +535,51 @@ function Tutorial.render(): Frame
 			local e = entry()
 			return e ~= nil and Ui.Icons[e] ~= nil
 		end
-		table.insert(slots, create "Frame" {
-			Name = "Slot" .. i,
-			LayoutOrder = i,
-			Size = function()
-				return if isIcon() then UDim2.fromOffset(40, 40) else UDim2.fromOffset(18, 40)
-			end,
-			BackgroundTransparency = 1,
-			Visible = function()
-				return entry() ~= nil
-			end,
-			create "ImageLabel" {
-				Size = UDim2.fromScale(1, 1),
+		table.insert(
+			slots,
+			create("Frame")({
+				Name = "Slot" .. i,
+				LayoutOrder = i,
+				Size = function()
+					return if isIcon() then UDim2.fromOffset(40, 40) else UDim2.fromOffset(18, 40)
+				end,
 				BackgroundTransparency = 1,
-				Image = function()
-					local e = entry()
-					return if e and Ui.Icons[e] then Ui.Icons[e] else ""
-				end,
-				Visible = isIcon,
-				ScaleType = Enum.ScaleType.Fit,
-				ZIndex = 3,
-			},
-			Kit.text {
-				Text = function()
-					return if isIcon() then "" else entry() or ""
-				end,
-				TextSize = 22,
-				TextColor3 = GOLD,
-				Gradient = false,
 				Visible = function()
-					return not isIcon()
+					return entry() ~= nil
 				end,
-				ZIndex = 3,
-			},
-		})
+				create("ImageLabel")({
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					Image = function()
+						local e = entry()
+						return if e and Ui.Icons[e] then Ui.Icons[e] else ""
+					end,
+					Visible = isIcon,
+					ScaleType = Enum.ScaleType.Fit,
+					ZIndex = 3,
+				}),
+				Kit.text({
+					Text = function()
+						return if isIcon() then "" else entry() or ""
+					end,
+					TextSize = 22,
+					TextColor3 = GOLD,
+					Gradient = false,
+					Visible = function()
+						return not isIcon()
+					end,
+					ZIndex = 3,
+				}),
+			})
+		)
 	end
 
-	local cheerLayer = create "Frame" {
+	local cheerLayer = create("Frame")({
 		Name = "CheerBurst",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		ZIndex = 9,
-	} :: Frame
+	}) :: Frame
 	Vide.effect(function()
 		if cheer() then
 			Kit.burst(cheerLayer, UDim2.new(0.5, 0, 0, 128), GOLD, 12, 1.4)
@@ -582,18 +589,19 @@ function Tutorial.render(): Frame
 		return if cheer() then 1 else 0
 	end, 0.2, 0.45)
 
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Tutorial",
 		AnchorPoint = Vector2.new(0.5, 0),
+		-- a felső nav és az event időzítő alatt (Kit.navBottom: telefonon a nav a top bar alá is kerülhet)
 		Position = function()
-			return UDim2.new(0.5, 0, 0, Kit.topbarCenter() + 82)
+			return UDim2.new(0.5, 0, 0, Kit.navBottom() + 17)
 		end,
 		Size = UDim2.fromOffset(640, 170),
 		BackgroundTransparency = 1,
 		ZIndex = 7,
 		Kit.scale(),
 		-- the chef bubble
-		create "Frame" {
+		create("Frame")({
 			Name = "Bubble",
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.fromScale(0.5, 0),
@@ -602,18 +610,18 @@ function Tutorial.render(): Frame
 			Visible = function()
 				return shown() > 0.02
 			end,
-			create "UIScale" {
+			create("UIScale")({
 				Scale = function()
 					return math.max(0, shown())
 				end,
-			},
-			Kit.darkBox {
+			}),
+			Kit.darkBox({
 				Name = "Box",
 				Size = UDim2.fromScale(1, 1),
 				Fill = C.Panel,
 				Transparency = Theme.PanelTransparency,
 				Line = GOLD,
-				create "ImageLabel" {
+				create("ImageLabel")({
 					Name = "Chef",
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromOffset(44, 45),
@@ -625,8 +633,8 @@ function Tutorial.render(): Frame
 						return math.sin(wave() * 3) * 6 -- the chef waves
 					end,
 					ZIndex = 3,
-				},
-				Kit.text {
+				}),
+				Kit.text({
 					Name = "Text",
 					Text = function()
 						local d = definition()
@@ -642,37 +650,37 @@ function Tutorial.render(): Frame
 						return UDim2.new(1, -390, if onMainStep() then 0.68 else 1, 0)
 					end,
 					ZIndex = 3,
-				},
-				create "Frame" {
+				}),
+				create("Frame")({
 					Name = "Dots",
 					Position = UDim2.new(0, 90, 1, -24),
 					Size = UDim2.fromOffset(200, DOT),
 					BackgroundTransparency = 1,
 					Visible = onMainStep,
-					create "UIListLayout" {
+					create("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
 						Padding = UDim.new(0, 6),
 						SortOrder = Enum.SortOrder.LayoutOrder,
-					},
+					}),
 					dots,
-				},
-				create "Frame" {
+				}),
+				create("Frame")({
 					Name = "Picture",
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = UDim2.new(1, -124, 0.5, 0),
 					Size = UDim2.fromOffset(220, 44),
 					BackgroundTransparency = 1,
-					create "UIListLayout" {
+					create("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
 						HorizontalAlignment = Enum.HorizontalAlignment.Right,
 						VerticalAlignment = Enum.VerticalAlignment.Center,
 						Padding = UDim.new(0, 4),
 						SortOrder = Enum.SortOrder.LayoutOrder,
-					},
+					}),
 					slots,
-				},
+				}),
 				-- SKIP TUTORIAL (decision 2026-11-15): skips the whole tutorial; the first tap asks "SURE?"
-				Kit.button {
+				Kit.button({
 					Name = "Skip",
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = UDim2.new(1, -10, 0.5, 0),
@@ -696,11 +704,11 @@ function Tutorial.render(): Frame
 						end
 					end,
 					ZIndex = 4,
-				},
-			},
-		},
+				}),
+			}),
+		}),
 		-- "Nice!" under the bubble
-		Kit.text {
+		Kit.text({
 			Name = "Cheer",
 			Text = function()
 				return cheer() or ""
@@ -719,14 +727,14 @@ function Tutorial.render(): Frame
 				return cheerPop() > 0.02
 			end,
 			ZIndex = 8,
-			create "UIScale" {
+			create("UIScale")({
 				Scale = function()
 					return math.max(0, cheerPop())
 				end,
-			},
-		},
+			}),
+		}),
 		cheerLayer,
-	} :: Frame
+	}) :: Frame
 end
 
 return Tutorial

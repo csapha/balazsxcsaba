@@ -1,0 +1,157 @@
+{
+ "Egg_01_Breadcrumb": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_01_Breadcrumb",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     22,
+     26,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   22,
+   26,
+   22
+  ],
+  "total": [
+   22,
+   26,
+   22
+  ],
+  "attributes": {}
+ },
+ "Egg_02_Spicy": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_02_Spicy",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     20,
+     28,
+     20
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   20,
+   28,
+   20
+  ],
+  "total": [
+   20,
+   28,
+   20
+  ],
+  "attributes": {}
+ },
+ "Egg_03_Garden": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_03_Garden",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     22,
+     31,
+     21
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   22,
+   31,
+   21
+  ],
+  "total": [
+   22,
+   31,
+   21
+  ],
+  "attributes": {}
+ },
+ "Egg_04_Grandma": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_04_Grandma",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     21,
+     26,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   21,
+   26,
+   22
+  ],
+  "total": [
+   21,
+   26,
+   22
+  ],
+  "attributes": {}
+ },
+ "Egg_05_Golden": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_05_Golden",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     22,
+     29,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   22,
+   29,
+   22
+  ],
+  "total": [
+   22,
+   29,
+   22
+  ],
+  "attributes": {}
+ }
+}

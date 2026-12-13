@@ -1,0 +1,934 @@
+{
+ "Oven_L01_RustyPot": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L01_RustyPot",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     28,
+     23,
+     20
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E02": {
+    "node": "Oven_L01_RustyPot_Glow_E02",
+    "kind": "Glow",
+    "color": "E02",
+    "voxels": [
+     6,
+     2,
+     6
+    ],
+    "offset": [
+     -4.0,
+     -4.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   28,
+   23,
+   20
+  ],
+  "total": [
+   28,
+   23,
+   20
+  ],
+  "attributes": {}
+ },
+ "Oven_L02_CampingStove": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L02_CampingStove",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     30,
+     20,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E02": {
+    "node": "Oven_L02_CampingStove_Glow_E02",
+    "kind": "Glow",
+    "color": "E02",
+    "voxels": [
+     6,
+     2,
+     6
+    ],
+    "offset": [
+     2.0,
+     0.0,
+     -1.0
+    ]
+   }
+  },
+  "voxels": [
+   30,
+   20,
+   22
+  ],
+  "total": [
+   30,
+   20,
+   22
+  ],
+  "attributes": {}
+ },
+ "Oven_L03_BrickOven": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L03_BrickOven",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     32,
+     38,
+     27
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L03_BrickOven_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     12,
+     12,
+     4
+    ],
+    "offset": [
+     0.0,
+     -7.0,
+     5.5
+    ]
+   },
+   "Glow_S06": {
+    "node": "Oven_L03_BrickOven_Glow_S06",
+    "kind": "Glow",
+    "color": "S06",
+    "voxels": [
+     11,
+     2,
+     3
+    ],
+    "offset": [
+     0.5,
+     -12.0,
+     6.0
+    ]
+   }
+  },
+  "voxels": [
+   32,
+   38,
+   27
+  ],
+  "total": [
+   32,
+   38,
+   27
+  ],
+  "attributes": {}
+ },
+ "Oven_L04_SteelOven": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L04_SteelOven",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     32,
+     28,
+     26
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L04_SteelOven_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     18,
+     12,
+     1
+    ],
+    "offset": [
+     -3.0,
+     0.0,
+     7.5
+    ]
+   },
+   "Glass_G02": {
+    "node": "Oven_L04_SteelOven_Glass_G02",
+    "kind": "Glass",
+    "color": "G02",
+    "voxels": [
+     18,
+     12,
+     1
+    ],
+    "offset": [
+     -3.0,
+     0.0,
+     10.5
+    ]
+   }
+  },
+  "voxels": [
+   32,
+   28,
+   26
+  ],
+  "total": [
+   32,
+   28,
+   26
+  ],
+  "attributes": {}
+ },
+ "Oven_L05_GrandmasStove": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L05_GrandmasStove",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     32,
+     32,
+     28
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L05_GrandmasStove_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     16,
+     7,
+     1
+    ],
+    "offset": [
+     0.0,
+     -5.5,
+     6.5
+    ]
+   },
+   "Glass_G02": {
+    "node": "Oven_L05_GrandmasStove_Glass_G02",
+    "kind": "Glass",
+    "color": "G02",
+    "voxels": [
+     16,
+     7,
+     1
+    ],
+    "offset": [
+     0.0,
+     -5.5,
+     10.5
+    ]
+   }
+  },
+  "voxels": [
+   32,
+   32,
+   28
+  ],
+  "total": [
+   32,
+   32,
+   28
+  ],
+  "attributes": {}
+ },
+ "Oven_L06_OilFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L06_OilFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     30,
+     25,
+     27
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_M09": {
+    "node": "Oven_L06_OilFryer_Glow_M09",
+    "kind": "Glow",
+    "color": "M09",
+    "voxels": [
+     1,
+     1,
+     1
+    ],
+    "offset": [
+     0.5,
+     5.0,
+     11.0
+    ]
+   }
+  },
+  "voxels": [
+   30,
+   25,
+   27
+  ],
+  "total": [
+   30,
+   25,
+   27
+  ],
+  "attributes": {}
+ },
+ "Oven_L07_IndustrialFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L07_IndustrialFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     38,
+     36,
+     28
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L07_IndustrialFryer_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     25,
+     1,
+     1
+    ],
+    "offset": [
+     -3.5,
+     -10.5,
+     12.5
+    ]
+   }
+  },
+  "voxels": [
+   38,
+   36,
+   28
+  ],
+  "total": [
+   38,
+   36,
+   28
+  ],
+  "attributes": {}
+ },
+ "Oven_L08_CopperOven": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L08_CopperOven",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     33,
+     38,
+     24
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L08_CopperOven_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     11,
+     10,
+     1
+    ],
+    "offset": [
+     -2.0,
+     -5.0,
+     6.5
+    ]
+   },
+   "Glass_G02": {
+    "node": "Oven_L08_CopperOven_Glass_G02",
+    "kind": "Glass",
+    "color": "G02",
+    "voxels": [
+     11,
+     10,
+     1
+    ],
+    "offset": [
+     -2.0,
+     -5.0,
+     9.5
+    ]
+   }
+  },
+  "voxels": [
+   33,
+   38,
+   24
+  ],
+  "total": [
+   33,
+   38,
+   24
+  ],
+  "attributes": {}
+ },
+ "Oven_L09_GoldenFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L09_GoldenFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     31,
+     25,
+     27
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_X02": {
+    "node": "Oven_L09_GoldenFryer_Glow_X02",
+    "kind": "Glow",
+    "color": "X02",
+    "voxels": [
+     26,
+     1,
+     17
+    ],
+    "offset": [
+     0.5,
+     4.0,
+     -3.0
+    ]
+   },
+   "Glow_M09": {
+    "node": "Oven_L09_GoldenFryer_Glow_M09",
+    "kind": "Glow",
+    "color": "M09",
+    "voxels": [
+     1,
+     1,
+     1
+    ],
+    "offset": [
+     1.0,
+     5.0,
+     11.0
+    ]
+   }
+  },
+  "voxels": [
+   31,
+   25,
+   27
+  ],
+  "total": [
+   31,
+   25,
+   27
+  ],
+  "attributes": {}
+ },
+ "Oven_L10_DiamondFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L10_DiamondFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     32,
+     38,
+     26
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E02": {
+    "node": "Oven_L10_DiamondFryer_Glow_E02",
+    "kind": "Glow",
+    "color": "E02",
+    "voxels": [
+     15,
+     16,
+     1
+    ],
+    "offset": [
+     -0.5,
+     -5.0,
+     7.5
+    ]
+   },
+   "Glass_X06": {
+    "node": "Oven_L10_DiamondFryer_Glass_X06",
+    "kind": "Glass",
+    "color": "X06",
+    "voxels": [
+     15,
+     16,
+     1
+    ],
+    "offset": [
+     -0.5,
+     -5.0,
+     10.5
+    ]
+   }
+  },
+  "voxels": [
+   32,
+   38,
+   26
+  ],
+  "total": [
+   32,
+   38,
+   26
+  ],
+  "attributes": {}
+ },
+ "Oven_L11_VolcanoFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L11_VolcanoFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     34,
+     26,
+     27
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L11_VolcanoFryer_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     32,
+     26,
+     28
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     1.5
+    ]
+   },
+   "Glow_S06": {
+    "node": "Oven_L11_VolcanoFryer_Glow_S06",
+    "kind": "Glow",
+    "color": "S06",
+    "voxels": [
+     13,
+     23,
+     21
+    ],
+    "offset": [
+     -1.5,
+     -1.5,
+     5.0
+    ]
+   }
+  },
+  "voxels": [
+   34,
+   26,
+   27
+  ],
+  "total": [
+   34,
+   26,
+   29
+  ],
+  "attributes": {}
+ },
+ "Oven_L12_IceDragonOven": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L12_IceDragonOven",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     32,
+     32,
+     28
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_N06": {
+    "node": "Oven_L12_IceDragonOven_Glow_N06",
+    "kind": "Glow",
+    "color": "N06",
+    "voxels": [
+     14,
+     7,
+     1
+    ],
+    "offset": [
+     0.0,
+     -6.5,
+     5.5
+    ]
+   },
+   "Glow_V01": {
+    "node": "Oven_L12_IceDragonOven_Glow_V01",
+    "kind": "Glow",
+    "color": "V01",
+    "voxels": [
+     14,
+     7,
+     1
+    ],
+    "offset": [
+     0.0,
+     -6.5,
+     6.5
+    ]
+   },
+   "Glow_N01": {
+    "node": "Oven_L12_IceDragonOven_Glow_N01",
+    "kind": "Glow",
+    "color": "N01",
+    "voxels": [
+     14,
+     2,
+     1
+    ],
+    "offset": [
+     0.0,
+     2.0,
+     10.5
+    ]
+   }
+  },
+  "voxels": [
+   32,
+   32,
+   28
+  ],
+  "total": [
+   32,
+   32,
+   28
+  ],
+  "attributes": {}
+ },
+ "Oven_L13_SpaceFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L13_SpaceFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     33,
+     27,
+     33
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_N04": {
+    "node": "Oven_L13_SpaceFryer_Glow_N04",
+    "kind": "Glow",
+    "color": "N04",
+    "voxels": [
+     33,
+     1,
+     33
+    ],
+    "offset": [
+     0.0,
+     -3.0,
+     0.0
+    ]
+   },
+   "Glow_E02": {
+    "node": "Oven_L13_SpaceFryer_Glow_E02",
+    "kind": "Glow",
+    "color": "E02",
+    "voxels": [
+     31,
+     4,
+     31
+    ],
+    "offset": [
+     0.0,
+     -4.5,
+     0.0
+    ]
+   },
+   "Glow_N05": {
+    "node": "Oven_L13_SpaceFryer_Glow_N05",
+    "kind": "Glow",
+    "color": "N05",
+    "voxels": [
+     31,
+     1,
+     31
+    ],
+    "offset": [
+     0.0,
+     -3.0,
+     0.0
+    ]
+   },
+   "Glass_G02": {
+    "node": "Oven_L13_SpaceFryer_Glass_G02",
+    "kind": "Glass",
+    "color": "G02",
+    "voxels": [
+     17,
+     9,
+     17
+    ],
+    "offset": [
+     0.0,
+     5.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   33,
+   27,
+   33
+  ],
+  "total": [
+   33,
+   27,
+   33
+  ],
+  "attributes": {}
+ },
+ "Oven_L14_QuantumTenderizer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L14_QuantumTenderizer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     34,
+     26,
+     25
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_N06": {
+    "node": "Oven_L14_QuantumTenderizer_Glow_N06",
+    "kind": "Glow",
+    "color": "N06",
+    "voxels": [
+     32,
+     25,
+     24
+    ],
+    "offset": [
+     0.0,
+     0.5,
+     -0.5
+    ]
+   },
+   "Glow_N05": {
+    "node": "Oven_L14_QuantumTenderizer_Glow_N05",
+    "kind": "Glow",
+    "color": "N05",
+    "voxels": [
+     9,
+     10,
+     1
+    ],
+    "offset": [
+     -0.5,
+     -1.0,
+     8.0
+    ]
+   },
+   "Glow_V01": {
+    "node": "Oven_L14_QuantumTenderizer_Glow_V01",
+    "kind": "Glow",
+    "color": "V01",
+    "voxels": [
+     9,
+     8,
+     1
+    ],
+    "offset": [
+     -0.5,
+     -2.0,
+     9.0
+    ]
+   },
+   "Mallet": {
+    "node": "Oven_L14_QuantumTenderizer_Mallet",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     21,
+     7,
+     7
+    ],
+    "offset": [
+     2.5,
+     19.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   34,
+   26,
+   25
+  ],
+  "total": [
+   34,
+   36,
+   25
+  ],
+  "attributes": {
+   "SpinPart": "Mallet"
+  }
+ },
+ "Oven_L15_UltimateMachine": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L15_UltimateMachine",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     40,
+     46,
+     30
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_X03": {
+    "node": "Oven_L15_UltimateMachine_Glow_X03",
+    "kind": "Glow",
+    "color": "X03",
+    "voxels": [
+     24,
+     18,
+     1
+    ],
+    "offset": [
+     0.0,
+     -6.0,
+     7.5
+    ]
+   },
+   "Glass_X06": {
+    "node": "Oven_L15_UltimateMachine_Glass_X06",
+    "kind": "Glass",
+    "color": "X06",
+    "voxels": [
+     24,
+     18,
+     1
+    ],
+    "offset": [
+     0.0,
+     -6.0,
+     12.5
+    ]
+   }
+  },
+  "voxels": [
+   40,
+   46,
+   30
+  ],
+  "total": [
+   40,
+   46,
+   30
+  ],
+  "attributes": {}
+ }
+}

@@ -82,7 +82,14 @@ local MENU_ICON_ANCHORS = {
 	Auras = Vector2.new(620 / 1254, 620 / 1254),
 }
 
-local function menuButton(order: number, name: string, text: string | () -> string, icon: string, color: string, iconSize: number?)
+local function menuButton(
+	order: number,
+	name: string,
+	text: string | () -> string,
+	icon: string,
+	color: string,
+	iconSize: number?
+)
 	-- GDD 7 FTUE: the buttons appear after the guided tutorial steps (Tutorial.revealed), popping in with a sound
 	local function revealed(): boolean
 		return Tutorial.revealed(name)
@@ -98,7 +105,7 @@ local function menuButton(order: number, name: string, text: string | () -> stri
 		end
 		was = now
 	end)
-	return Kit.button {
+	return Kit.button({
 		Visible = function()
 			return pop() > 0.02
 		end,
@@ -116,7 +123,7 @@ local function menuButton(order: number, name: string, text: string | () -> stri
 		Activated = function()
 			State.toggle(name)
 		end,
-	}
+	})
 end
 
 local GRID_H = 74 * 2 + 22
@@ -125,7 +132,7 @@ local function leftMenu(): Frame
 	local shop = menuButton(5, "Shop", "Shop", Ui.Icons.Shop, "Orange")
 	-- Kit buttons are centre-anchored (they bounce around the middle): centre = grid + gap + half a button
 	shop.Position = UDim2.new(0.5, 0, 0, GRID_H + 22 + 37)
-	return create "Frame" {
+	return create("Frame")({
 		Name = "LeftMenu",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = function()
@@ -134,33 +141,33 @@ local function leftMenu(): Frame
 		Size = UDim2.fromOffset(74 * 2 + 14, GRID_H + 22 + 74),
 		BackgroundTransparency = 1,
 		Kit.scale(),
-		create "Frame" {
+		create("Frame")({
 			Name = "Grid",
 			Size = UDim2.fromOffset(74 * 2 + 14, GRID_H),
 			BackgroundTransparency = 1,
 			-- 2 × 2 grid (the labels hang below each button, hence the larger vertical gap)
-			create "UIGridLayout" {
+			create("UIGridLayout")({
 				CellSize = UDim2.fromOffset(74, 74),
 				CellPadding = UDim2.fromOffset(14, 22),
 				FillDirection = Enum.FillDirection.Horizontal,
 				FillDirectionMaxCells = 2,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
+			}),
 			menuButton(1, "Rebirth", function()
 				return `Rebirth {math.floor(RebirthWindow.progress() * 100)}%`
 			end, Ui.Icons.Rebirth, "Green"),
 			menuButton(2, "Index", "Index", Ui.Icons.Index, "Yellow"),
 			menuButton(3, "Pets", "Pets", Ui.Icons.Pets, "Blue"),
 			menuButton(4, "Auras", "Auras", Ui.Icons.Auras, "Purple", 1.02),
-		},
+		}),
 		-- GDD 5: the Shop, centred under the grid
 		shop,
-	} :: Frame
+	}) :: Frame
 end
 
 -- A wide button with the icon on the left of the label.
 local function navButton(order: number, name: string, text: string, icon: string, color: string, onClick: () -> ())
-	return Kit.button {
+	return Kit.button({
 		Name = name,
 		LayoutOrder = order,
 		Text = text,
@@ -169,7 +176,7 @@ local function navButton(order: number, name: string, text: string, icon: string
 		Color = color,
 		Size = UDim2.fromOffset(170, 50),
 		Activated = onClick,
-		create "ImageLabel" {
+		create("ImageLabel")({
 			Name = "NavIcon",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0, 26, 0.5, -3),
@@ -179,8 +186,12 @@ local function navButton(order: number, name: string, text: string, icon: string
 			ScaleType = Enum.ScaleType.Fit,
 			Rotation = -6,
 			ZIndex = 6,
-		},
-	}
+		}),
+	})
+end
+
+local function hasOffline(): boolean
+	return State.offline().pending > 0
 end
 
 local function topBar(clock: () -> number): Frame
@@ -190,26 +201,33 @@ local function topBar(clock: () -> number): Frame
 		local target = if config then EventState.endsAt() else EventState.nextAt()
 		return math.max(0, math.ceil(target - now))
 	end
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Top",
 		AnchorPoint = Vector2.new(0.5, 0),
+		-- középen; telefonon a TopbarPlus ikonok mellé / alá kerül, hogy ne takarják el (Kit.navPlacement)
 		Position = function()
-			return UDim2.new(0.5, 0, 0, Kit.topbarCenter() - 25)
+			local centre, top = Kit.navPlacement()
+			return UDim2.fromOffset(centre, top)
+		end,
+		-- a top bar alatt (kis telefon) egy nyitott ablak feje rácsúszna: addig rejtve
+		Visible = function()
+			local _, _, below = Kit.navPlacement()
+			return not below or (State.window() == nil and not hasOffline())
 		end,
 		Size = UDim2.fromOffset(380, 92),
 		BackgroundTransparency = 1,
 		Kit.scale(),
-		create "Frame" {
+		create("Frame")({
 			Name = "Nav",
 			Size = UDim2.new(1, 0, 0, 54),
 			BackgroundTransparency = 1,
-			create "UIListLayout" {
+			create("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				Padding = UDim.new(0, 14),
 				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
+			}),
 			-- another button closes the open window (one window at a time)
 			navButton(1, "Home", "My Plot", Ui.Icons.Home, "Orange", function()
 				State.close()
@@ -219,22 +237,26 @@ local function topBar(clock: () -> number): Frame
 				State.close()
 				Teleport.eggs()
 			end),
-		},
+		}),
 		-- GDD 3.12: "Next event: 05:39" / the running event's countdown
-		create "Frame" {
+		create("Frame")({
 			Name = "EventTimer",
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 0, 60),
 			Size = UDim2.fromOffset(0, 30),
 			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundTransparency = 1,
-			create "UIListLayout" {
+			-- nyitott ablaknál rejtve: a magasabb ablakok (Shop, Pets, Pass) feje félig rácsúszott a szövegre
+			Visible = function()
+				return State.window() == nil and not hasOffline()
+			end,
+			create("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				Padding = UDim.new(0, 6),
 				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
-			create "ImageLabel" {
+			}),
+			create("ImageLabel")({
 				Name = "EventIcon",
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(28, 28),
@@ -245,8 +267,8 @@ local function topBar(clock: () -> number): Frame
 					return if config then config.Icon else Ui.Icons.Clock
 				end,
 				ScaleType = Enum.ScaleType.Fit,
-			},
-			Kit.text {
+			}),
+			Kit.text({
 				LayoutOrder = 2,
 				Text = function()
 					local seconds = eventSeconds()
@@ -266,9 +288,9 @@ local function topBar(clock: () -> number): Frame
 				TextSize = 22,
 				AutomaticSize = Enum.AutomaticSize.X,
 				Size = UDim2.fromOffset(0, 30),
-			},
-		},
-	} :: Frame
+			}),
+		}),
+	}) :: Frame
 end
 
 -- GDD 8: invite friends (Roblox's own invite window); more friends on the server = bigger Friend Boost.
@@ -303,7 +325,7 @@ local function stats(): Frame
 	local function rebirthShown(): boolean
 		return State.rebirths() > 0 or State.tokens() > 0
 	end
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Stats",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = function()
@@ -312,32 +334,32 @@ local function stats(): Frame
 		Size = UDim2.fromOffset(400, 140),
 		BackgroundTransparency = 1,
 		Kit.scale(),
-		create "Frame" {
+		create("Frame")({
 			Name = "Rows",
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
 			Size = UDim2.fromOffset(0, 0),
 			AutomaticSize = Enum.AutomaticSize.XY,
 			BackgroundTransparency = 1,
-			create "UIListLayout" {
+			create("UIListLayout")({
 				Padding = UDim.new(0, 2),
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Left,
-			},
-			create "Frame" {
+			}),
+			create("Frame")({
 				Name = "MoneyRow",
 				AutomaticSize = Enum.AutomaticSize.X,
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(0, 48),
 				BackgroundTransparency = 1,
-				create "UIListLayout" {
+				create("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Left,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					Padding = UDim.new(0, 4),
 					SortOrder = Enum.SortOrder.LayoutOrder,
-				},
-				create "ImageLabel" {
+				}),
+				create("ImageLabel")({
 					Name = "MoneyIcon",
 					LayoutOrder = 1,
 					Size = UDim2.fromOffset(50, 50),
@@ -345,8 +367,8 @@ local function stats(): Frame
 					Image = Ui.Icons.Coin,
 					ScaleType = Enum.ScaleType.Fit,
 					ZIndex = 2,
-				},
-				Kit.text {
+				}),
+				Kit.text({
 					Name = "Money",
 					Text = function()
 						-- the spring runs in float32: snap to the exact value when it is close
@@ -365,22 +387,22 @@ local function stats(): Frame
 					AutomaticSize = Enum.AutomaticSize.X,
 					Size = UDim2.fromOffset(0, 48),
 					ZIndex = 2,
-				},
-			},
-			create "Frame" {
+				}),
+			}),
+			create("Frame")({
 				Name = "SchnitzelRow",
 				AutomaticSize = Enum.AutomaticSize.X,
 				LayoutOrder = 2,
 				Size = UDim2.fromOffset(0, 44),
 				BackgroundTransparency = 1,
-				create "UIListLayout" {
+				create("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Left,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					Padding = UDim.new(0, 8),
 					SortOrder = Enum.SortOrder.LayoutOrder,
-				},
-				create "ImageLabel" {
+				}),
+				create("ImageLabel")({
 					Name = "Icon",
 					LayoutOrder = 1,
 					Size = UDim2.fromOffset(44, 44),
@@ -388,9 +410,9 @@ local function stats(): Frame
 					Image = Ui.Icons.Schnitzel,
 					ScaleType = Enum.ScaleType.Fit,
 					Rotation = -10,
-					create "UIScale" { Scale = pop },
-				},
-				Kit.text {
+					create("UIScale")({ Scale = pop }),
+				}),
+				Kit.text({
 					Name = "Count",
 					LayoutOrder = 2,
 					Text = function()
@@ -402,9 +424,9 @@ local function stats(): Frame
 					StrokeColor = GOLD_STROKE,
 					AutomaticSize = Enum.AutomaticSize.X,
 					Size = UDim2.fromOffset(0, 42),
-					create "UIScale" { Scale = pop },
-				},
-				Kit.text {
+					create("UIScale")({ Scale = pop }),
+				}),
+				Kit.text({
 					Name = "Value",
 					LayoutOrder = 3,
 					Text = function()
@@ -415,23 +437,23 @@ local function stats(): Frame
 					Gradient = false,
 					AutomaticSize = Enum.AutomaticSize.X,
 					Size = UDim2.fromOffset(0, 26),
-				},
-			},
-			create "Frame" {
+				}),
+			}),
+			create("Frame")({
 				Name = "RebirthRow",
 				AutomaticSize = Enum.AutomaticSize.X,
 				LayoutOrder = 3,
 				Size = UDim2.fromOffset(0, 30),
 				BackgroundTransparency = 1,
 				Visible = rebirthShown,
-				create "UIListLayout" {
+				create("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Left,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					Padding = UDim.new(0, 6),
 					SortOrder = Enum.SortOrder.LayoutOrder,
-				},
-				create "ImageLabel" {
+				}),
+				create("ImageLabel")({
 					Name = "RebirthIcon",
 					LayoutOrder = 1,
 					Size = UDim2.fromOffset(30, 30),
@@ -439,15 +461,15 @@ local function stats(): Frame
 					Image = Ui.Icons.Rebirth,
 					ScaleType = Enum.ScaleType.Fit,
 					ZIndex = 2,
-				},
-				Kit.text {
+				}),
+				Kit.text({
 					Name = "Rebirth",
 					Text = function()
 						local tokens = State.tokens()
 						return `x{Formulas.rebirthMultiplier(State.rebirths())} money, {tokens} token{if tokens
 								== 1
-							then("")
-							else("s")}`
+							then ""
+							else "s"}`
 					end,
 					TextSize = 22,
 					TextColor3 = C.Lemon,
@@ -456,23 +478,23 @@ local function stats(): Frame
 					AutomaticSize = Enum.AutomaticSize.X,
 					Size = UDim2.fromOffset(0, 30),
 					ZIndex = 2,
-				},
-			},
+				}),
+			}),
 			-- GDD 8: Friend Boost, +10% per Roblox friend on this server (max +50%, Services/FriendService)
-			create "Frame" {
+			create("Frame")({
 				Name = "FriendRow",
 				AutomaticSize = Enum.AutomaticSize.X,
 				LayoutOrder = 4,
 				Size = UDim2.fromOffset(0, 26),
 				BackgroundTransparency = 1,
-				create "UIListLayout" {
+				create("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Left,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					Padding = UDim.new(0, 6),
 					SortOrder = Enum.SortOrder.LayoutOrder,
-				},
-				create "ImageLabel" {
+				}),
+				create("ImageLabel")({
 					Name = "FriendIcon",
 					LayoutOrder = 1,
 					Size = UDim2.fromOffset(26, 26),
@@ -480,8 +502,8 @@ local function stats(): Frame
 					Image = Ui.Icons.Friends,
 					ScaleType = Enum.ScaleType.Fit,
 					ZIndex = 2,
-				},
-				Kit.text {
+				}),
+				Kit.text({
 					Name = "FriendBoost",
 					LayoutOrder = 2,
 					Text = function()
@@ -496,15 +518,15 @@ local function stats(): Frame
 					AutomaticSize = Enum.AutomaticSize.X,
 					Size = UDim2.fromOffset(0, 26),
 					ZIndex = 2,
-				},
+				}),
 				-- a little extra room between the text and the invite button (the row's padding is 6)
-				create "Frame" {
+				create("Frame")({
 					Name = "InviteGap",
 					LayoutOrder = 3,
 					Size = UDim2.fromOffset(4, 1),
 					BackgroundTransparency = 1,
-				},
-				Kit.button {
+				}),
+				Kit.button({
 					Name = "Invite",
 					LayoutOrder = 4,
 					Text = "+",
@@ -514,14 +536,10 @@ local function stats(): Frame
 					Corner = 4,
 					Size = UDim2.fromOffset(20, 20),
 					Activated = inviteFriends,
-				},
-			},
-		},
-	} :: Frame
-end
-
-local function hasOffline(): boolean
-	return State.offline().pending > 0
+				}),
+			}),
+		}),
+	}) :: Frame
 end
 
 function Hud.mount(data: any)
@@ -626,13 +644,13 @@ function Hud.mount(data: any)
 			blur.Size = if not low and (State.window() ~= nil or hasOffline()) then 10 else 0
 			Lighting.GlobalShadows = shadows and not low
 		end)
-		return create "ScreenGui" {
+		return create("ScreenGui")({
 			Name = "GameUi",
 			ResetOnSpawn = false,
 			IgnoreGuiInset = true,
 			ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			create "Frame" {
+			create("Frame")({
 				Name = "Hud",
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
@@ -642,7 +660,7 @@ function Hud.mount(data: any)
 				Multipliers.render(clock),
 				OfferToast.render(), -- GDD 6.5 offers, bottom right
 				Tutorial.render(), -- GDD 7 FTUE: the chef bubble at the top
-			},
+			}),
 			AnimatedWindow("Rebirth", RebirthWindow.render, nil, true),
 			AnimatedWindow("Index", IndexWindow.render, nil, true),
 			AnimatedWindow("Pets", PetsWindow.render, nil, true),
@@ -655,7 +673,7 @@ function Hud.mount(data: any)
 			AnimatedWindow("Settings", SettingsWindow.render, nil, true),
 			AnimatedWindow("Shop", ShopWindow.render, nil, true),
 			AnimatedWindow(hasOffline, OfflineWindow.render),
-		}
+		})
 	end, playerGui)
 
 	-- Studio testing: set the player's "UiWindow" attribute (e.g. from the command bar) to open a window.

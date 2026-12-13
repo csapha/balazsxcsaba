@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
+local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Guard = require(script.Parent.Parent.Lib.Guard)
@@ -24,6 +25,7 @@ local PetService = {}
 local rng = Random.new()
 local lastOpen: { [Player]: number } = {}
 local eggStands: { BasePart } = {}
+local EGG_SPIN = 0.6 -- a tér tojásai ennyi rad/s-mal forognak (kliens oldalon)
 
 -- A játékos petjeinek új állapota (egyben írjuk, egyszerűbb a replikáció).
 local function writePets(player: Player, inventory: { any }, equipped: { number }, nextId: number)
@@ -82,7 +84,9 @@ function PetService.openEgg(player: Player, eggIndex: number, multi: boolean?): 
 	-- távolság-ellenőrzés (GDD 12.2): a prompt mellett a szerver is megnézi, hogy a tojásnál áll-e
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root or not Guard.near(player, stand.Position, PetConfig.Plaza.OpenDistance + Config.Security.EggOpenSlack) then
+	if
+		not root or not Guard.near(player, stand.Position, PetConfig.Plaza.OpenDistance + Config.Security.EggOpenSlack)
+	then
 		return nil
 	end
 
@@ -323,23 +327,30 @@ local function buildPlaza()
 		pedestal.Material = Enum.Material.WoodPlanks
 		pedestal.Parent = folder
 
+		-- a tojás: tartó Part (ütköző, felirat, promptok), rajta a voxel modell, ami lassan forog (így a tér
+		-- mindkét oldaláról látszik a díszítése). Amíg a modell töltődik, a régi gömb a helyőrző.
+		local eggSize = (egg.Model and VoxelModel.size(egg.Model)) or Vector3.new(4, 5, 4)
 		local eggPart = Instance.new("Part")
 		eggPart.Name = `Egg{index}`
 		eggPart.Anchored = true
-		eggPart.Size = Vector3.new(4, 5, 4)
-		eggPart.CFrame = CFrame.new(base + Vector3.new(0, 4.6, 0))
+		eggPart.Size = eggSize
+		eggPart.CFrame = CFrame.new(base + Vector3.new(0, 2 + eggSize.Y / 2, 0))
 		eggPart.Color = egg.Color
 		eggPart.Material = Enum.Material.SmoothPlastic
 		local mesh = Instance.new("SpecialMesh")
 		mesh.MeshType = Enum.MeshType.Sphere
+		mesh:SetAttribute("Placeholder", true)
 		mesh.Parent = eggPart
 		eggPart.Parent = folder
 		eggStands[index] = eggPart
+		if egg.Model then
+			VoxelModel.attach(eggPart, egg.Model, { spin = EGG_SPIN })
+		end
 
 		-- felirat: név, ár, esélyek
 		local gui = Instance.new("BillboardGui")
 		gui.Size = UDim2.fromScale(9, 6.5)
-		gui.StudsOffsetWorldSpace = Vector3.new(0, 6.5, 0)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, eggSize.Y / 2 + 4, 0)
 		gui.LightInfluence = 0
 		gui.MaxDistance = 120
 		local layout = Instance.new("UIListLayout")

@@ -1,10 +1,13 @@
--- Szürke dobozos telek felépítése kódból (GDD 3.1, 14. fejezet: 0. fázis prototípus).
--- A geometria később lecserélhető modellekre; a kód a part neveket és a Config.Plot pozíciókat használja.
+-- A telek felépítése kódból (GDD 3.1). A dobozok az ütközők, a feliratok gazdái és a helyőrzők; a voxel
+-- modellek (Voxel biblia 9–10.: futószalag, tálca, slot, padek) ezekre kerülnek, amint a meshek betöltődtek.
+-- A kód a part neveket és a Config.Plot pozíciókat használja.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
+local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local Billboard = require(script.Parent.Billboard)
 
 local Palette = Config.Palette
@@ -23,10 +26,44 @@ export type PlotRefs = {
 	labels: { [string]: { [string]: TextLabel } },
 	alerts: { [string]: BillboardGui },
 	counterXpFill: Frame,
+	counter: BasePart,
 	sign: TextLabel,
 }
 
 local PlotBuilder = {}
+
+local Textures = Config.VoxelModels.Textures
+
+-- Pixel art textúra egy nagy felületre (padló, platform), studs: egy csempe mérete
+local function addTexture(part: BasePart, face: Enum.NormalId, texture: string, u: number, v: number)
+	local tex = Instance.new("Texture")
+	tex.Name = `Tiles{face.Name}`
+	tex.Texture = texture
+	tex.Face = face
+	tex.StudsPerTileU = u
+	tex.StudsPerTileV = v
+	tex.Parent = part
+end
+
+-- a kliens görgeti ezeket a textúrákat (ConveyorScrollController): Speed attribútum, stud/mp
+PlotBuilder.ScrollTag = "ConveyorScroll"
+
+-- Voxel modellek a padokra. yaw: a modell eleje (π = az utca felé, +Z), stand: a tartó (ütköző) magassága,
+-- hogy a játékos a modell tetején álljon. A többi rálépős pad (nem asztal, nem Flat) a Pad_Button gombot
+-- kapja, arányosan a pad méretére nagyítva; a párnája a pad színét veszi át.
+local PAD_MODELS: { [string]: { model: string, yaw: number?, stand: number? } } = {
+	Pickup = { model = "Collector_Tray" }, -- a belső alja = Pickup.Height (ott áll a halom)
+	Merge = { model = "Merge_Pad", yaw = math.pi }, -- a felirat a spawn felől olvasható
+	Collect = { model = "Cash_Pallet", stand = 0.75 }, -- a pénzkupacok az utca felé, a deszkán állsz
+	Deposit = { model = "DropOff_Table" }, -- asztal: a lap teteje = Deposit.Height (ott áll a kupac)
+}
+local BUTTON_MODEL = "Pad_Button"
+
+-- Futószalag elemek (plot.py): egy szegmens 4 stud, a vég 3 stud
+local SEGMENT = 4
+local END_LENGTH = 3
+local BELT_WIDTH = 3.5 -- a sínek között
+local ARROW_TILE = 2 -- egy nyíl hossza a haladás irányában
 
 local function makePart(name: string, size: Vector3, cframe: CFrame, color: Color3, parent: Instance): Part
 	local part = Instance.new("Part")
@@ -78,42 +115,48 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 	} :: any
 
 	-- Padló
-	local floor = makePart(
-		"Floor",
-		Vector3.new(Layout.Size.X, 1, Layout.Size.Y),
-		at(0, floorTop - 0.5, 0),
-		Palette.Floor,
-		model
-	)
+	local floor =
+		makePart("Floor", Vector3.new(Layout.Size.X, 1, Layout.Size.Y), at(0, floorTop - 0.5, 0), Palette.Floor, model)
 	model.PrimaryPart = floor
+	addTexture(floor, Enum.NormalId.Top, Textures.FloorTiles, 8, 8)
 
 	-- Emelt platform a sütőknek; az eleje a fal a collector mögött
 	local platform = Layout.Platform
 	local platformTop = Formulas.platformTop()
 	local backEdge = -Layout.Size.Y / 2
-	makePart(
+	local platformPart = makePart(
 		"Platform",
 		Vector3.new(Layout.Size.X, platform.Height, platform.FrontZ - backEdge),
 		at(0, floorTop + platform.Height / 2, (platform.FrontZ + backEdge) / 2),
 		Palette.Platform,
 		model
 	)
+	-- terrakotta csempe a tetején, metrócsempe acél peremmel az oldalfalakon
+	addTexture(platformPart, Enum.NormalId.Top, Textures.PlatformTop, 8, 8)
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right } do
+		addTexture(platformPart, face, Textures.PlatformWall, 8, platform.Height)
+	end
 
 	-- 1. Sütősor: slot jelölők (a zárolt slotok rejtve) + mappa a sütőknek
 	local slots = Instance.new("Folder")
 	slots.Name = "Slots"
 	slots.Parent = model
 	refs.slotMarkers = {}
+	-- a talapzat a platform tetején áll (0.02 studdal belesüllyesztve, hogy ne legyen rés), a sütő rá kerül
+	-- (OvenService). Korábban a platformba volt süllyesztve, és a 0.04 studnyi kilógó rész laposabb szögből
+	-- eltűnt / villogott.
+	local slotSize = VoxelModel.size("Oven_Slot") or Vector3.new(5.8, 0.4, 5.8)
 	for slot = 1, Config.Ovens.MaxSlots do
 		local marker = makePart(
 			`Slot{slot}`,
-			Vector3.new(5.8, 0.1, 5.8),
-			origin * Formulas.slotCFrame(slot) * CFrame.new(0, 0.05, 0),
+			Vector3.new(5.8, slotSize.Y, 5.8),
+			origin * Formulas.slotCFrame(slot) * CFrame.new(0, slotSize.Y / 2 - 0.02, 0),
 			Palette.SlotMarker,
 			slots
 		)
 		marker.CanCollide = false
-		marker.Transparency = if slot <= Config.Ovens.StartSlots then 0 else 1
+		VoxelModel.setVisible(marker, slot <= Config.Ovens.StartSlots)
+		VoxelModel.attach(marker, "Oven_Slot")
 		refs.slotMarkers[slot] = marker
 	end
 
@@ -125,7 +168,7 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 	-- 2. Futószalag (két oldalról középre) + csúszda a fal széléig
 	local conveyor = Layout.Conveyor
 	local collector = Layout.Pads.Pickup
-	makePart(
+	local conveyorPart = makePart(
 		"Conveyor",
 		Vector3.new(conveyor.HalfLength * 2, conveyor.Height, conveyor.Width),
 		at(collector.Position.X, platformTop + conveyor.Height / 2, conveyor.Z),
@@ -133,13 +176,14 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 		model
 	)
 	local chuteLength = platform.FrontZ - conveyor.Z
-	makePart(
+	local chutePart = makePart(
 		"Chute",
 		Vector3.new(conveyor.Width, conveyor.Height, chuteLength),
 		at(collector.Position.X, platformTop + conveyor.Height / 2, conveyor.Z + chuteLength / 2),
 		Palette.Conveyor,
 		model
 	)
+	PlotBuilder.buildConveyor(model, origin, { conveyorPart, chutePart })
 
 	-- Ritkaság-esély tábla a falon, a collector mellett (GDD 3.4)
 	local board = Layout.RarityBoard
@@ -151,6 +195,7 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 		model
 	)
 	PlotBuilder.buildRarityBoard(boardPart)
+	VoxelModel.attach(boardPart, "Board_Frame_Rarity", { yaw = math.pi, keepHolder = true, lower = 0.6 })
 
 	-- 6. Eladópult + placeholder vendégsor
 	local counterConfig = Layout.Counter
@@ -185,6 +230,8 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 	xpFill.Parent = xpBar
 	xpBar.Parent = refs.labels.Counter.Title.Parent
 	refs.counterXpFill = xpFill
+	refs.counter = counter
+	PlotBuilder.setCounterStage(refs, 1)
 
 	-- Sütő-generáció tábla (GDD 3.7): a GenerationService írja ki az állást
 	local boardConfig = Layout.GenerationBoard
@@ -196,6 +243,8 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 		model
 	)
 	refs.generationBoard = PlotBuilder.buildGenerationBoard(genBoard)
+	-- fa keret a tábla körül (a tábla a -X felé néz, a keret szélessége a Z tengely mentén)
+	VoxelModel.attach(genBoard, "Board_Frame_Generation", { yaw = math.pi / 2, keepHolder = true })
 
 	-- Chef pihenőhely + a chefek állapota (a ChefService írja, a kliens rajzolja ki)
 	local rest = Layout.ChefRest
@@ -207,6 +256,7 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 		model
 	)
 	restPart.CanCollide = false
+	VoxelModel.attach(restPart, "ChefRest_Rug")
 	local restLabel = Billboard.new(restPart, {
 		offset = Vector3.new(0, 3, 0),
 		size = Vector2.new(10, 1.4),
@@ -239,9 +289,10 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 				pad.Color,
 				model
 			)
+			-- a lábak helyőrzők (a voxel asztal megjelenésekor eltűnnek), a lap marad ütközőnek
 			local legHeight = height - thickness
 			for _, corner in { Vector2.new(-1, -1), Vector2.new(1, -1), Vector2.new(-1, 1), Vector2.new(1, 1) } do
-				makePart(
+				local leg = makePart(
 					`{key}Leg`,
 					Vector3.new(0.6, legHeight, 0.6),
 					at(
@@ -250,10 +301,25 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 						pad.Position.Y + corner.Y * (pad.Size.Y / 2 - 0.5)
 					),
 					Palette.Wood,
-					model
+					part
 				)
+				leg:SetAttribute("Placeholder", true)
+			end
+			local spec = PAD_MODELS[key]
+			if spec then
+				VoxelModel.attach(part, spec.model, { yaw = spec.yaw, lower = legHeight })
 			end
 		else
+			-- a voxel modell (ha van) a tartó aljára kerül; a tartó magassága = ahol a játékos áll
+			local spec = PAD_MODELS[key] or (not pad.Flat and { model = BUTTON_MODEL } or nil)
+			local scale = 1
+			local modelSize = spec and VoxelModel.size(spec.model)
+			if spec and spec.model == BUTTON_MODEL and modelSize then
+				scale = math.min(pad.Size.X / modelSize.X, pad.Size.Y / modelSize.Z)
+				height = modelSize.Y * scale
+			elseif spec and spec.stand then
+				height = spec.stand
+			end
 			part = makePart(
 				key,
 				Vector3.new(pad.Size.X, height, pad.Size.Y),
@@ -261,8 +327,9 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 				pad.Color,
 				model
 			)
-			if not pad.Flat then
-				part.Material = Enum.Material.Neon
+			-- nem Neon: a gomb párnája (Tint) a pad anyagát veszi át, neonnal túl rikító volt
+			if spec then
+				VoxelModel.attach(part, spec.model, { yaw = spec.yaw, fit = spec.model == BUTTON_MODEL })
 			end
 		end
 		refs.pads[key] = part
@@ -293,13 +360,8 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 	end
 
 	-- Tulajdonos tábla
-	local post = makePart(
-		"SignPost",
-		Vector3.new(1, 10, 1),
-		at(Layout.Sign.X, floorTop + 5, Layout.Sign.Y),
-		Palette.Wood,
-		model
-	)
+	local post =
+		makePart("SignPost", Vector3.new(1, 10, 1), at(Layout.Sign.X, floorTop + 5, Layout.Sign.Y), Palette.Wood, model)
 	refs.sign = Billboard.new(post, {
 		offset = Vector3.new(0, 7, 0),
 		size = Vector2.new(16, 3),
@@ -307,9 +369,107 @@ function PlotBuilder.build(index: number, parent: Instance): PlotRefs
 		lines = { { name = "Owner", color = Palette.Lemon, height = 1 } },
 	}).Owner
 	refs.sign.Text = "Free Plot"
+	VoxelModel.attach(post, "Sign_Post")
 
 	model.Parent = parent
 	return refs
+end
+
+-- A pult kinézete a szintjéből (Config.Sell.Counter.Stages): a modell eleje az utca felé (+Z) néz, a
+-- felirat a modell fölé kerül. A SellService minden frissítéskor hívja (azonos fokozatnál nem csinál semmit).
+function PlotBuilder.setCounterStage(refs: PlotRefs, stage: number)
+	local name = Config.VoxelModels.Counters[stage]
+	if not name then
+		return
+	end
+	local counter = refs.counter
+	VoxelModel.attach(counter, name, { yaw = math.pi })
+	local size = VoxelModel.size(name)
+	if size then
+		-- a modell teteje a pult Part közepétől; a felirat ennél 3 studdal feljebb
+		local top = size.Y - counter.Size.Y / 2
+		local offset = math.max(6, top + 3.2)
+		counter:SetAttribute("LabelOffset", offset)
+		local gui = refs.labels.Counter.Title.Parent :: BillboardGui
+		gui.StudsOffsetWorldSpace = Vector3.new(0, offset, 0)
+	end
+end
+
+-- A futószalag voxel elemei + a görgetett nyilak. A fő szalag két végéről középre fut (x = collector X),
+-- ott a csúszda +Z felé a platform széléig. holders: a szürke dobozok, a modellek megjelenésekor eltűnnek
+-- (ütközőnek maradnak).
+function PlotBuilder.buildConveyor(model: Model, origin: CFrame, holders: { BasePart })
+	local conveyor = Layout.Conveyor
+	local x0 = Layout.Pads.Pickup.Position.X
+	local z0 = conveyor.Z
+	local frontZ = Layout.Platform.FrontZ
+	local top = Formulas.platformTop()
+
+	-- {modell, x, z, yaw}; a yaw a modell lokális tengelyeihez (plot.py: a szalag a modell -X irányába mutat,
+	-- a vég motorja a +X oldalon, a csomópont nyitott oldala a modell -Z oldalán)
+	local pieces = { { "Conveyor_Junction", x0, z0, math.pi } }
+	local count = math.ceil((conveyor.HalfLength - END_LENGTH - SEGMENT / 2) / SEGMENT)
+	for _, side in { -1, 1 } do
+		local yaw = if side > 0 then 0 else math.pi
+		table.insert(pieces, { "Conveyor_End", x0 + side * (conveyor.HalfLength - END_LENGTH / 2), z0, yaw })
+		for i = 0, count - 1 do
+			table.insert(pieces, { "Conveyor_Straight", x0 + side * (SEGMENT + i * SEGMENT), z0, 0 })
+		end
+	end
+	local chuteStart = z0 + SEGMENT / 2
+	local chuteCount = math.max(1, math.round((frontZ - chuteStart) / SEGMENT))
+	for k = 0, chuteCount - 1 do
+		local z = frontZ - SEGMENT / 2 - (chuteCount - 1 - k) * SEGMENT
+		local name = if k == chuteCount - 1 then "Conveyor_Spout" else "Conveyor_Straight"
+		table.insert(pieces, { name, x0, z, math.pi / 2 })
+	end
+
+	VoxelModel.whenLoaded({ "Conveyor_Straight", "Conveyor_End", "Conveyor_Junction", "Conveyor_Spout" }, function()
+		local folder = Instance.new("Folder")
+		folder.Name = "ConveyorModel"
+		for _, piece in pieces do
+			local cframe = origin * CFrame.new(piece[2], top, piece[3]) * CFrame.Angles(0, piece[4], 0)
+			VoxelModel.create(piece[1], cframe).Parent = folder
+		end
+		folder.Parent = model
+		for _, holder in holders do
+			holder.Transparency = 1
+		end
+	end)
+
+	-- Nyilak a gumiszalagon. A Top lapon a textúra U tengelye a Part -X irányába mutat (Studióban mérve),
+	-- ezért a hordozó Part -X tengelye a haladás iránya; a kliens (ConveyorScrollController) erre görgeti.
+	local beltTop = top + conveyor.Height
+	local runLength = conveyor.HalfLength - END_LENGTH - SEGMENT / 2
+	local runCenter = (SEGMENT / 2 + conveyor.HalfLength - END_LENGTH) / 2
+	local runs = {
+		-- {közép x, közép z, hossz, yaw}
+		{ x0 - runCenter, z0, runLength, math.pi }, -- bal ág: +X felé (középre)
+		{ x0 + runCenter, z0, runLength, 0 }, -- jobb ág: -X felé (középre)
+		{ x0, (chuteStart + frontZ - 0.5) / 2, frontZ - 0.5 - chuteStart, math.pi / 2 }, -- csúszda: +Z felé
+	}
+	for i, run in runs do
+		local carrier = Instance.new("Part")
+		carrier.Name = `ConveyorArrows{i}`
+		carrier.Anchored = true
+		carrier.CanCollide = false
+		carrier.CanQuery = false
+		carrier.CanTouch = false
+		carrier.CastShadow = false
+		carrier.Transparency = 1
+		carrier.Size = Vector3.new(run[3], 0.05, BELT_WIDTH)
+		carrier.CFrame = origin * CFrame.new(run[1], beltTop + 0.04, run[2]) * CFrame.Angles(0, run[4], 0)
+		local texture = Instance.new("Texture")
+		texture.Name = "Arrows"
+		texture.Texture = Config.VoxelModels.Textures.ConveyorArrows
+		texture.Face = Enum.NormalId.Top
+		texture.StudsPerTileU = ARROW_TILE
+		texture.StudsPerTileV = BELT_WIDTH
+		texture:SetAttribute("Speed", conveyor.Speed)
+		CollectionService:AddTag(texture, PlotBuilder.ScrollTag)
+		texture.Parent = carrier
+		carrier.Parent = model
+	end
 end
 
 -- A ritkaság-esélyek kiírása a falra (a Config.Rarities alapján, így mindig naprakész).
@@ -394,11 +554,13 @@ function PlotBuilder.buildGenerationBoard(board: BasePart): { [string]: GuiObjec
 	layout.Parent = gui
 
 	local refs = {}
-	for order, line in {
-		{ "Title", 0.2, Palette.Gold },
-		{ "Current", 0.2, Palette.White },
-		{ "Next", 0.17, Palette.Lemon },
-	} do
+	for order, line in
+		{
+			{ "Title", 0.2, Palette.Gold },
+			{ "Current", 0.2, Palette.White },
+			{ "Next", 0.17, Palette.Lemon },
+		}
+	do
 		local label = Instance.new("TextLabel")
 		label.Name = line[1]
 		label.LayoutOrder = order

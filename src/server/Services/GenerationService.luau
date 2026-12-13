@@ -95,7 +95,9 @@ local function render(state: PlotService.PlotState, raw: any)
 	if threshold then
 		local nextBase = Formulas.generationLevel(generation + 1)
 		nextText.Text =
-			`Next: Gen {generation + 1} (Lv{nextBase}), {NumberFormat.short(raw.ovensBought)} / {NumberFormat.short(threshold)} ovens`
+			`Next: Gen {generation + 1} (Lv{nextBase}), {NumberFormat.short(raw.ovensBought)} / {NumberFormat.short(
+				threshold
+			)} ovens`
 		board.Fill.Size = UDim2.fromScale(math.clamp(raw.ovensBought / threshold, 0, 1), 1)
 
 		label.Title.Text = if ready then "NEXT GENERATION!" else "Next Generation"
@@ -112,9 +114,8 @@ local function render(state: PlotService.PlotState, raw: any)
 		label.Info.Text = ""
 	end
 
-	-- a gomb csak akkor világít, ha váltani lehet
+	-- a gomb csak akkor sárga, ha váltani lehet (matt, nem neon: a többi gombhoz illik)
 	pad.Color = if ready then Palette.Lemon else Palette.Locked
-	pad.Material = if ready then Enum.Material.Neon else Enum.Material.SmoothPlastic
 
 	showPop(state)
 end

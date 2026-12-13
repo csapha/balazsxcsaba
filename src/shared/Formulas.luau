@@ -188,6 +188,17 @@ function Formulas.counterXpNeeded(level: number): number
 	return math.floor(counter.XpBase * counter.XpGrowth ^ (level - 1) + 0.5)
 end
 
+-- A pult vizuális fokozata (1–5) a szintből (Config.Sell.Counter.Stages).
+function Formulas.counterStage(level: number): number
+	local stage = 1
+	for i, from in Sell.Counter.Stages do
+		if level >= from then
+			stage = i
+		end
+	end
+	return stage
+end
+
 -- Pult: tartós árbónusz a szintből (Lv1 = x1, Lv2 = x1.02 ...).
 function Formulas.counterPriceMultiplier(level: number): number
 	return 1 + Sell.Counter.PriceBonusPerLevel * (level - 1)
@@ -515,7 +526,8 @@ end
 function Formulas.starPrice(data: any, stars: number): number
 	local settings = Ovens.Stars
 	local rarity = Formulas.rarityValueMultiplier(Formulas.luck(data))
-	local perSecond = Formulas.batchValue(Formulas.maxLevel()) / Formulas.bakeInterval(data)
+	local perSecond = Formulas.batchValue(Formulas.maxLevel())
+		/ Formulas.bakeInterval(data)
 		* Formulas.moneyMultiplier(data)
 		* rarity
 	return math.floor(perSecond * settings.PriceSeconds * settings.PriceGrowth ^ stars + 0.5)

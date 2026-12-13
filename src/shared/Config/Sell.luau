@@ -24,6 +24,10 @@ return table.freeze({
 		BaseCustomers = 3, -- vendégsor hossza: 3, majd 2 szintenként +1
 		LevelsPerCustomer = 2,
 		MaxCustomers = 8,
+		-- A pult kinézete (Voxel biblia 8.): ettől a szinttől látszik a következő fokozat
+		-- (fa stand, büfé kioszk, bisztró, bécsi kávéház, drive-in). Az XP szintenként duplázódik,
+		-- így a 15. szint kb. 1,6 millió eladott schnitzel.
+		Stages = table.freeze({ 1, 3, 6, 10, 15 }),
 	}),
 
 	-- Szűk keresztmetszet jelzés (GDD 3.5: piros "!" azon a rendszeren, ami épp a bottleneck)

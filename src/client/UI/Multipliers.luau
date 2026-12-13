@@ -75,7 +75,10 @@ local function shopFactor(lines: { any }, now: number, passKey: string?, boostKe
 		if remaining > 0 then
 			local value = shop.BoostEffects[boostKey]
 			factor *= value
-			table.insert(lines, { label = `{shop.BoostNames[boostKey]} boost ({countdown(remaining)})`, value = times(value) })
+			table.insert(
+				lines,
+				{ label = `{shop.BoostNames[boostKey]} boost ({countdown(remaining)})`, value = times(value) }
+			)
 		end
 	end
 	return factor
@@ -132,14 +135,14 @@ type ChipProps = {
 }
 
 local function chip(props: ChipProps): Frame
-	local events, bubble = Kit.tooltip {
+	local events, bubble = Kit.tooltip({
 		Title = props.Title,
 		Color = props.Color,
 		Text = props.Text,
 		AlignX = 1, -- the row is at the right edge: the bubble opens to the left
-	}
+	})
 	-- no box behind it: just the icon with the value under it
-	return create "Frame" {
+	return create("Frame")({
 		Name = props.Name,
 		LayoutOrder = props.Order,
 		Size = UDim2.fromOffset(CHIP, CHIP),
@@ -148,7 +151,7 @@ local function chip(props: ChipProps): Frame
 		Visible = props.Shown,
 		events,
 		bubble,
-		create "ImageLabel" {
+		create("ImageLabel")({
 			Name = "Icon",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.4),
@@ -157,8 +160,8 @@ local function chip(props: ChipProps): Frame
 			Image = props.Icon,
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 3,
-		},
-		Kit.text {
+		}),
+		Kit.text({
 			Name = "Value",
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.new(0.5, 0, 1, 4),
@@ -168,21 +171,20 @@ local function chip(props: ChipProps): Frame
 			TextColor3 = props.Color,
 			Gradient = false,
 			ZIndex = 4,
-		},
-	} :: Frame
+		}),
+	}) :: Frame
 end
 
 -- How high the row has to sit to clear the touch jump button (0 with mouse / gamepad).
+-- A PreferredInput szerint (érintés / egér / gamepad, váltáskor frissül): a TouchEnabled + LastInputType becslés
+-- hibrid eszközön és a Device Simulatorban sem váltott érintésre, és a sor az ugrás gomb alá csúszott.
 local function touchLift(): () -> number
-	local touch = source(UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
-	local connection = UserInputService.LastInputTypeChanged:Connect(function(inputType)
-		if inputType == Enum.UserInputType.Touch then
-			touch(true)
-		elseif inputType == Enum.UserInputType.MouseButton1 or inputType == Enum.UserInputType.Keyboard
-			or inputType.Name:find("Gamepad")
-		then
-			touch(false)
-		end
+	local function isTouch(): boolean
+		return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	end
+	local touch = source(isTouch())
+	local connection = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		touch(isTouch())
 	end)
 	Vide.cleanup(function()
 		connection:Disconnect()
@@ -316,7 +318,7 @@ function Multipliers.render(clock: () -> number): Frame
 	end
 
 	local function boostChip(order: number, kind: string, name: string, title: string, icon: string, color: Color3)
-		return chip {
+		return chip({
 			Order = order,
 			Name = name,
 			Icon = icon,
@@ -334,10 +336,10 @@ function Multipliers.render(clock: () -> number): Frame
 				local _, lines = boost(kind)
 				return joinLines(lines, "")
 			end,
-		}
+		})
 	end
 
-	return create "Frame" {
+	return create("Frame")({
 		Name = "Multipliers",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = function()
@@ -347,15 +349,15 @@ function Multipliers.render(clock: () -> number): Frame
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		Kit.scale(),
-		create "UIListLayout" {
+		create("UIListLayout")({
 			FillDirection = Enum.FillDirection.Horizontal,
 			HorizontalAlignment = Enum.HorizontalAlignment.Right,
 			VerticalAlignment = Enum.VerticalAlignment.Bottom,
 			Padding = UDim.new(0, GAP),
 			SortOrder = Enum.SortOrder.LayoutOrder,
-		},
+		}),
 		-- the running event first: it is the one that changes
-		chip {
+		chip({
 			Order = 1,
 			Name = "Event",
 			Icon = function()
@@ -385,11 +387,11 @@ function Multipliers.render(clock: () -> number): Frame
 				local seconds = math.max(0, math.ceil(EventState.endsAt() - clock()))
 				return `{config.Description}\nEnds in {string.format("%d:%02d", seconds // 60, seconds % 60)}`
 			end,
-		},
+		}),
 		boostChip(2, "ChefSpeed", "ChefSpeed", "Chef Speed", Ui.Icons.Chefs, C.Mint),
 		boostChip(3, "Luck", "Luck", "Luck", Ui.Icons.Clover, C.Good),
 		boostChip(4, "BakeSpeed", "BakeSpeed", "Bake Speed", Ui.Icons.Baking, C.Lemon),
-		chip {
+		chip({
 			Order = 5,
 			Name = "Money",
 			Icon = Ui.Icons.CoinBag,
@@ -404,8 +406,8 @@ function Multipliers.render(clock: () -> number): Frame
 				local _, lines = money()
 				return joinLines(lines, "Rebirth, pets, auras, the Index\nand friends raise it.")
 			end,
-		},
-	} :: Frame
+		}),
+	}) :: Frame
 end
 
 return Multipliers

@@ -11,3 +11,7 @@ ServerPackages/
 
 # Blender automatikus biztonsági mentések
 *.blend1
+
+# Voxel generátor: a GLB-k a tools/voxel/build.py kimenetei (újragenerálhatók), csak a manifest + ID-k kellenek
+assets/models/*.glb
+__pycache__/

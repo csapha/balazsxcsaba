@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Billboard = require(script.Parent.Parent.Lib.Billboard)
+local PlotBuilder = require(script.Parent.Parent.Lib.PlotBuilder)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -82,7 +83,9 @@ function SellService.takeFromTray(
 			break
 		end
 		-- arányosan; ha mindet viszi, a teljes maradékot (ne maradjon lebegőpontos morzsa)
-		local units = if take == available then rarityUnits[rarity] else math.floor(rarityUnits[rarity] * take / available)
+		local units = if take == available
+			then rarityUnits[rarity]
+			else math.floor(rarityUnits[rarity] * take / available)
 		local value = if take == available then rarityValue[rarity] else rarityValue[rarity] * take / available
 		rarityCount[rarity] -= take
 		rarityUnits[rarity] -= units
@@ -268,8 +271,10 @@ local function showCounterPop(state: PlotService.PlotState)
 	if not counter or not counter:IsA("BasePart") then
 		return
 	end
+	-- a pult felirata fölött (a felirat magassága a pult fokozatától függ, PlotBuilder.setCounterStage)
+	local labelOffset = counter:GetAttribute("LabelOffset")
 	local labels = Billboard.new(counter, {
-		offset = Vector3.new(0, 11, 0),
+		offset = Vector3.new(0, (if typeof(labelOffset) == "number" then labelOffset else 6) + 5, 0),
 		size = Vector2.new(14, 3.2),
 		maxDistance = 150,
 		lines = {
@@ -355,6 +360,7 @@ local function render(state: PlotService.PlotState, raw: any)
 	local needed = Formulas.counterXpNeeded(counter.level)
 	labels.Counter.Xp.Text = `Lv {counter.level}, XP {NumberFormat.short(counter.xp)}/{NumberFormat.short(needed)}`
 	state.plot.counterXpFill.Size = UDim2.fromScale(math.clamp(counter.xp / needed, 0, 1), 1)
+	PlotBuilder.setCounterStage(state.plot, Formulas.counterStage(counter.level))
 	showCounterPop(state)
 
 	-- A kliens ebből rajzolja a halmot a collectoron (sütésenként egy darab, ritkák elöl)

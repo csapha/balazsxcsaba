@@ -28,44 +28,201 @@ Pets.Bonuses = table.freeze({
 -- A petek (placeholder színek; később modellek). Value: +bónusz (0.10 = +10%).
 Pets.List = table.freeze({
 	-- 1. tojás
-	Kutyus = table.freeze({ Name = "Mallet Pup", Rarity = "Common", Bonus = "Money", Value = 0.10, Color = Color3.fromRGB(205, 160, 110) }),
-	Macska = table.freeze({ Name = "Crumb Cat", Rarity = "Common", Bonus = "BakeSpeed", Value = 0.10, Color = Color3.fromRGB(240, 200, 120) }),
-	Csibe = table.freeze({ Name = "Egg Chick", Rarity = "Uncommon", Bonus = "Luck", Value = 0.20, Color = Color3.fromRGB(255, 230, 90) }),
-	Cica = table.freeze({ Name = "Lemon Kitty", Rarity = "Rare", Bonus = "ChefSpeed", Value = 0.25, Color = Color3.fromRGB(255, 240, 120) }),
+	Kutyus = table.freeze({
+		Name = "Mallet Pup",
+		Rarity = "Common",
+		Bonus = "Money",
+		Value = 0.10,
+		Color = Color3.fromRGB(205, 160, 110),
+	}),
+	Macska = table.freeze({
+		Name = "Crumb Cat",
+		Rarity = "Common",
+		Bonus = "BakeSpeed",
+		Value = 0.10,
+		Color = Color3.fromRGB(240, 200, 120),
+	}),
+	Csibe = table.freeze({
+		Name = "Egg Chick",
+		Rarity = "Uncommon",
+		Bonus = "Luck",
+		Value = 0.20,
+		Color = Color3.fromRGB(255, 230, 90),
+	}),
+	Cica = table.freeze({
+		Name = "Lemon Kitty",
+		Rarity = "Rare",
+		Bonus = "ChefSpeed",
+		Value = 0.25,
+		Color = Color3.fromRGB(255, 240, 120),
+	}),
 	-- 2. tojás
-	Tacsko = table.freeze({ Name = "Sausage Dachshund", Rarity = "Uncommon", Bonus = "Money", Value = 0.25, Color = Color3.fromRGB(170, 70, 50) }),
-	Beka = table.freeze({ Name = "Pickle Frog", Rarity = "Uncommon", Bonus = "ChefSpeed", Value = 0.30, Color = Color3.fromRGB(120, 200, 90) }),
-	Nyuszi = table.freeze({ Name = "Parsley Bunny", Rarity = "Rare", Bonus = "Luck", Value = 0.40, Color = Color3.fromRGB(80, 170, 70) }),
-	Bagoly = table.freeze({ Name = "Wooden Spoon Owl", Rarity = "Epic", Bonus = "BakeSpeed", Value = 0.40, Color = Color3.fromRGB(160, 110, 60) }),
+	Tacsko = table.freeze({
+		Name = "Sausage Dachshund",
+		Rarity = "Uncommon",
+		Bonus = "Money",
+		Value = 0.25,
+		Color = Color3.fromRGB(170, 70, 50),
+	}),
+	Beka = table.freeze({
+		Name = "Pickle Frog",
+		Rarity = "Uncommon",
+		Bonus = "ChefSpeed",
+		Value = 0.30,
+		Color = Color3.fromRGB(120, 200, 90),
+	}),
+	Nyuszi = table.freeze({
+		Name = "Parsley Bunny",
+		Rarity = "Rare",
+		Bonus = "Luck",
+		Value = 0.40,
+		Color = Color3.fromRGB(80, 170, 70),
+	}),
+	Bagoly = table.freeze({
+		Name = "Wooden Spoon Owl",
+		Rarity = "Epic",
+		Bonus = "BakeSpeed",
+		Value = 0.40,
+		Color = Color3.fromRGB(160, 110, 60),
+	}),
 	-- 3. tojás
-	Malac = table.freeze({ Name = "Potato Salad Piggy", Rarity = "Rare", Bonus = "Money", Value = 0.60, Color = Color3.fromRGB(255, 180, 190) }),
-	Mehecske = table.freeze({ Name = "Mustard Bee", Rarity = "Rare", Bonus = "BakeSpeed", Value = 0.60, Color = Color3.fromRGB(240, 190, 40) }),
-	Roka = table.freeze({ Name = "Fried Onion Fox", Rarity = "Epic", Bonus = "ChefSpeed", Value = 0.80, Color = Color3.fromRGB(230, 130, 50) }),
-	Sarkany = table.freeze({ Name = "Paprika Dragon", Rarity = "Legendary", Bonus = "Money", Value = 1.50, Color = Color3.fromRGB(230, 50, 40) }),
+	Malac = table.freeze({
+		Name = "Potato Salad Piggy",
+		Rarity = "Rare",
+		Bonus = "Money",
+		Value = 0.60,
+		Color = Color3.fromRGB(255, 180, 190),
+	}),
+	Mehecske = table.freeze({
+		Name = "Mustard Bee",
+		Rarity = "Rare",
+		Bonus = "BakeSpeed",
+		Value = 0.60,
+		Color = Color3.fromRGB(240, 190, 40),
+	}),
+	Roka = table.freeze({
+		Name = "Fried Onion Fox",
+		Rarity = "Epic",
+		Bonus = "ChefSpeed",
+		Value = 0.80,
+		Color = Color3.fromRGB(230, 130, 50),
+	}),
+	Sarkany = table.freeze({
+		Name = "Paprika Dragon",
+		Rarity = "Legendary",
+		Bonus = "Money",
+		Value = 1.50,
+		Color = Color3.fromRGB(230, 50, 40),
+	}),
 	-- 4. tojás
-	Borju = table.freeze({ Name = "Viennese Calf", Rarity = "Epic", Bonus = "BakeSpeed", Value = 1.20, Color = Color3.fromRGB(235, 210, 170) }),
-	Ponty = table.freeze({ Name = "Breaded Carp", Rarity = "Epic", Bonus = "Luck", Value = 1.50, Color = Color3.fromRGB(210, 150, 70) }),
-	NagyiMacska = table.freeze({ Name = "Grandma's Cat", Rarity = "Legendary", Bonus = "Money", Value = 3.00, Color = Color3.fromRGB(150, 150, 160) }),
-	Fonix = table.freeze({ Name = "Golden Mallet Phoenix", Rarity = "Legendary", Bonus = "BakeSpeed", Value = 2.50, Color = Color3.fromRGB(255, 120, 30) }),
+	Borju = table.freeze({
+		Name = "Viennese Calf",
+		Rarity = "Epic",
+		Bonus = "BakeSpeed",
+		Value = 1.20,
+		Color = Color3.fromRGB(235, 210, 170),
+	}),
+	Ponty = table.freeze({
+		Name = "Breaded Carp",
+		Rarity = "Epic",
+		Bonus = "Luck",
+		Value = 1.50,
+		Color = Color3.fromRGB(210, 150, 70),
+	}),
+	NagyiMacska = table.freeze({
+		Name = "Grandma's Cat",
+		Rarity = "Legendary",
+		Bonus = "Money",
+		Value = 3.00,
+		Color = Color3.fromRGB(150, 150, 160),
+	}),
+	Fonix = table.freeze({
+		Name = "Golden Mallet Phoenix",
+		Rarity = "Legendary",
+		Bonus = "BakeSpeed",
+		Value = 2.50,
+		Color = Color3.fromRGB(255, 120, 30),
+	}),
 	-- Exkluzív petek (döntés 2026-11-15): kicsit erősebbek a 4. tojás petjeinél, csak Robuxból / VIP-ből.
 	-- Nem számítanak az Indexbe (különben az Index teljesítése Robuxba kerülne).
-	GoldPig = table.freeze({ Name = "Golden Crackling Pig", Rarity = "Epic", Bonus = "Money", Value = 2.00, Color = Color3.fromRGB(255, 205, 80), Exclusive = true }),
-	LemonDragon = table.freeze({ Name = "Lemon Zest Dragon", Rarity = "Legendary", Bonus = "Luck", Value = 2.50, Color = Color3.fromRGB(250, 240, 90), Exclusive = true }),
-	ChefBear = table.freeze({ Name = "Head Chef Bear", Rarity = "Legendary", Bonus = "ChefSpeed", Value = 3.00, Color = Color3.fromRGB(250, 250, 245), Exclusive = true }),
-	SchnitzelKing = table.freeze({ Name = "Schnitzel King", Rarity = "Exclusive", Bonus = "Money", Value = 4.00, Color = Color3.fromRGB(255, 170, 40), Exclusive = true }),
-	VipPoodle = table.freeze({ Name = "VIP Golden Poodle", Rarity = "Exclusive", Bonus = "BakeSpeed", Value = 2.00, Color = Color3.fromRGB(255, 215, 0), Exclusive = true }),
+	GoldPig = table.freeze({
+		Name = "Golden Crackling Pig",
+		Rarity = "Epic",
+		Bonus = "Money",
+		Value = 2.00,
+		Color = Color3.fromRGB(255, 205, 80),
+		Exclusive = true,
+	}),
+	LemonDragon = table.freeze({
+		Name = "Lemon Zest Dragon",
+		Rarity = "Legendary",
+		Bonus = "Luck",
+		Value = 2.50,
+		Color = Color3.fromRGB(250, 240, 90),
+		Exclusive = true,
+	}),
+	ChefBear = table.freeze({
+		Name = "Head Chef Bear",
+		Rarity = "Legendary",
+		Bonus = "ChefSpeed",
+		Value = 3.00,
+		Color = Color3.fromRGB(250, 250, 245),
+		Exclusive = true,
+	}),
+	SchnitzelKing = table.freeze({
+		Name = "Schnitzel King",
+		Rarity = "Exclusive",
+		Bonus = "Money",
+		Value = 4.00,
+		Color = Color3.fromRGB(255, 170, 40),
+		Exclusive = true,
+	}),
+	VipPoodle = table.freeze({
+		Name = "VIP Golden Poodle",
+		Rarity = "Exclusive",
+		Bonus = "BakeSpeed",
+		Value = 2.00,
+		Color = Color3.fromRGB(255, 215, 0),
+		Exclusive = true,
+	}),
 	-- Schnitzel Pass 1. szezon (Config.SeasonPass): a Free sáv 30. szintje és a Premium sáv 30. szintje.
 	-- Csak a szezonban szerezhetők, ezért ezek sem számítanak az Indexbe.
-	SeasonHedgehog = table.freeze({ Name = "Crispy Hedgehog", Rarity = "Epic", Bonus = "Luck", Value = 1.50, Color = Color3.fromRGB(196, 132, 60), Exclusive = true }),
-	SeasonGriffin = table.freeze({ Name = "Golden Schnitzel Griffin", Rarity = "Exclusive", Bonus = "Money", Value = 3.50, Color = Color3.fromRGB(255, 196, 60), Exclusive = true }),
+	SeasonHedgehog = table.freeze({
+		Name = "Crispy Hedgehog",
+		Rarity = "Epic",
+		Bonus = "Luck",
+		Value = 1.50,
+		Color = Color3.fromRGB(196, 132, 60),
+		Exclusive = true,
+	}),
+	SeasonGriffin = table.freeze({
+		Name = "Golden Schnitzel Griffin",
+		Rarity = "Exclusive",
+		Bonus = "Money",
+		Value = 3.50,
+		Color = Color3.fromRGB(255, 196, 60),
+		Exclusive = true,
+	}),
 })
 
 -- Megjelenítési sorrend (UI, Index)
 Pets.Order = table.freeze({
-	"Kutyus", "Macska", "Csibe", "Cica",
-	"Tacsko", "Beka", "Nyuszi", "Bagoly",
-	"Malac", "Mehecske", "Roka", "Sarkany",
-	"Borju", "Ponty", "NagyiMacska", "Fonix",
+	"Kutyus",
+	"Macska",
+	"Csibe",
+	"Cica",
+	"Tacsko",
+	"Beka",
+	"Nyuszi",
+	"Bagoly",
+	"Malac",
+	"Mehecske",
+	"Roka",
+	"Sarkany",
+	"Borju",
+	"Ponty",
+	"NagyiMacska",
+	"Fonix",
 })
 
 -- Tojások: fix ár, súlyozott esélyek (%)
@@ -74,24 +231,28 @@ Pets.Eggs = table.freeze({
 		Name = "Breadcrumb Egg",
 		Price = 100_000, -- 4.3 hangolás: első tojás ~7–8 perc
 		Color = Palette.Gold,
+		Model = "Egg_01_Breadcrumb", -- Config.VoxelModels
 		Pets = table.freeze({ { "Kutyus", 55 }, { "Macska", 30 }, { "Csibe", 12 }, { "Cica", 3 } }),
 	}),
 	table.freeze({
 		Name = "Spicy Egg",
 		Price = 1_000_000,
 		Color = Color3.fromRGB(220, 90, 50),
+		Model = "Egg_02_Spicy",
 		Pets = table.freeze({ { "Tacsko", 50 }, { "Beka", 30 }, { "Nyuszi", 15 }, { "Bagoly", 5 } }),
 	}),
 	table.freeze({
 		Name = "Garden Egg",
 		Price = 100_000_000,
 		Color = Color3.fromRGB(110, 200, 90),
+		Model = "Egg_03_Garden",
 		Pets = table.freeze({ { "Malac", 50 }, { "Mehecske", 30 }, { "Roka", 15 }, { "Sarkany", 5 } }),
 	}),
 	table.freeze({
 		Name = "Grandma's Golden Egg",
 		Price = 10_000_000_000,
 		Color = Palette.RarityGold,
+		Model = "Egg_04_Grandma",
 		Pets = table.freeze({ { "Borju", 50 }, { "Ponty", 30 }, { "NagyiMacska", 15 }, { "Fonix", 5 } }),
 	}),
 })
@@ -100,10 +261,19 @@ Pets.Eggs = table.freeze({
 Pets.RobuxEgg = table.freeze({
 	Name = "Golden Egg",
 	Color = Color3.fromRGB(255, 200, 40),
+	Model = "Egg_05_Golden",
 	Pets = table.freeze({ { "GoldPig", 55 }, { "LemonDragon", 25 }, { "ChefBear", 15 }, { "SchnitzelKing", 5 } }),
 })
 Pets.VipPet = "VipPoodle" -- a VIP gamepass ajándék petje (egyszer)
-Pets.ExclusiveOrder = table.freeze({ "GoldPig", "LemonDragon", "ChefBear", "SchnitzelKing", "VipPoodle", "SeasonHedgehog", "SeasonGriffin" })
+Pets.ExclusiveOrder = table.freeze({
+	"GoldPig",
+	"LemonDragon",
+	"ChefBear",
+	"SchnitzelKing",
+	"VipPoodle",
+	"SeasonHedgehog",
+	"SeasonGriffin",
+})
 
 Pets.ActiveSlots = 3 -- egyszerre aktív petek (gamepass: +1, GDD 6.2)
 Pets.FastEggCooldown = 0.4 -- Fast Open gamepass: ennyi mp két nyitás között (alap: lásd PetService)

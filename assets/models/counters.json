@@ -1,0 +1,294 @@
+{
+ "Counter_1_Stand": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Counter_1_Stand",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     80,
+     55,
+     19
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_N04": {
+    "node": "Counter_1_Stand_Glow_N04",
+    "kind": "Glow",
+    "color": "N04",
+    "voxels": [
+     3,
+     1,
+     4
+    ],
+    "offset": [
+     24.5,
+     -3.0,
+     1.5
+    ]
+   }
+  },
+  "voxels": [
+   80,
+   55,
+   19
+  ],
+  "total": [
+   80,
+   55,
+   19
+  ],
+  "attributes": {}
+ },
+ "Counter_2_Kiosk": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Counter_2_Kiosk",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     80,
+     51,
+     25
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   80,
+   51,
+   25
+  ],
+  "total": [
+   80,
+   51,
+   25
+  ],
+  "attributes": {}
+ },
+ "Counter_3_Bistro": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Counter_3_Bistro",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     82,
+     57,
+     21
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Counter_3_Bistro_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     73,
+     4,
+     19
+    ],
+    "offset": [
+     1.5,
+     4.5,
+     0.0
+    ]
+   },
+   "Glow_S01": {
+    "node": "Counter_3_Bistro_Glow_S01",
+    "kind": "Glow",
+    "color": "S01",
+    "voxels": [
+     61,
+     3,
+     19
+    ],
+    "offset": [
+     1.5,
+     4.0,
+     0.0
+    ]
+   },
+   "Glass_G02": {
+    "node": "Counter_3_Bistro_Glass_G02",
+    "kind": "Glass",
+    "color": "G02",
+    "voxels": [
+     32,
+     8,
+     9
+    ],
+    "offset": [
+     0.0,
+     -6.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   82,
+   57,
+   21
+  ],
+  "total": [
+   82,
+   57,
+   21
+  ],
+  "attributes": {}
+ },
+ "Counter_4_Cafe": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Counter_4_Cafe",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     80,
+     58,
+     15
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_Y01": {
+    "node": "Counter_4_Cafe_Glow_Y01",
+    "kind": "Glow",
+    "color": "Y01",
+    "voxels": [
+     14,
+     1,
+     5
+    ],
+    "offset": [
+     0.0,
+     5.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   80,
+   58,
+   15
+  ],
+  "total": [
+   80,
+   58,
+   15
+  ],
+  "attributes": {}
+ },
+ "Counter_5_DriveIn": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Counter_5_DriveIn",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     82,
+     55,
+     15
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_N01": {
+    "node": "Counter_5_DriveIn_Glow_N01",
+    "kind": "Glow",
+    "color": "N01",
+    "voxels": [
+     82,
+     1,
+     17
+    ],
+    "offset": [
+     0.0,
+     11.0,
+     0.0
+    ]
+   },
+   "Glow_N05": {
+    "node": "Counter_5_DriveIn_Glow_N05",
+    "kind": "Glow",
+    "color": "N05",
+    "voxels": [
+     84,
+     10,
+     17
+    ],
+    "offset": [
+     0.0,
+     15.5,
+     0.0
+    ]
+   },
+   "Glow_Y01": {
+    "node": "Counter_5_DriveIn_Glow_Y01",
+    "kind": "Glow",
+    "color": "Y01",
+    "voxels": [
+     74,
+     1,
+     9
+    ],
+    "offset": [
+     0.0,
+     16.0,
+     0.0
+    ]
+   },
+   "Sign": {
+    "node": "Counter_5_DriveIn_Sign",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     25,
+     16,
+     5
+    ],
+    "offset": [
+     -0.5,
+     35.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   82,
+   55,
+   15
+  ],
+  "total": [
+   84,
+   71,
+   17
+  ],
+  "attributes": {
+   "SpinPart": "Sign"
+  }
+ }
+}

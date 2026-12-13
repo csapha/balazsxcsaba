@@ -171,7 +171,7 @@ local function popLabel(oven: BasePart, title: string, subtitle: string, color: 
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "RarePop"
 	gui.Size = UDim2.fromScale(10, 2.6)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, Layout.Ovens.Size.Y / 2 + 4, 0)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, oven.Size.Y / 2 + 4, 0)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.MaxDistance = 150
@@ -196,7 +196,6 @@ local function popLabel(oven: BasePart, title: string, subtitle: string, color: 
 	}):Play()
 	Debris:AddItem(gui, RARE_POP_TIME)
 end
-
 
 local function onRareBake(plotIndex: number, slot: number, rarityIndex: number, ownerName: string)
 	local rarity = Config.Rarities.List[rarityIndex]

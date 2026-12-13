@@ -11,6 +11,7 @@ local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local Billboard = require(script.Parent.Parent.Lib.Billboard)
+local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local PlotService = require(script.Parent.PlotService)
 local IndexService = require(script.Parent.IndexService)
 
@@ -171,15 +172,25 @@ local function levelText(level: number, stars: number): string
 	return `Lv {level} {string.rep("★", stars)}{string.rep("☆", max - stars)}`
 end
 
+-- A sütő egy tartó Part (ütköző, feliratok, attribútumok), rajta a szint voxel modellje (Config.VoxelModels,
+-- Voxel biblia 7.2). A tartó mérete a modell befoglaló doboza; amíg a modell töltődik (vagy ha hiányzik),
+-- a tartó a régi egyszínű helyőrző ajtóval. A tartó -Z oldala néz a szalag felé (a modell eleje).
 local function buildOven(state: PlotService.PlotState, slot: number, level: number): BasePart
 	local info = Formulas.levelInfo(level)
-	local size = Layout.Ovens.Size
+	local model = Config.VoxelModels.Ovens[level]
+	local size = (model and VoxelModel.size(model)) or Layout.Ovens.Size
 
 	local oven = Instance.new("Part")
 	oven.Name = `Oven{slot}`
 	oven.Anchored = true
 	oven.Size = size
-	oven.CFrame = state.plot.origin * Formulas.slotCFrame(slot) * CFrame.new(0, size.Y / 2, 0)
+	-- a sütő a slot talapzatán áll (PlotBuilder: a talapzat 0.02 studdal a platformba süllyed)
+	local plate = VoxelModel.size("Oven_Slot")
+	local lift = if plate then plate.Y - 0.02 else 0
+	oven.CFrame = state.plot.origin
+		* Formulas.slotCFrame(slot)
+		* CFrame.new(0, lift + size.Y / 2, 0)
+		* CFrame.Angles(0, math.pi, 0)
 	oven.Color = info.Color
 	oven.Material = if level >= 13 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	oven.TopSurface = Enum.SurfaceType.Smooth
@@ -192,10 +203,15 @@ local function buildOven(state: PlotService.PlotState, slot: number, level: numb
 	door.Anchored = true
 	door.CanCollide = false
 	door.Size = Vector3.new(size.X * 0.7, size.Y * 0.45, 0.2)
-	door.CFrame = oven.CFrame * CFrame.new(0, -size.Y * 0.1, size.Z / 2 + 0.1)
+	door.CFrame = oven.CFrame * CFrame.new(0, -size.Y * 0.1, -size.Z / 2 - 0.1)
 	door.Color = Color3.fromRGB(40, 30, 25)
 	door.Material = Enum.Material.Glass
+	door:SetAttribute("Placeholder", true)
 	door.Parent = oven
+
+	if model then
+		VoxelModel.attach(oven, model)
+	end
 
 	-- GDD 3.1 / 9.5: név + szint + progress bar a sütő felett
 	local labels = Billboard.new(oven, {
@@ -268,7 +284,7 @@ local function popText(state: PlotService.PlotState, slot: number, text: string)
 		return
 	end
 	local labels = Billboard.new(oven, {
-		offset = Vector3.new(0, Layout.Ovens.Size.Y / 2 + 5.5, 0),
+		offset = Vector3.new(0, oven.Size.Y / 2 + 5.5, 0),
 		size = Vector2.new(9, 1.6),
 		maxDistance = 120,
 		lines = { { name = "Text", color = Palette.Lemon, height = 1 } },
@@ -307,7 +323,7 @@ local function render(state: PlotService.PlotState, raw: any)
 	state.plot.model:SetAttribute("BakeInterval", Formulas.bakeInterval(raw))
 
 	for slot, marker in state.plot.slotMarkers do
-		marker.Transparency = if slot <= raw.slots then 0 else 1
+		VoxelModel.setVisible(marker, slot <= raw.slots)
 	end
 
 	local labels = state.plot.labels
@@ -451,6 +467,8 @@ local function bakeTick()
 end
 
 function OvenService.init()
+	-- a sütő modellek meshei háttérben betöltődnek, mire az első játékos telke felépül
+	VoxelModel.preload(Config.VoxelModels.Ovens)
 	for key, pad in Layout.Pads do
 		local count = pad.BuyCount
 		if count then
