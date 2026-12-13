@@ -5,9 +5,11 @@ return table.freeze({
 	UnitPrice = 1, -- egy Lv1 darab ára $ (később × rebirth, pet, gamepass, event szorzók)
 	TickInterval = 1, -- mp (GDD 12.2: szerver 1 mp-enként számol)
 
-	-- eladás db/mp = max(BaseRate + szint, BaseRate × RateGrowth^szint), egész számra lefelé kerekítve
-	-- → fejlesztésenként legalább +1 db/mp, később +25%
+	-- eladás db/mp = max(BaseRate + LinearStep × szint, BaseRate × RateGrowth^szint), egész számra lefelé kerekítve
+	-- → fejlesztésenként legalább +2 db/mp (kb. a 16. szintig), később +25%.
+	-- Playteszt 2026-12-13: +1 db/mp-vel a 6. percben 195 schnitzel várt a pultnál (a sütők szintenként 2×-t adnak).
 	BaseRate = 1,
+	LinearStep = 2,
 	RateGrowth = 1.25,
 
 	-- fejlesztés ára = UpgradeBasePrice × UpgradePriceGrowth^szint

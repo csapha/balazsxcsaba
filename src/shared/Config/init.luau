@@ -20,6 +20,7 @@ local Config = {
 	VoxelModels = require(script.VoxelModels),
 	Tutorial = require(script.Tutorial),
 	SeasonPass = require(script.SeasonPass),
+	Play = require(script.Play),
 }
 
 return table.freeze(Config)

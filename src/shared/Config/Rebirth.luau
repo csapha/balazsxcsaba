@@ -9,9 +9,11 @@
 return table.freeze({
 	-- az 1., 2., 3., 4. rebirth követelménye ($ keresett pénz); utána mindig az előző × RequirementGrowth
 	-- (a balance szimulátorral hangolva: tools/sim/simulate.luau)
-	-- szimuláció csillagokkal (aktív játékos): Rebirth 1 ≈ 40 perc, Rebirth 2 ≈ 1:41 óra, Rebirth 5 ≈ 6:10 óra
+	-- (régi értékekkel) szimuláció csillagokkal (aktív játékos): Rebirth 1 ≈ 40 perc, Rebirth 2 ≈ 1:41 óra, Rebirth 5 ≈ 6:10 óra
 	-- (GDD 4.3; korábban, csillagok nélkül: $1T / $300T / $1.2Qa / $2.8Qa)
-	Requirements = table.freeze({ 2e12, 6e14, 3e15, 8e15 }),
+	-- Playteszt 2026-12-13: a bevételhez igazított tojás árak után újrahangolva (sim 8 ó × 3: R1 53 p, R2 2:10 ó,
+	-- R5 7:09 ó, max várakozás 10 perc után 2:53 p). Előtte: { 2e12, 6e14, 3e15, 8e15 }.
+	Requirements = table.freeze({ 1.5e11, 1.5e13, 4e14, 2.5e15 }),
 	RequirementGrowth = 1.6,
 
 	-- pénzszorzó: x(1 + rebirthek száma) → 1. = x2, 2. = x3, 3. = x4, 4. = x5, utána +1 / rebirth

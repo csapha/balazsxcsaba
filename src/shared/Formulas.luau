@@ -45,6 +45,19 @@ function Formulas.schnitzelUnits(level: number): number
 	return math.max(1, math.floor(Ovens.UnitGrowth ^ (level - 1) + 0.5))
 end
 
+-- Egy "darab" a vendég rendelésében (Config.Play.Orders): a sütők átlagos sütésnyi darabszáma (min. 1).
+function Formulas.pieceUnits(data: any): number
+	local total, count = 0, 0
+	for slot = 1, data.slots or #data.ovens do
+		local level = data.ovens[slot] or 0
+		if level > 0 then
+			total += Formulas.schnitzelUnits(level)
+			count += 1
+		end
+	end
+	return if count > 0 then math.max(1, math.floor(total / count + 0.5)) else 1
+end
+
 -- Egy Lv(level) darab alapértéke $-ban (szorzók nélkül).
 function Formulas.unitValue(level: number): number
 	return Sell.UnitPrice * Ovens.ValueGrowth ^ (level - 1)
@@ -73,11 +86,13 @@ function Formulas.rollRarity(rng: Random, luck: number?, chanceMultipliers: { [n
 end
 
 -- A ritkaság-dobás várható érték-szorzója egy sütésre (Sima = 1×) az adott szerencsével.
+-- Ugyanabban a sorrendben, mint a rollRarity (a legritkábbtól): nagy szerencsénél az esélyek összege 1 fölé
+-- menne, de a dobás ott levágja – a gyakoribb ritkaságok csak a maradékot kapják.
 function Formulas.rarityValueMultiplier(luck: number?): number
 	local list = Config.Rarities.List
 	local expected, rareChance = 0, 0
-	for index = 2, #list do
-		local chance = list[index].Chance * (luck or 1)
+	for index = #list, 2, -1 do
+		local chance = math.min(list[index].Chance * (luck or 1), math.max(0, 1 - rareChance))
 		rareChance += chance
 		expected += chance * list[index].UnitMult * list[index].ValueMult
 	end
@@ -113,7 +128,10 @@ end
 -- Eladás (db/mp) az eladási fejlesztés szintjén, mindig egész szám.
 -- Szintenként legalább +1 db/mp, később +25% (amelyik a nagyobb): 1, 2, 3 ... 12, 14, 18, 22, 28 ...
 function Formulas.sellRate(upgradeLevel: number): number
-	return math.max(Sell.BaseRate + upgradeLevel, math.floor(Sell.BaseRate * Sell.RateGrowth ^ upgradeLevel))
+	return math.max(
+		Sell.BaseRate + (Sell.LinearStep or 1) * upgradeLevel,
+		math.floor(Sell.BaseRate * Sell.RateGrowth ^ upgradeLevel)
+	)
 end
 
 function Formulas.sellUpgradePrice(upgradeLevel: number): number
@@ -406,7 +424,7 @@ function Formulas.offlineRate(data: any): number
 	if Formulas.hasPass(data, "OfflineBoost") then
 		rate *= Config.Shop.PassEffects.OfflineRate
 	end
-	return rate
+	return math.min(rate, Config.Offline.MaxRate)
 end
 
 function Formulas.offlineMaxSeconds(data: any): number
@@ -414,7 +432,7 @@ function Formulas.offlineMaxSeconds(data: any): number
 	if Formulas.hasPass(data, "OfflineBoost") then
 		seconds += Config.Shop.PassEffects.OfflineExtraSeconds
 	end
-	return seconds
+	return math.min(seconds, Config.Offline.MaxSeconds)
 end
 
 -- Offline kereset `seconds` távollét után: becsült bevétel × arány × min(idő, max). Visszaad: pénz, számolt mp.
@@ -491,6 +509,19 @@ function Formulas.auraRollPrice(data: any): number
 	return math.max(auras.MinRollPrice, math.floor(Formulas.incomePerSecond(data) * auras.RollIncomeSeconds))
 end
 
+-- Egy tojás ára a játékosnak: az alapár, de legalább IncomeSeconds mp-nyi bevétel (Config.Pets.Eggs).
+-- Így a tojás a késői játékban sem ingyenes (a petek nem szállítják el az economyt).
+function Formulas.eggPrice(eggIndex: number, data: any?): number
+	local egg = Config.Pets.Eggs[eggIndex]
+	if not egg then
+		return math.huge
+	end
+	if not data or not egg.IncomeSeconds then
+		return egg.Price
+	end
+	return math.max(egg.Price, math.floor(Formulas.incomePerSecond(data) * egg.IncomeSeconds))
+end
+
 -- Egy pet bónusza (UI-hoz).
 function Formulas.petBonusValue(id: string, golden: boolean): number
 	local definition = Config.Pets.List[id]
@@ -517,12 +548,23 @@ function Formulas.starMultiplier(level: number, stars: number?): number
 	if level < Formulas.maxLevel() or not stars or stars <= 0 then
 		return 1
 	end
-	return 1 + Ovens.Stars.Bonus * math.min(stars, Ovens.Stars.Max)
+	return 1 + Ovens.Stars.Bonus * math.min(stars, Ovens.Stars.MaxCap)
+end
+
+-- Csillag plafon sütőnként: alap Max, rebirth-önként +MaxPerRebirth, legfeljebb MaxCap (minden rebirth ad
+-- valami újat a végjátékra, és nem fogy el a vehető tartalom a következő rebirth előtt).
+function Formulas.maxStars(data: any?): number
+	local settings = Ovens.Stars
+	local rebirths = if data then data.rebirths or 0 else 0
+	return math.min(settings.MaxCap, settings.Max + settings.MaxPerRebirth * rebirths)
 end
 
 -- A következő (stars + 1.) csillag ára egy sütőre: egy csillag nélküli Lv15 sütő várható bevételének
 -- (pénzszorzókkal, pet sütési sebességgel és a ritkaságok átlagával) PriceSeconds mp-e, csillagonként × PriceGrowth.
 -- A szorzók benne vannak, így minden rebirth után ugyanannyi ideig tart a csillagozás.
+-- (Az eladó plafonját szándékosan NEM nézi: különben lassú eladóval – pl. rebirth után – a csillag szinte
+-- ingyen lenne, és utána az eladó fejlesztésével a teljes hasznát hozná. Helyette a Buy 100 gomb jelez,
+-- ha az eladó a szűk keresztmetszet: Formulas.sellerBottleneck.)
 function Formulas.starPrice(data: any, stars: number): number
 	local settings = Ovens.Stars
 	local rarity = Formulas.rarityValueMultiplier(Formulas.luck(data))
@@ -531,6 +573,13 @@ function Formulas.starPrice(data: any, stars: number): number
 		* Formulas.moneyMultiplier(data)
 		* rarity
 	return math.floor(perSecond * settings.PriceSeconds * settings.PriceGrowth ^ stars + 0.5)
+end
+
+-- Igaz, ha a sütők jóval többet termelnek, mint amit az eladó el tud adni (a csillag / több sütő ilyenkor
+-- alig hoz többet: előbb az eladót érdemes fejleszteni).
+function Formulas.sellerBottleneck(data: any): boolean
+	local units = Formulas.production(data.ovens, Formulas.bakeInterval(data), data.ovenStars)
+	return units > Formulas.sellRate(data.upgrades.sellSpeed) * 1.5
 end
 
 -- A tele sor legalacsonyabb sütője (a 100-as gomb ebbe "vásárol bele"). Visszaad: slot, szint (nil, ha üres).
@@ -560,15 +609,22 @@ end
 
 -- Csillag-vásárlás célpontja: ha a sor tele van és minden sütő Lv15, a legkevesebb csillagú sütő.
 -- Visszaad: slot, jelenlegi csillagszám (nil, ha még nem lehet / minden sütő max csillagos).
-function Formulas.starTarget(levels: { number }, stars: { number }?, slots: number): (number?, number)
+-- maxStars: a játékos csillag plafonja (Formulas.maxStars), alapból Ovens.Stars.Max.
+function Formulas.starTarget(
+	levels: { number },
+	stars: { number }?,
+	slots: number,
+	maxStars: number?
+): (number?, number)
 	local maxLevel = Formulas.maxLevel()
+	local cap = maxStars or Ovens.Stars.Max
 	local target, fewest = nil, math.huge
 	for slot = 1, slots do
 		if (levels[slot] or 0) < maxLevel then
 			return nil, 0
 		end
 		local count = if stars then stars[slot] or 0 else 0
-		if count < Ovens.Stars.Max and count < fewest then
+		if count < cap and count < fewest then
 			target, fewest = slot, count
 		end
 	end

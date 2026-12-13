@@ -225,11 +225,14 @@ Pets.Order = table.freeze({
 	"Fonix",
 })
 
--- Tojások: fix ár, súlyozott esélyek (%)
+-- Tojások: súlyozott esélyek (%). Ár: max(Price, IncomeSeconds mp-nyi bevétel) – Formulas.eggPrice.
+-- Playteszt 2026-12-13: fix árnál ~45 perc után a tojások gyakorlatilag ingyen voltak (a Grandma tojás
+-- 0,05 mp bevétel), és a petek elszállították az economyt.
 Pets.Eggs = table.freeze({
 	table.freeze({
 		Name = "Breadcrumb Egg",
 		Price = 100_000, -- 4.3 hangolás: első tojás ~7–8 perc
+		IncomeSeconds = 20, -- de legalább ennyi mp-nyi bevétel (Formulas.eggPrice)
 		Color = Palette.Gold,
 		Model = "Egg_01_Breadcrumb", -- Config.VoxelModels
 		Pets = table.freeze({ { "Kutyus", 55 }, { "Macska", 30 }, { "Csibe", 12 }, { "Cica", 3 } }),
@@ -237,6 +240,7 @@ Pets.Eggs = table.freeze({
 	table.freeze({
 		Name = "Spicy Egg",
 		Price = 1_000_000,
+		IncomeSeconds = 40,
 		Color = Color3.fromRGB(220, 90, 50),
 		Model = "Egg_02_Spicy",
 		Pets = table.freeze({ { "Tacsko", 50 }, { "Beka", 30 }, { "Nyuszi", 15 }, { "Bagoly", 5 } }),
@@ -244,6 +248,7 @@ Pets.Eggs = table.freeze({
 	table.freeze({
 		Name = "Garden Egg",
 		Price = 100_000_000,
+		IncomeSeconds = 90,
 		Color = Color3.fromRGB(110, 200, 90),
 		Model = "Egg_03_Garden",
 		Pets = table.freeze({ { "Malac", 50 }, { "Mehecske", 30 }, { "Roka", 15 }, { "Sarkany", 5 } }),
@@ -251,6 +256,7 @@ Pets.Eggs = table.freeze({
 	table.freeze({
 		Name = "Grandma's Golden Egg",
 		Price = 10_000_000_000,
+		IncomeSeconds = 180,
 		Color = Palette.RarityGold,
 		Model = "Egg_04_Grandma",
 		Pets = table.freeze({ { "Borju", 50 }, { "Ponty", 30 }, { "NagyiMacska", 15 }, { "Fonix", 5 } }),
@@ -276,11 +282,14 @@ Pets.ExclusiveOrder = table.freeze({
 })
 
 Pets.ActiveSlots = 3 -- egyszerre aktív petek (gamepass: +1, GDD 6.2)
-Pets.FastEggCooldown = 0.4 -- Fast Open gamepass: ennyi mp két nyitás között (alap: lásd PetService)
+-- Tojásnyitás közben ("Cracking...") nem lehet újra nyitni: a várakozás a nyitás animációjához igazodik
+-- (UI/Effects.eggRevealNow: rázás + kártya; a kártya elhalványulása alatt már lehet). Open 3: × a nyitott darab.
+Pets.OpenCooldown = 3 -- mp tojásonként (14 rázás × 0.06 + 2.2 mp kártya)
+Pets.FastEggCooldown = 1.2 -- Fast Open gamepass (5 rázás × 0.06 + 0.9 mp kártya)
 Pets.MultiOpenCount = 3 -- Open 3 Eggs gamepass: egyszerre ennyi tojás (külön "Open 3" prompt a tojásnál)
 Pets.MaxInventory = 50
 Pets.GoldenCount = 5 -- ennyi azonos pet → 1 arany
-Pets.GoldenMultiplier = 3 -- az arany pet bónusza ennyiszeres
+Pets.GoldenMultiplier = 2 -- az arany pet bónusza ennyiszeres (playteszt 2026-12-13: 3 → 2)
 
 -- Tojás tér az utca közepén (világ koordináták)
 Pets.Plaza = table.freeze({

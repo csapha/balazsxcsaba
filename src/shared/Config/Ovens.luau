@@ -41,8 +41,12 @@ return table.freeze({
 	-- Mentés: Data.ovenStars. Formulas.starPrice / starTarget / starMultiplier, OvenService.buyStars.
 	-- ár = egy Lv15 sütő bevételének (pénzszorzókkal) PriceSeconds mp-e × PriceGrowth^(a sütő csillagai)
 	-- 120 mp × 3ⁿ: a szimulátor szerint a legjobb (a leghosszabb végjátéki várakozás 37 → 17 perc).
+	-- Playteszt 2026-12-13 (végjátéki fal): a plafon rebirth-önként +1 csillag (5 → 6 → ... legfeljebb 10),
+	-- így minden rebirth után van új, vehető cél. Formulas.maxStars.
 	Stars = table.freeze({
 		Max = 5,
+		MaxPerRebirth = 1,
+		MaxCap = 10,
 		Bonus = 0.5,
 		PriceSeconds = 120,
 		PriceGrowth = 3,

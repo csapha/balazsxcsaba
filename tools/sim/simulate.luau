@@ -14,6 +14,7 @@
 		--no-pets     nem vesz tojást
 		--verbose     futásonként is kiír mindent
 		--gaps        az 1. futás leghosszabb várakozásai (mikor, mire várt)
+		--many-eggs   tojásfajtánként 300 tojást is nyit (alap: 6)
 
 	Az "okos játékos" szabályai:
 	- a termelt schnitzel azonnal a pultra kerül (aktív játékos, a hordás ideje nincs számolva),
@@ -92,6 +93,7 @@ local NO_REBIRTH = flags["--no-rebirth"]
 local NO_PETS = flags["--no-pets"]
 local VERBOSE = flags["--verbose"]
 local GAPS = flags["--gaps"]
+local EGGS_PER_TYPE = if flags["--many-eggs"] then 300 else 6 -- tojásfajtánként ennyit nyit legfeljebb
 
 local DURATION = math.floor(hours * 3600)
 local MAX_SLOTS = Config.Ovens.MaxSlots
@@ -285,7 +287,7 @@ local function bestOption(s)
 		end
 
 		-- minden sütő Lv15: csillag a legkevesebb csillagú sütőre
-		local starSlot, stars = Formulas.starTarget(s.ovens, s.ovenStars, s.slots)
+		local starSlot, stars = Formulas.starTarget(s.ovens, s.ovenStars, s.slots, Formulas.maxStars(s))
 		if starSlot then
 			local before = productionValue(s)
 			s.ovenStars[starSlot] = stars + 1
@@ -372,15 +374,18 @@ local function buyEggs(s)
 	for index = #Config.Pets.Eggs, 1, -1 do
 		local egg = Config.Pets.Eggs[index]
 		local bought = s.eggsBought[index] or 0
-		if bought < 6 and egg.Price <= perSecond * 120 and s.money >= egg.Price then
-			s.money -= egg.Price
+		-- az ár a bevételhez igazodik (Formulas.eggPrice): fix árnál legfeljebb 2 percnyi bevételt ad érte,
+		-- a bevételhez igazított árat (IncomeSeconds) elfogadja
+		local price = Formulas.eggPrice(index, s)
+		if bought < EGGS_PER_TYPE and price <= perSecond * math.max(120, egg.IncomeSeconds or 0) and s.money >= price then
+			s.money -= price
 			s.eggsBought[index] = bought + 1
 			local id = Formulas.rollEgg(s.rng, index)
 			table.insert(s.pets.inventory, { uid = s.pets.nextId, id = id, golden = false })
 			s.pets.nextId += 1
 			equipBest(s)
 			mark(s, "firstEgg")
-			purchased(s, `tojás {index} ({money(egg.Price)})`)
+			purchased(s, `tojás {index} ({money(price)})`)
 			return
 		end
 	end
@@ -638,7 +643,7 @@ print(`  10 perc után: {fmtTime(median(mid))}   (cél: 2–3 perc, max ~5 perc)
 if GAPS then
 	local s = results[1]
 	local starPrices = {}
-	for k = 0, Config.Ovens.Stars.Max - 1 do
+	for k = 0, Formulas.maxStars(s) - 1 do
 		table.insert(starPrices, money(Formulas.starPrice(s, k)))
 	end
 	print(

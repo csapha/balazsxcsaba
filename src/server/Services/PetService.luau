@@ -18,12 +18,12 @@ local TutorialService = require(script.Parent.TutorialService)
 local PetConfig = Config.Pets
 local Palette = Config.Palette
 
-local OPEN_COOLDOWN = 0.6 -- mp (Fast Egg gamepass: Config.Pets.FastEggCooldown)
 
 local PetService = {}
 
 local rng = Random.new()
-local lastOpen: { [Player]: number } = {}
+-- Tojásnyitás közben ("Cracking...") eddig (os.clock) nem nyithat újra (Config.Pets.OpenCooldown)
+local crackingUntil: { [Player]: number } = {}
 local eggStands: { BasePart } = {}
 local EGG_SPIN = 0.6 -- a tér tojásai ennyi rad/s-mal forognak (kliens oldalon)
 
@@ -76,8 +76,7 @@ function PetService.openEgg(player: Player, eggIndex: number, multi: boolean?): 
 	local fast = current ~= nil and Formulas.hasPass(current(), "FastEgg")
 	local triple = multi == true and current ~= nil and Formulas.hasPass(current(), "TripleEgg")
 	local now = os.clock()
-	local cooldown = if fast then PetConfig.FastEggCooldown else OPEN_COOLDOWN
-	if lastOpen[player] and now - lastOpen[player] < cooldown then
+	if crackingUntil[player] and now < crackingUntil[player] then
 		return nil
 	end
 
@@ -93,7 +92,7 @@ function PetService.openEgg(player: Player, eggIndex: number, multi: boolean?): 
 	local raw, inventory, equipped, nextId = snapshot(player)
 	-- GDD 7.3: a tutorial ingyen tojása (az 1. tojás egyszer ingyen, egyesével)
 	local free = raw ~= nil and TutorialService.eggFree(raw, eggIndex)
-	local price = if free then 0 else egg.Price
+	local price = if free then 0 elseif raw then Formulas.eggPrice(eggIndex, raw) else egg.Price
 	if not raw or #inventory >= PetConfig.MaxInventory or raw.money < price then
 		return nil
 	end
@@ -125,7 +124,10 @@ function PetService.openEgg(player: Player, eggIndex: number, multi: boolean?): 
 	if #hatched == 0 then
 		return nil
 	end
-	lastOpen[player] = now
+	-- a nyitás animációjának idejére zárva (tojásonként); a kliens addig "Cracking..."-et ír a promptokra
+	local duration = (if fast then PetConfig.FastEggCooldown else PetConfig.OpenCooldown) * #hatched
+	crackingUntil[player] = now + duration
+	player:SetAttribute("EggCrackingUntil", workspace:GetServerTimeNow() + duration)
 
 	local data = DataService.get(player)
 	data.money(raw.money - price * #hatched)
@@ -341,41 +343,42 @@ local function buildPlaza()
 		mesh.MeshType = Enum.MeshType.Sphere
 		mesh:SetAttribute("Placeholder", true)
 		mesh.Parent = eggPart
+		eggPart:SetAttribute("EggIndex", index)
 		eggPart.Parent = folder
 		eggStands[index] = eggPart
 		if egg.Model then
 			VoxelModel.attach(eggPart, egg.Model, { spin = EGG_SPIN })
 		end
 
-		-- felirat: név, ár, esélyek
+		-- felirat: csak név + ár, fix pixel méretben (playteszt 2026-12-13: a régi név + ár + 4 esély felirat
+		-- közelről a fél képernyőt és a felső HUD-ot is eltakarta). Az esélyeket a kliens mutatja egy kártyán
+		-- a promptok mellett, amikor a tojásnál állsz (PromptController, "EggOdds" attribútum).
 		local gui = Instance.new("BillboardGui")
-		gui.Size = UDim2.fromScale(9, 6.5)
-		gui.StudsOffsetWorldSpace = Vector3.new(0, eggSize.Y / 2 + 4, 0)
+		gui.Name = "EggInfo"
+		gui.Size = UDim2.fromOffset(190, 58)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, eggSize.Y / 2 + 1.6, 0)
 		gui.LightInfluence = 0
-		gui.MaxDistance = 120
+		gui.MaxDistance = 140
 		local layout = Instance.new("UIListLayout")
 		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
 		layout.Parent = gui
 
 		local lines = {
-			{ egg.Name, Palette.White, 0.2 },
-			{ NumberFormat.money(egg.Price), Palette.Money, 0.16 },
+			{ "Name", egg.Name, Palette.White, 0.56 },
+			-- az ár a játékos bevételétől függ (Formulas.eggPrice): a kliens írja át játékosonként
+			{ "Price", NumberFormat.money(egg.Price), Palette.Money, 0.44 },
 		}
-		for _, entry in egg.Pets do
-			local pet = PetConfig.List[entry[1]]
-			local rarity = PetConfig.Rarities[pet.Rarity]
-			table.insert(lines, { `{pet.Name} {entry[2]}%`, rarity.Color, 0.14 })
-		end
 		for order, line in lines do
 			local label = Instance.new("TextLabel")
+			label.Name = line[1]
 			label.LayoutOrder = order
 			label.BackgroundTransparency = 1
-			label.Size = UDim2.fromScale(1, line[3])
+			label.Size = UDim2.fromScale(1, line[4])
 			label.Font = Enum.Font.FredokaOne
 			label.TextScaled = true
-			label.Text = line[1]
-			label.TextColor3 = line[2]
+			label.Text = line[2]
+			label.TextColor3 = line[3]
 			Ui.worldText(label)
 			label.Parent = gui
 		end
@@ -387,6 +390,7 @@ local function buildPlaza()
 		prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by the client's PromptController (UI Kit card)
 		prompt:SetAttribute("Color", "Pink")
 		prompt:SetAttribute("Icon", Ui.Icons.Egg)
+		prompt:SetAttribute("EggOdds", index) -- a kliens az esély kártyát a promptok mellé teszi
 		prompt.KeyboardKeyCode = Enum.KeyCode.E
 		prompt.HoldDuration = 0
 		prompt.MaxActivationDistance = plaza.OpenDistance
@@ -457,7 +461,7 @@ function PetService.start()
 		task.spawn(setup, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		lastOpen[player] = nil
+		crackingUntil[player] = nil
 	end)
 end
 

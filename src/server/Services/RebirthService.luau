@@ -42,6 +42,7 @@ function RebirthService.rebirth(state: PlotService.PlotState): boolean
 	state.pending = {}
 	state.lastCycle = {}
 	state.sellRemainder = 0
+	state.levelMix = nil -- a tálca / fej / pult modelljeinek szint-összetétele (LevelMix) is újrakezdődik
 	ChefService.reset(state)
 
 	-- jutalom

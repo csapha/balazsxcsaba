@@ -38,6 +38,12 @@ type Tower = {
 	label: BillboardGui,
 	count: number,
 	mixKey: string, -- a darabok ehhez az összetételhez + darabszámhoz készültek
+	-- Config.Play.Stack: dőlés (oldalra, előre) és ugrás-rugó, rugós csillapítással
+	lean: Vector2,
+	leanSpeed: Vector2,
+	bounce: number,
+	bounceSpeed: number,
+	lastVelocity: Vector3?,
 }
 
 local StackController = {}
@@ -125,7 +131,16 @@ local function getTower(player: Player): Tower
 	text.Parent = row
 	label.Parent = anchor
 
-	tower = { pieces = {}, label = label, count = 0, mixKey = "" }
+	tower = {
+		pieces = {},
+		label = label,
+		count = 0,
+		mixKey = "",
+		lean = Vector2.zero,
+		leanSpeed = Vector2.zero,
+		bounce = 0,
+		bounceSpeed = 0,
+	}
 	towers[player] = tower
 	return tower
 end
@@ -144,7 +159,34 @@ local function removeTower(player: Player)
 	towers[player] = nil
 end
 
-local function update()
+-- Config.Play.Stack: a torony a tehetetlensége miatt a gyorsulással szemben dől (elindulás → hátra,
+-- megállás → előre, kanyar → kifelé), és ugráskor / landoláskor szétrugózik. Két csillapított rugó.
+local function wobble(tower: Tower, upright: CFrame, root: BasePart?, dt: number)
+	local settings = Config.Play.Stack
+	if not settings.Wobble or not root then
+		return
+	end
+	local velocity = root.AssemblyLinearVelocity
+	local change = upright:VectorToObjectSpace(velocity - (tower.lastVelocity or velocity))
+	tower.lastVelocity = velocity
+	-- lökés: a sebesség-változással arányos (oldalra: Z körüli, előre-hátra: X körüli dőlés)
+	tower.leanSpeed += Vector2.new(change.X, -change.Z) * settings.Lean
+	tower.bounceSpeed += math.abs(change.Y) * settings.JumpBounce * 0.6
+
+	dt = math.min(dt, 1 / 20)
+	local leanAccel = -tower.lean * 45 - tower.leanSpeed * 4.5
+	tower.leanSpeed += leanAccel * dt
+	tower.lean += tower.leanSpeed * dt
+	if tower.lean.Magnitude > settings.MaxLean then
+		tower.lean = tower.lean.Unit * settings.MaxLean
+		tower.leanSpeed *= 0.5
+	end
+	local bounceAccel = -tower.bounce * 60 - tower.bounceSpeed * 4
+	tower.bounceSpeed += bounceAccel * dt
+	tower.bounce = math.clamp(tower.bounce + tower.bounceSpeed * dt, -0.5, settings.JumpBounce * 8)
+end
+
+local function update(dt: number)
 	local now = os.clock()
 	for _, player in Players:GetPlayers() do
 		local carried = player:GetAttribute("Carried") or 0
@@ -189,15 +231,21 @@ local function update()
 		-- a torony a fej felett, kicsit imbolyogva (a felső darabok jobban)
 		local base = (head :: BasePart).CFrame * CFrame.new(0, (head :: BasePart).Size.Y / 2 + HEAD_OFFSET, 0)
 		local upright = CFrame.new(base.Position) * CFrame.fromOrientation(0, select(2, base:ToOrientation()), 0)
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		wobble(tower, upright, root, dt)
+
+		-- Config.Play.Stack: a torony meghajlik (minden darab egy kicsit tovább dől), ugrás után szétrugózik
+		local count = #tower.pieces
+		local bendForward, bendSide = tower.lean.Y / count, tower.lean.X / count
+		local gap = GAP + math.max(0, tower.bounce) / count
+		local cursor = upright * CFrame.new(0, -PIECE_SIZE.Y / 2, 0) -- a darabok magassága modellenként más
 		local top = upright
-		local y = -PIECE_SIZE.Y / 2 -- a darabok magassága modellenként más: egymásra rakjuk őket
 		for index, piece in tower.pieces do
+			cursor *= CFrame.Angles(bendForward, 0, bendSide)
 			local sway = math.sin(now * 3 + index * 0.4) * 0.02 * index
-			top = upright
-				* CFrame.new(sway, y + piece.Size.Y / 2, 0)
-				* CFrame.Angles(0, index * 0.35, sway * 0.3)
+			top = cursor * CFrame.new(sway, piece.Size.Y / 2, 0) * CFrame.Angles(0, index * 0.35, sway * 0.3)
 			piece.CFrame = top
-			y += piece.Size.Y + GAP
+			cursor *= CFrame.new(0, piece.Size.Y + gap, 0)
 		end
 
 		local anchor = tower.label.Adornee :: BasePart
@@ -275,6 +323,33 @@ local function popup(at: CFrame, text: string)
 	end)
 end
 
+-- Config.Play.Orders: a torony tetejéről a rendelt darabok átrepülnek a vendégek kezébe
+-- (a vendég ujjongását a CustomerMoodController rajzolja).
+local function onOrdersServed(_plotIndex: number, served: { { customer: Model?, pieces: number } }, mixText: string?)
+	local tower = towers[Players.LocalPlayer]
+	local character = Players.LocalPlayer.Character
+	local head = character and character:FindFirstChild("Head") :: BasePart?
+	local levels = LevelMix.distribute(LevelMix.decode(mixText), FLY_MAX)
+	local used = 0
+	for order, entry in served do
+		local customer = entry.customer
+		local hand = customer
+			and (customer:FindFirstChild("RightHand") or customer:FindFirstChild("Right Arm") or customer:FindFirstChild("Head"))
+		if not hand or not hand:IsA("BasePart") then
+			continue
+		end
+		for i = 1, math.clamp(entry.pieces, 1, 3) do
+			used += 1
+			local piece = tower and tower.pieces[#tower.pieces - used + 1]
+			local start = if piece then piece.CFrame elseif head then head.CFrame * CFrame.new(0, 1.5 + used * 0.3, 0) else nil
+			if start then
+				local target = hand.CFrame * CFrame.new(0, -0.2 + i * 0.3, -0.3)
+				fly(start, target, (order - 1) * Config.Play.Orders.ServeGap + (i - 1) * 0.08, levels[used] or 1)
+			end
+		end
+	end
+end
+
 local function onDeposited(plotIndex: number, units: number, mixText: string?)
 	local plots = workspace:FindFirstChild("Plots")
 	local plot = plots and plots:FindFirstChild(`Plot{plotIndex}`)
@@ -327,6 +402,7 @@ function StackController.init()
 	RunService.RenderStepped:Connect(update)
 	Players.PlayerRemoving:Connect(removeTower)
 	Remotes.Deposited.OnClientEvent:Connect(onDeposited)
+	Remotes.OrdersServed.OnClientEvent:Connect(onOrdersServed)
 end
 
 return StackController

@@ -67,6 +67,7 @@ return table.freeze({
 		EntryX = -50,
 		ExitX = 50,
 		ExitLaneX = 6, -- a kiszolgált vendég ezen a sávon megy ki, a sor mellett
+		ExitBackoff = 1.5, -- a kijárati sávra lépve ennyivel távolabb a pulttól (a nagy avatarok ne akadjanak bele)
 		ServeTime = 1.2, -- legalább ennyit áll a pultnál
 		ServeInterval = 2.5, -- max ennyi mp-enként szolgálnak ki egy vendéget (csak vizuál)
 		SaleWindow = 2, -- akkor szolgálnak ki, ha az utolsó eladás ennél frissebb (mp)
@@ -97,6 +98,7 @@ return table.freeze({
 			Flat = true,
 			Color = Palette.Tray,
 			Title = "Collector",
+			LabelWidth = 7, -- a pad szélessége (10) közelről túl nagy feliratot adott
 		}),
 
 		-- 4. Merge-pad a collector előtt
@@ -134,6 +136,7 @@ return table.freeze({
 			Size = Vector2.new(6, 6),
 			Color = Palette.Gold,
 			Title = "Buy 15",
+			LabelHeight = 2.6, -- alacsonyabban: mögötte a ritkaság tábla (elölről rálógott)
 			BuyCount = 15,
 		}),
 		BuyHundred = table.freeze({
@@ -141,6 +144,7 @@ return table.freeze({
 			Size = Vector2.new(6, 6),
 			Color = Palette.Lemon,
 			Title = "Buy 100 (Auto Merge)",
+			LabelHeight = 2.6, -- alacsonyabban: mögötte a ritkaság tábla
 			BuyCount = 100,
 			AutoMerge = true,
 		}),
@@ -163,6 +167,7 @@ return table.freeze({
 			Color = Palette.Wood,
 			Title = "Drop Off",
 			LabelHeight = 2.2,
+			LabelWidth = 7,
 		}),
 		Collect = table.freeze({
 			Position = Vector2.new(15, 29),
@@ -200,6 +205,9 @@ return table.freeze({
 			Title = "Stack",
 			ChefStat = "Stack",
 			LabelWidth = 8.5,
+			-- a hátsó sor (Stack, Speed) feliratai magasabban, egymáshoz képest is lépcsőzve: elölről és
+			-- oldalról nézve se lógjanak az első sor (Stamina, Wake Boost) feliratára / egymásra
+			LabelHeight = 6,
 		}),
 		ChefSpeed = table.freeze({
 			Position = Vector2.new(-37, 18),
@@ -208,6 +216,7 @@ return table.freeze({
 			Title = "Speed",
 			ChefStat = "Speed",
 			LabelWidth = 8.5,
+			LabelHeight = 8.5, -- lépcsőzve a szomszéd (Stack) felett: oldalnézetből egymásra lógtak
 		}),
 		ChefStamina = table.freeze({
 			Position = Vector2.new(-48, 44),
@@ -224,6 +233,7 @@ return table.freeze({
 			Title = "Wake Boost",
 			ChefStat = "AntiSleep",
 			LabelWidth = 8.5,
+			LabelHeight = 3.4, -- lépcsőzve a szomszéd (Stamina) alatt (az első sor alacsonyan marad)
 		}),
 
 		-- GDD 6.1: sárga Robux padek ott, ahol a vágy keletkezik (RobuxPass: Config.Shop.Passes kulcs).

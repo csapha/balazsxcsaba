@@ -83,6 +83,8 @@ local function titleInfo(adornee: BasePart, height: number, width: number, icon:
 	return Billboard.new(adornee, {
 		offset = Vector3.new(0, height, 0),
 		size = Vector2.new(width, width * 0.4),
+		-- messziről a sok pad felirat egymásra torlódott (playteszt 2026-12-13): csak a telek közeléből látszik
+		maxDistance = 85,
 		lines = {
 			{ name = "Title", height = 0.55 },
 			{ name = "Info", color = Palette.Money, height = 0.45, icon = icon },
@@ -473,9 +475,13 @@ function PlotBuilder.buildConveyor(model: Model, origin: CFrame, holders: { Base
 end
 
 -- A ritkaság-esélyek kiírása a falra (a Config.Rarities alapján, így mindig naprakész).
+-- Legfeljebb két tizedes (96.4%, 0.5%); ami ennél kisebb, az "<0.01%" (ne legyen belőle 0%).
 local function formatChance(chance: number): string
 	local percent = chance * 100
-	local text = string.format("%.3f", percent)
+	if percent > 0 and percent < 0.005 then
+		return "<0.01%"
+	end
+	local text = string.format("%.2f", percent)
 	text = (text:gsub("0+$", ""))
 	text = (text:gsub("%.$", ""))
 	return text .. "%"

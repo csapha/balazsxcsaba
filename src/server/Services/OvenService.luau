@@ -14,11 +14,13 @@ local Billboard = require(script.Parent.Parent.Lib.Billboard)
 local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local PlotService = require(script.Parent.PlotService)
 local IndexService = require(script.Parent.IndexService)
+local CatchService = require(script.Parent.CatchService)
 
 local Palette = Config.Palette
 local Layout = Config.Plot
 
 local BAKE_POLL = 0.1
+local MAX_CATCHUP = 50 -- egy sütő legfeljebb ennyi sütést pótol egy tickben (szerver akadás után)
 local MERGE_POP_TIME = 1.8
 
 local rng = Random.new()
@@ -76,6 +78,11 @@ function OvenService.buy(state: PlotService.PlotState, count: number, autoMerge:
 		end
 	end
 
+	-- "Auto Merge": a vásárlás végén is összevon (különben a sor közepén párok maradnak)
+	if autoMerge and bought > 0 then
+		OvenService.mergeAll(state)
+	end
+
 	return bought
 end
 
@@ -113,7 +120,7 @@ function OvenService.buyStars(state: PlotService.PlotState, budget: number): num
 	local raw = data()
 	local bought = 0
 	while bought < budget do
-		local slot, stars = Formulas.starTarget(raw.ovens, raw.ovenStars, raw.slots)
+		local slot, stars = Formulas.starTarget(raw.ovens, raw.ovenStars, raw.slots, Formulas.maxStars(raw))
 		if not slot then
 			break
 		end
@@ -163,11 +170,11 @@ function OvenService.mergeAll(state: PlotService.PlotState): number
 end
 
 -- "Lv 15 ★★☆☆☆": a Lv15 sütőn a csillagok is (az üres csillagok jelzik, hogy lehet még venni).
-local function levelText(level: number, stars: number): string
+local function levelText(level: number, stars: number, maxStars: number?): string
 	if level < Formulas.maxLevel() then
 		return `Lv {level}`
 	end
-	local max = Config.Ovens.Stars.Max
+	local max = maxStars or Config.Ovens.Stars.Max
 	stars = math.clamp(stars, 0, max)
 	return `Lv {level} {string.rep("★", stars)}{string.rep("☆", max - stars)}`
 end
@@ -268,11 +275,13 @@ local function syncOvens(state: PlotService.PlotState, raw: any)
 
 		-- csillagok: csak a felirat változik, a sütőt nem kell újraépíteni
 		local stars = if level >= Formulas.maxLevel() then raw.ovenStars[slot] or 0 else 0
-		if existing and existing:GetAttribute("Stars") ~= stars then
+		local maxStars = Formulas.maxStars(raw)
+		if existing and (existing:GetAttribute("Stars") ~= stars or existing:GetAttribute("MaxStars") ~= maxStars) then
 			existing:SetAttribute("Stars", stars)
+			existing:SetAttribute("MaxStars", maxStars)
 			local label = existing:FindFirstChild("Level", true) :: TextLabel?
 			if label then
-				label.Text = levelText(level, stars)
+				label.Text = levelText(level, stars, maxStars)
 			end
 		end
 	end
@@ -341,15 +350,19 @@ local function render(state: PlotService.PlotState, raw: any)
 		-- GDD 3.2: ha tele a sor, a gomb piros → "Merge-elj!" (az Auto Merge gomb sosem akad el)
 		local full = not hasFree and not pad.AutoMerge
 		local maxed = false
+		local sellerSlow = false
 
 		-- Auto Merge gomb tele sorban, pár nélkül: belevásárlás a legalacsonyabb sütőbe, vagy csillag
 		if pad.AutoMerge and not hasFree and merges == 0 then
 			local intoSlot, lowest, _, intoPrice = Formulas.intoLowest(raw)
-			local starSlot, stars = Formulas.starTarget(raw.ovens, raw.ovenStars, raw.slots)
+			local maxStars = Formulas.maxStars(raw)
+			local starSlot, stars = Formulas.starTarget(raw.ovens, raw.ovenStars, raw.slots, maxStars)
 			if intoSlot then
 				title, price = `Upgrade Lv {lowest} → {lowest + 1}`, intoPrice
 			elseif starSlot then
-				title, price = `Buy Star ★ ({stars + 1}/{Config.Ovens.Stars.Max})`, Formulas.starPrice(raw, stars)
+				title, price = `Buy Star ★ ({stars + 1}/{maxStars})`, Formulas.starPrice(raw, stars)
+				-- a csillag a sütők értékét növeli; ha az eladó nem győzi, előbb azt érdemes fejleszteni
+				sellerSlow = Formulas.sellerBottleneck(raw)
 			elseif Formulas.lowestOven(raw.ovens, raw.slots) then
 				maxed = true
 			end
@@ -357,7 +370,10 @@ local function render(state: PlotService.PlotState, raw: any)
 
 		label.Title.Text = if full then "FULL! Merge!" elseif maxed then "ALL MAXED ★" else title
 		label.Title.TextColor3 = if full then Palette.Danger elseif maxed then Palette.Lemon else Palette.White
-		label.Info.Text = if maxed then "Time to Rebirth!" else NumberFormat.money(price)
+		label.Info.Text = if maxed
+			then "Time to Rebirth!"
+			elseif sellerSlow then `{NumberFormat.money(price)} · Upgrade Seller first!`
+			else NumberFormat.money(price)
 		label.Info.TextColor3 = if maxed
 			then Palette.Lemon
 			elseif not full and raw.money >= price then Palette.Money
@@ -387,14 +403,15 @@ local function deliverArrived(state: PlotService.PlotState, now: number)
 	for i = #pending, 1, -1 do
 		local bake = pending[i]
 		if bake.arriveAt <= now then
-			count += 1
+			local bakes = bake.bakes or 1 -- egy tétel több sütés is lehet (nagyon rövid sütési idő)
+			count += bakes
 			units += bake.units
 			value += bake.value
-			rarityCount[bake.rarity] += 1
+			rarityCount[bake.rarity] += bakes
 			rarityUnits[bake.rarity] += bake.units
 			rarityValue[bake.rarity] += bake.value
 			local level = bake.level or 1
-			stages.trayCount[level] = (stages.trayCount[level] or 0) + 1
+			stages.trayCount[level] = (stages.trayCount[level] or 0) + bakes
 			stages.trayUnits[level] = (stages.trayUnits[level] or 0) + bake.units
 			table.remove(pending, i)
 		end
@@ -420,6 +437,9 @@ local function bakeTick()
 	local blackout = EventState.is("Blackout")
 	local chanceMultipliers = if event then event.RarityChanceMultipliers else nil
 	local levelBonus = if event then event.OvenLevelBonus or 0 else 0
+	local maxLevel = Formulas.maxLevel()
+	-- Nagyi Látogatás a max szintű sütőnél: a +1 szint helyett értékszorzó (különben végjátékban hatástalan)
+	local maxLevelMultiplier = if event then event.MaxLevelValueMultiplier or 1 else 1
 
 	for player, state in PlotService.all() do
 		local raw = state.data()
@@ -430,6 +450,12 @@ local function bakeTick()
 		local interval = Formulas.bakeInterval(raw)
 		local luck = Formulas.luck(raw) -- pet / aura + Shop (Lucky pass, x2 Luck boost)
 
+		-- ha a sütési idő változik, a ciklus-sorszám ugrik: ilyenkor újraindul a számolás (nem süt "visszamenőleg")
+		if state.lastInterval ~= interval then
+			state.lastInterval = interval
+			table.clear(state.lastCycle)
+		end
+
 		for slot = 1, Config.Ovens.MaxSlots do
 			local level = raw.ovens[slot] or 0
 			if level <= 0 then
@@ -439,25 +465,53 @@ local function bakeTick()
 			local cycle = Formulas.bakeCycle(now, slot, interval)
 			local last = state.lastCycle[slot]
 			state.lastCycle[slot] = cycle
-			-- (ha a sütési idő változik, a ciklus-sorszám ugrik: csak előre ugrásnál süt egyet)
 			if last and cycle > last and not blackout then
-				-- GDD 3.4: minden sütés kap egy ritkaság-dobást
-				local rarityIndex = Formulas.rollRarity(rng, luck, chanceMultipliers)
-				local bakeLevel = math.min(level + levelBonus, Formulas.maxLevel())
-				local units, value = Formulas.bakeResult(bakeLevel, rarityIndex)
-				-- csillagok: a Lv15 sütő értéke csillagonként +50% (a darabszám nem változik)
-				value *= Formulas.starMultiplier(level, raw.ovenStars[slot])
-				table.insert(state.pending, {
-					arriveAt = now + Formulas.travelTime(slot),
-					units = units,
-					value = value,
-					rarity = rarityIndex,
-					level = bakeLevel,
-				})
+				-- Nagyon rövid sütési időnél (pet + x2 pass + boost) egy tick alatt több ciklus is eltelik:
+				-- mind megsül (a szerver akadása után legfeljebb MAX_CATCHUP).
+				local bakes = math.min(cycle - last, MAX_CATCHUP)
+				local bakeLevel = math.min(level + levelBonus, maxLevel)
+				local multiplier = Formulas.starMultiplier(level, raw.ovenStars[slot])
+				if level + levelBonus > maxLevel then
+					multiplier *= maxLevelMultiplier
+				end
 
-				IndexService.discoverRarity(player, rarityIndex)
-				if rarityIndex > 1 then
-					Remotes.RareBake:FireAllClients(state.plot.index, slot, rarityIndex, player.DisplayName)
+				-- GDD 3.4: minden sütés kap egy ritkaság-dobást; ritkaságonként egy tételben megy a szalagra
+				local byRarity: { [number]: number } = {}
+				for _ = 1, bakes do
+					local rarityIndex = Formulas.rollRarity(rng, luck, chanceMultipliers)
+					byRarity[rarityIndex] = (byRarity[rarityIndex] or 0) + 1
+				end
+				for rarityIndex, count in byRarity do
+					local units, value = Formulas.bakeResult(bakeLevel, rarityIndex)
+					-- Config.Play.Catch: egy ritka sütés néha kiugrik a sütőből, és el lehet kapni (CatchService)
+					local loose = CatchService.tryRelease(state, slot, {
+						units = units,
+						value = value * multiplier,
+						rarity = rarityIndex,
+						level = bakeLevel,
+					})
+					if loose then
+						count -= 1
+						IndexService.discoverRarity(player, rarityIndex)
+						Remotes.RareBake:FireAllClients(state.plot.index, slot, rarityIndex, player.DisplayName)
+						if count <= 0 then
+							continue
+						end
+					end
+					-- csillagok: a Lv15 sütő értéke csillagonként +50% (a darabszám nem változik)
+					table.insert(state.pending, {
+						arriveAt = now + Formulas.travelTime(slot),
+						units = units * count,
+						value = value * multiplier * count,
+						rarity = rarityIndex,
+						level = bakeLevel,
+						bakes = count,
+					})
+
+					IndexService.discoverRarity(player, rarityIndex)
+					if rarityIndex > 1 and not loose then
+						Remotes.RareBake:FireAllClients(state.plot.index, slot, rarityIndex, player.DisplayName)
+					end
 				end
 			end
 		end

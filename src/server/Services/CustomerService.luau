@@ -8,6 +8,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local PhysicsService = game:GetService("PhysicsService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
@@ -21,10 +22,16 @@ local PlotService = require(script.Parent.PlotService)
 local Layout = Config.Plot
 local Settings = Layout.Customers
 local Palette = Config.Palette
+local Orders = Config.Play.Orders
+local orderRng = Random.new()
 
 local MAX_FRIEND_PAGES = 4 -- max ~200 barát
 local LOOP_INTERVAL = 0.25
-local MOVE_TIMEOUT = 8
+local MOVE_TIMEOUT = 4 -- ennyi mp után odaugrik, ha elakadt
+-- A vendégek nem ütköznek egymással és a játékosokkal (egyszerre többen is indulhatnak a sorból,
+-- Config.Play.Orders; korábban egymásba és a sorba érkezőkbe akadtak).
+local CUSTOMER_GROUP = "Customers"
+local PLAYER_GROUP = "Players"
 local ANIMATIONS = {
 	[Enum.HumanoidRigType.R15] = { idle = "rbxassetid://507766666", walk = "rbxassetid://507777826" },
 	[Enum.HumanoidRigType.R6] = { idle = "rbxassetid://180435571", walk = "rbxassetid://180426354" },
@@ -41,6 +48,7 @@ type Customer = {
 	pathId: number,
 	arrivedAt: number?, -- mikor ért a sorban a helyére (nil, ha még megy)
 	vip: boolean?, -- Ételkritikus (GDD 3.12)
+	order: number?, -- ennyi darab schnitzelt kér (Config.Play.Orders); a modell "Order" attribútuma
 }
 
 local CustomerService = {}
@@ -209,10 +217,21 @@ local function spawnCustomer(state: PlotService.PlotState, guest: Guest?): Custo
 	local entry = worldPoint(state, Settings.EntryX, Settings.StreetZ)
 	local height = humanoid.HipHeight + root.Size.Y / 2
 	model:PivotTo(CFrame.lookAt(entry + Vector3.new(0, height, 0), worldPoint(state, 0, Settings.StreetZ) + Vector3.new(0, height, 0)))
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CollisionGroup = CUSTOMER_GROUP
+		end
+	end
 	model.Parent = state.plot.customers
 	pcall(function()
 		root:SetNetworkOwner(nil) -- a szerver mozgatja
 	end)
+
+	-- Config.Play.Orders: ennyi schnitzelt kér (a kliens gondolatbuborékban mutatja, CustomerMoodController)
+	local order = if Orders.Enabled then orderRng:NextInteger(Orders.MinPieces, Orders.MaxPieces) else nil
+	model:SetAttribute("Order", order)
+	model:SetAttribute("OrderSince", workspace:GetServerTimeNow())
+	model:SetAttribute("Patience", Orders.PatienceSeconds)
 
 	local animations = ANIMATIONS[humanoid.RigType] or ANIMATIONS[Enum.HumanoidRigType.R15]
 	return {
@@ -222,6 +241,7 @@ local function spawnCustomer(state: PlotService.PlotState, guest: Guest?): Custo
 		idle = loadTrack(humanoid, animations.idle),
 		walk = loadTrack(humanoid, animations.walk),
 		pathId = 0,
+		order = order,
 	}
 end
 
@@ -261,6 +281,7 @@ local function giveSchnitzel(state: PlotService.PlotState, customer: Customer)
 	schnitzel.Name = "Schnitzel"
 	schnitzel.Anchored = false -- a kézhez hegesztve mozog
 	schnitzel.Massless = true
+	schnitzel.CollisionGroup = CUSTOMER_GROUP
 	schnitzel.CFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.4)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = hand
@@ -270,15 +291,33 @@ local function giveSchnitzel(state: PlotService.PlotState, customer: Customer)
 end
 
 -- Kiszolgálva: a kijárati sávon át az utca másik irányába, majd eltűnik.
-local function leave(state: PlotService.PlotState, customer: Customer)
+-- how: "hand" (a játékos adta a kezébe, Config.Play.Orders) vagy "counter" (az eladó) – a kliens ujjong.
+local function leave(state: PlotService.PlotState, customer: Customer, how: string?)
 	giveSchnitzel(state, customer)
-	local _, z = queuePosition(1)
-	walk(customer, {
-		worldPoint(state, Settings.ExitLaneX, z),
-		worldPoint(state, Settings.ExitLaneX, Settings.StreetZ),
-		worldPoint(state, Settings.ExitX, Settings.StreetZ),
-	}, function()
-		customer.model:Destroy()
+	customer.model:SetAttribute("Served", how or "counter")
+	if how == "hand" then
+		customer.humanoid.Jump = true -- örömugrás
+	end
+	-- kézből kiszolgálva előbb egy pillanatig ott ujjong, csak utána indul el
+	task.delay(if how == "hand" then 0.7 else 0, function()
+		if not customer.model.Parent then
+			return
+		end
+		-- A sor egyenes részéből (a pult mögött, a többiek előtt) oldalra lép a kijárati sávra, a pulttól
+		-- kicsit hátrébb (a nagy avatarok különben beleakadnak); a sor balra kanyarodó végéről egyenesen
+		-- hátra, az utcára megy (nem vág át a soron).
+		local here = state.plot.origin:PointToObjectSpace(customer.root.Position)
+		local points = {}
+		if math.abs(here.X - Layout.Counter.Position.X) < Settings.Spacing / 2 then
+			table.insert(points, worldPoint(state, Settings.ExitLaneX, here.Z + Settings.ExitBackoff))
+			table.insert(points, worldPoint(state, Settings.ExitLaneX, Settings.StreetZ))
+		else
+			table.insert(points, worldPoint(state, here.X, Settings.StreetZ))
+		end
+		table.insert(points, worldPoint(state, Settings.ExitX, Settings.StreetZ))
+		walk(customer, points, function()
+			customer.model:Destroy()
+		end)
 	end)
 end
 
@@ -379,6 +418,9 @@ local function runQueue(state: PlotService.PlotState)
 			goToQueue(state, customer, index, false)
 		end
 	end
+	-- CustomerService.handServe (a leadó asztalnál álló játékos a kezükbe adja a rendelést)
+	state.customerQueue = queue
+	state.customerReposition = reposition
 
 	while PlotService.isActive(state) do
 		local event = EventState.config()
@@ -448,10 +490,100 @@ local function runQueue(state: PlotService.PlotState)
 	end
 end
 
+-- Config.Play.Orders: a leadó asztalnál álló játékos a sorban váró vendégek kezébe adja a rendelésüket
+-- (elölről, amíg a nála lévő darab kitart). Visszaad: a kiadott darabszám (units) és a kiszolgált vendégek
+-- (modell + darab) a kliens vizuálhoz. A pénzt a SellService könyveli.
+function CustomerService.handServe(
+	state: PlotService.PlotState,
+	pieceUnits: number,
+	available: number
+): (number, { { customer: Model, pieces: number } })
+	local queue = state.customerQueue :: { Customer }?
+	if not Orders.Enabled or not queue or available <= 0 then
+		return 0, {}
+	end
+
+	local used = 0
+	local served: { Customer } = {}
+	for _, customer in queue do
+		-- csak a sorban már a helyén álló vendég (az épp besétálót még nem éri el a kéz)
+		if not customer.arrivedAt or not customer.order then
+			break
+		end
+		local need = customer.order * pieceUnits
+		if used + need > available then
+			-- az utolsó vendég a maradékot is megkapja, ha legalább egy darab jut neki
+			if available - used >= pieceUnits then
+				need = available - used
+			else
+				break
+			end
+		end
+		used += need
+		table.insert(served, customer)
+		if used >= available then
+			break
+		end
+	end
+	if #served == 0 then
+		return 0, {}
+	end
+
+	local visuals = {}
+	for index, customer in served do
+		table.remove(queue, table.find(queue, customer) :: number)
+		customer.arrivedAt = nil -- ne szolgálja ki közben az eladó is
+		table.insert(visuals, { customer = customer.model, pieces = customer.order or 1 })
+		-- a schnitzelek átrepülnek (kliens), utána ujjong és elmegy; egymás után, ServeGap-enként
+		task.delay(0.45 + (index - 1) * Orders.ServeGap, function()
+			if customer.vip then
+				rewardCritic(state)
+			end
+			leave(state, customer, "hand")
+		end)
+	end
+	task.delay(0.45 + #served * Orders.ServeGap + 0.4, function()
+		if state.customerReposition then
+			state.customerReposition()
+		end
+	end)
+	return used, visuals
+end
+
 function CustomerService.init()
 	templateFolder = Instance.new("Folder")
 	templateFolder.Name = "CustomerTemplates"
 	templateFolder.Parent = ServerStorage
+
+	-- a vendégek átmennek egymáson és a játékosokon (a padlón, pulton, falakon nem)
+	for _, group in { CUSTOMER_GROUP, PLAYER_GROUP } do
+		if not PhysicsService:IsCollisionGroupRegistered(group) then
+			PhysicsService:RegisterCollisionGroup(group)
+		end
+	end
+	PhysicsService:CollisionGroupSetCollidable(CUSTOMER_GROUP, CUSTOMER_GROUP, false)
+	PhysicsService:CollisionGroupSetCollidable(CUSTOMER_GROUP, PLAYER_GROUP, false)
+	local function setPlayerGroup(part: Instance)
+		if part:IsA("BasePart") then
+			part.CollisionGroup = PLAYER_GROUP
+		end
+	end
+	local function onCharacter(character: Model)
+		for _, part in character:GetDescendants() do
+			setPlayerGroup(part)
+		end
+		character.DescendantAdded:Connect(setPlayerGroup)
+	end
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(onCharacter)
+		if player.Character then
+			onCharacter(player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
 
 	PlotService.onAssigned(runQueue)
 end

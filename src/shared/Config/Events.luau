@@ -57,11 +57,13 @@ return table.freeze({
 		Grandma = table.freeze({
 			Name = "Grandma's Visit",
 			Icon = Ui.Icons.EventGrandma,
-			Description = "Every oven bakes at +1 level!",
+			Description = "Every oven bakes at +1 level! (Max level ovens: x2 value)",
 			Duration = 30,
 			Weight = 15,
 			Color = Color3.fromRGB(255, 120, 180),
 			OvenLevelBonus = 1,
+			-- a már max szintű (Lv15) sütő nem tud +1 szintet sütni: helyette ennyiszeres értéket ad
+			MaxLevelValueMultiplier = 2,
 		}),
 		Blackout = table.freeze({
 			Name = "Blackout",

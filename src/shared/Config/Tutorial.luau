@@ -13,7 +13,19 @@ return table.freeze({
 	-- Studióban is fut (a mock mentés miatt minden teszt-belépés új játékos); false = Studióban kész a tutorial
 	StudioEnabled = true,
 
-	Main = table.freeze({ "Welcome", "BuyOven1", "BuyOven2", "Merge", "Pickup", "Deposit", "Collect", "BuyMore" }),
+	-- SellUpgrade (playteszt 2026-12-13): az eladó lassúsága volt az első szűk keresztmetszet, és új játékosnak
+	-- nem volt egyértelmű, hogy a "Sell Speed" padet kell fejleszteni.
+	Main = table.freeze({
+		"Welcome",
+		"BuyOven1",
+		"BuyOven2",
+		"Merge",
+		"Pickup",
+		"Deposit",
+		"Collect",
+		"BuyMore",
+		"SellUpgrade",
+	}),
 
 	Steps = table.freeze({
 		-- a nyíl már az üdvözlésnél (és a repülő kamera alatt) az első sütő padjára mutat, ne legyen üres várakozás
@@ -25,6 +37,7 @@ return table.freeze({
 		Deposit = table.freeze({ Text = "Bring them to the counter!", Target = "Pad:Deposit", Picture = { "Schnitzel", ">", "CoinBag" } }),
 		Collect = table.freeze({ Text = "Take your money!", Target = "Pad:Collect", Picture = { "CoinBag" } }),
 		BuyMore = table.freeze({ Text = "Buy another oven!", Target = "Pad:BuyOne", Picture = { "Coin", ">", "Ovens" } }),
+		SellUpgrade = table.freeze({ Text = "Sell faster! Upgrade the seller!", Target = "Pad:SellUpgrade", Picture = { "Coin", ">", "Upgrade" } }),
 		ChefGift = table.freeze({ Text = "A gift chef for the opening!", Target = "Pad:ChefHire", Picture = { "Gift", ">", "Chefs" } }),
 		Wake = table.freeze({ Text = "Your chef fell asleep – wake him up!", Target = "SleepingChef", Picture = { "Energy", ">", "Chefs" } }),
 		FreeEgg = table.freeze({ Text = "A free egg for you! Go open it!", Target = "Egg:1", Picture = { "Gift", ">", "Egg" } }),

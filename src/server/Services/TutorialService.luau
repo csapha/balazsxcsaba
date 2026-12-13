@@ -45,6 +45,9 @@ local CONDITIONS: { [string]: (raw: any) -> boolean } = {
 	BuyMore = function(raw)
 		return raw.ovensBought >= 3
 	end,
+	SellUpgrade = function(raw)
+		return raw.upgrades.sellSpeed >= 1
+	end,
 }
 
 local function setTutorial(data: any, change: (tutorial: any) -> ())

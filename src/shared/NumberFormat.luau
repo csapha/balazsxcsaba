@@ -1,4 +1,4 @@
--- GDD 4.5: számformátum – 1.2K, 15.6M, 3.4B, 1.1T, 2.5Qa, 7.8Qi ... max 4 értékes jegy.
+-- GDD 4.5: számformátum – 1.2K, 15.6M, 3.4B, 1.1T, 2.5Qa, 7.8Qi ... max 4 értékes jegy, legfeljebb 2 tizedes.
 -- GDD 12.2 BigNum döntés (2026-11-15): nincs BigNum, a pénz sima double (max ~1.8e308, ~15 értékes jegy).
 -- A rebirth követelmény ×1.6-tal nő, a szorzó csak lineárisan, így 1e63 (Vg) ~235 rebirth lenne – a gyakorlatban
 -- elérhetetlen. Ha mégis: e felett tudományos alak (1.23e64), végtelen / NaN helyett "∞" / "0".
@@ -31,7 +31,7 @@ function NumberFormat.short(n: number): string
 	local tier = math.min(math.floor(math.log10(n) / 3), #SUFFIXES)
 	local value = n / 10 ^ (3 * tier)
 	local intDigits = #tostring(math.floor(value))
-	local decimals = math.max(0, 4 - intDigits)
+	local decimals = math.clamp(4 - intDigits, 0, 2) -- legfeljebb 2 tizedes: 9.32K, 15.6M, 123K
 	local factor = 10 ^ decimals
 	value = math.floor(value * factor) / factor -- lefelé kerekít, hogy ne legyen "1000K"
 

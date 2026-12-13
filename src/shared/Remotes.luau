@@ -33,6 +33,8 @@ local EVENTS = {
 	"TutorialSkip", -- kliens → szerver: a játékos átugorja az egész tutorialt (SKIP TUTORIAL gomb)
 	"SeasonClaim", -- kliens → szerver: ("Free" | "Premium", tier) vagy ("All") Schnitzel Pass jutalom felvétele
 	"SeasonTier", -- szerver → játékos: (tier) új Pass szint (ünneplés a Pass ikonon)
+	"OrdersServed", -- szerver → tulajdonos: (plotIndex, { { customer: Model, pieces: number } }, levelMix) kézből kiszolgált vendégek (Config.Play.Orders)
+	"Caught", -- szerver → tulajdonos: (rarityIndex, position) elkapott ugráló schnitzel (Config.Play.Catch)
 }
 
 local Remotes = {} :: { [string]: RemoteEvent }

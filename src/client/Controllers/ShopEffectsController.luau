@@ -17,6 +17,8 @@ local Ui = require(ReplicatedStorage.Shared.Ui)
 local Chat = require(script.Parent.Parent.Util.Chat)
 local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
 local ShopWindow = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ShopWindow"))
+local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
+local Formulas = require(ReplicatedStorage.Shared.Formulas)
 
 local player = Players.LocalPlayer
 local VIP_COLOR = Config.Shop.Vip.TagColor
@@ -113,14 +115,28 @@ end
 
 -- Egg prompts (decision 2026-11-15): "Open 3" opens three with the Open 3 Eggs gamepass, otherwise it shows the
 -- gamepass price (the server then starts the purchase); "Fast Open" is only shown until you own it.
+-- While an egg is opening (the reveal animation), the server won't open another one: the prompts say so.
+-- The server sets "EggCrackingUntil" (server time) on the player (PetService.openEgg, Config.Pets.OpenCooldown).
+local CRACKING_TEXT = "Cracking..."
+
+local function cracking(): boolean
+	local untilAt = player:GetAttribute("EggCrackingUntil")
+	return typeof(untilAt) == "number" and workspace:GetServerTimeNow() < untilAt
+end
+
 local function updateEggPrompt(prompt: Instance)
 	if not prompt:IsA("ProximityPrompt") then
 		return
 	end
 	local kind = prompt:GetAttribute("EggPrompt")
 	if kind == "Open3" then
-		if player:GetAttribute("PassTripleEgg") then
-			local price = (prompt:GetAttribute("EggPrice") or 0) * Config.Pets.MultiOpenCount
+		if player:GetAttribute("PassTripleEgg") and cracking() then
+			prompt.ActionText = CRACKING_TEXT
+		elseif player:GetAttribute("PassTripleEgg") then
+			local egg = prompt.Parent
+			local index = egg and egg:GetAttribute("EggIndex")
+			local single = if index and State.data then Formulas.eggPrice(index, State.data()) else nil
+			local price = (single or prompt:GetAttribute("EggPrice") or 0) * Config.Pets.MultiOpenCount
 			prompt.ActionText = `Open 3 ({NumberFormat.money(price)})`
 		else
 			prompt.ActionText = `Open 3 (\u{E002} {ShopWindow.passPrice("TripleEgg", os.time())})`
@@ -140,14 +156,63 @@ local function updateEggPrompts()
 	end
 end
 
+-- The egg price follows the player's income (Formulas.eggPrice), so the price line above each egg and the
+-- "Open ($…)" prompt are rewritten locally. The tutorial's "Open (FREE)" keeps priority (UI/Tutorial reads
+-- the "NormalText" attribute when the free step ends).
+local function updateEggPrices()
+	local plaza = workspace:FindFirstChild("EggPlaza")
+	if not plaza or not State.data then
+		return
+	end
+	local data = State.data()
+	for _, egg in plaza:GetChildren() do
+		local index = egg:GetAttribute("EggIndex")
+		if not index then
+			continue
+		end
+		local text = NumberFormat.money(Formulas.eggPrice(index, data))
+		local info = egg:FindFirstChild("EggInfo")
+		local priceLabel = info and info:FindFirstChild("Price")
+		if priceLabel and priceLabel:IsA("TextLabel") then
+			priceLabel.Text = text
+		end
+		for _, prompt in egg:GetChildren() do
+			if prompt:IsA("ProximityPrompt") and prompt:GetAttribute("EggPrompt") == nil then
+				local normal = `Open ({text})`
+				prompt:SetAttribute("NormalText", normal)
+				if cracking() then
+					prompt.ActionText = CRACKING_TEXT
+				elseif prompt.ActionText ~= "Open (FREE)" then
+					prompt.ActionText = normal
+				end
+			end
+		end
+	end
+	updateEggPrompts()
+end
+
 function ShopEffectsController.init()
 	task.spawn(function()
 		local plaza = workspace:WaitForChild("EggPlaza")
 		plaza.DescendantAdded:Connect(updateEggPrompt)
 		updateEggPrompts()
+		while true do
+			pcall(updateEggPrices)
+			task.wait(1)
+		end
 	end)
 	player:GetAttributeChangedSignal("PassTripleEgg"):Connect(updateEggPrompts)
 	player:GetAttributeChangedSignal("PassFastEgg"):Connect(updateEggPrompts)
+	-- "Cracking..." right when an egg opens, and the price back right when it's over
+	player:GetAttributeChangedSignal("EggCrackingUntil"):Connect(function()
+		pcall(updateEggPrices)
+		local untilAt = player:GetAttribute("EggCrackingUntil")
+		if typeof(untilAt) == "number" then
+			task.delay(math.max(0, untilAt - workspace:GetServerTimeNow()) + 0.05, function()
+				pcall(updateEggPrices)
+			end)
+		end
+	end)
 
 	Players.PlayerAdded:Connect(watchPlayer)
 	for _, who in Players:GetPlayers() do

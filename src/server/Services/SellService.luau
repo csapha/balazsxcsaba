@@ -16,6 +16,7 @@ local PlotService = require(script.Parent.PlotService)
 local IndexService = require(script.Parent.IndexService)
 local FriendService = require(script.Parent.FriendService)
 local TutorialService = require(script.Parent.TutorialService)
+local CustomerService = require(script.Parent.CustomerService)
 
 local Palette = Config.Palette
 
@@ -128,9 +129,59 @@ function SellService.depositFromChef(state: PlotService.PlotState, units: number
 	data.counterValue(raw.counterValue + value)
 end
 
--- A játékosnál lévő schnitzelek a pult gyűjtőjébe kerülnek.
+-- Egy eladás könyvelése (az eladó és a kézből kiszolgált rendelés is ezt használja): pénzszorzók, Auto Collect,
+-- rebirth követelmény, statisztika, pult XP. extra: további árszorzó (pl. a kézből kiszolgálás borravalója).
+local function bookSale(state: PlotService.PlotState, baseValue: number, amount: number, extra: number?): number
+	local data = state.data
+	local raw = data()
+	local earned = baseValue
+		* Formulas.moneyMultiplier(raw)
+		* IndexService.moneyBonus(state.player)
+		* FriendService.moneyBonus(state.player)
+		* (extra or 1)
+	-- GDD 6.2 Auto Collect: a pénz egyből a játékoshoz kerül (a raklapon maradtat is felveszi)
+	if Formulas.hasPass(raw, "AutoCollect") then
+		AnalyticsService.source(state.player, raw.moneyPile + earned, "Gameplay", "CounterSales")
+		AnalyticsService.step(state.player, "FirstCollect")
+		data.money(raw.money + raw.moneyPile + earned)
+		data.moneyPile(0)
+	else
+		data.moneyPile(raw.moneyPile + earned)
+	end
+	data.cycleEarned(raw.cycleEarned + earned) -- rebirth követelmény (GDD 3.8)
+	data.stats.totalSold(raw.stats.totalSold + amount)
+	data.stats.totalEarned(raw.stats.totalEarned + earned)
+	AnalyticsService.step(state.player, "FirstSale")
+	SellService.addCounterXp(state, amount)
+	return earned
+end
+
+-- Config.Play.Orders: a sorban váró vendégek a játékos kezéből kapják meg a rendelésüket (azonnal eladva,
+-- borravalóval). Ami nem fér a rendelésekbe, az utána a pultra kerül (SellService.deposit).
+local function handServe(state: PlotService.PlotState)
+	local data = state.data
+	local raw = data()
+	local units, served = CustomerService.handServe(state, Formulas.pieceUnits(raw), raw.carried)
+	if units <= 0 then
+		return
+	end
+	local share = math.clamp(units / raw.carried, 0, 1)
+	local baseValue = if share >= 1 then raw.carriedValue else raw.carriedValue * share
+	local stages = LevelMix.stages(state)
+	state.lastSoldLevel = LevelMix.pick(stages.carried)
+	Remotes.OrdersServed:FireClient(state.player, state.plot.index, served, LevelMix.encode(stages.carried))
+	LevelMix.scale(stages.carried, 1 - share)
+	data.carried(math.max(0, raw.carried - units))
+	data.carriedValue(if share >= 1 then 0 else math.max(0, raw.carriedValue - baseValue))
+	bookSale(state, baseValue, units, Config.Play.Orders.Tip)
+end
+
+-- A játékosnál lévő schnitzelek a pult gyűjtőjébe kerülnek (előbb a váró vendégek rendelései, Config.Play.Orders).
 function SellService.deposit(state: PlotService.PlotState)
 	local data = state.data
+	if data().carried > 0 and Config.Play.Orders.Enabled then
+		handServe(state)
+	end
 	local raw = data()
 	if raw.carried <= 0 then
 		return
@@ -203,10 +254,6 @@ local function sellTick()
 		local baseValue = if amount >= raw.counterStock
 			then raw.counterValue
 			else raw.counterValue * amount / raw.counterStock
-		local earned = baseValue
-			* Formulas.moneyMultiplier(raw)
-			* IndexService.moneyBonus(state.player)
-			* FriendService.moneyBonus(state.player)
 
 		state.lastSaleAt = os.clock() -- a vendégsor (CustomerService) ebből tudja, hogy kiszolgálhat
 		-- melyik szintű schnitzelt kapja a vendég a kezébe; a pult összetétele arányosan fogy
@@ -215,21 +262,7 @@ local function sellTick()
 		LevelMix.scale(counterMix, if amount >= raw.counterStock then 0 else 1 - amount / raw.counterStock)
 		data.counterStock(raw.counterStock - amount)
 		data.counterValue(math.max(0, raw.counterValue - baseValue))
-		-- GDD 6.2 Auto Collect: a pénz egyből a játékoshoz kerül (a raklapon maradtat is felveszi)
-		if Formulas.hasPass(raw, "AutoCollect") then
-			AnalyticsService.source(state.player, raw.moneyPile + earned, "Gameplay", "CounterSales")
-			AnalyticsService.step(state.player, "FirstCollect")
-			data.money(raw.money + raw.moneyPile + earned)
-			data.moneyPile(0)
-		else
-			data.moneyPile(raw.moneyPile + earned)
-		end
-		data.cycleEarned(raw.cycleEarned + earned) -- rebirth követelmény (GDD 3.8)
-		data.stats.totalSold(raw.stats.totalSold + amount)
-		data.stats.totalEarned(raw.stats.totalEarned + earned)
-		AnalyticsService.step(state.player, "FirstSale")
-
-		SellService.addCounterXp(state, amount)
+		bookSale(state, baseValue, amount)
 	end
 end
 
