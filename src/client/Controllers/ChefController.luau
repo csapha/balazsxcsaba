@@ -12,6 +12,8 @@ local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
+local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 
 local Palette = Config.Palette
 local FLOOR = Config.Plot.FloorTop
@@ -19,11 +21,13 @@ local FLOOR = Config.Plot.FloorTop
 local SKIN = Color3.fromRGB(240, 200, 160)
 local PANTS = Color3.fromRGB(60, 60, 70)
 local MAX_CARRIED_VISUAL = 6
+local CARRIED_SIZE = Vector3.new(1.5, 0.25, 1.1)
 
 type Rig = {
 	model: Model,
 	parts: { [string]: BasePart },
 	carried: { BasePart },
+	carriedKey: string, -- a kézben lévő modellek ehhez az összetételhez készültek
 	zzz: BillboardGui,
 	prompt: ProximityPrompt,
 	lastPosition: Vector3?,
@@ -54,6 +58,16 @@ local function part(name: string, size: Vector3, color: Color3, parent: Instance
 	return p
 end
 
+-- Egy kézben vitt darab (alapból rejtve) a sütőszint modelljével.
+local function newCarried(index: number, level: number, parent: Instance): BasePart
+	local piece = SchnitzelModel.new(CARRIED_SIZE, SchnitzelModel.nameForLevel(level))
+	SchnitzelModel.resize(piece, CARRIED_SIZE, 1.9, 0.7)
+	piece.Name = `Carried{index}`
+	piece.Transparency = 1
+	piece.Parent = parent
+	return piece
+end
+
 local function buildRig(chef: Configuration, plot: Model): Rig
 	local model = Instance.new("Model")
 	model.Name = `{plot.Name}_{chef.Name}`
@@ -71,9 +85,7 @@ local function buildRig(chef: Configuration, plot: Model): Rig
 
 	local carried = {}
 	for i = 1, MAX_CARRIED_VISUAL do
-		local piece = part(`Carried{i}`, Vector3.new(1.5, 0.25, 1.1), Palette.Schnitzel, model)
-		piece.Transparency = 1
-		carried[i] = piece
+		carried[i] = newCarried(i, 1, model)
 	end
 
 	local zzz = Instance.new("BillboardGui")
@@ -114,10 +126,28 @@ local function buildRig(chef: Configuration, plot: Model): Rig
 		model = model,
 		parts = parts,
 		carried = carried,
+		carriedKey = "",
 		zzz = zzz,
 		prompt = prompt,
 		facing = 0,
 	}
+end
+
+-- A kézben vitt darabok modellje a vitt sütések szintje szerint (CarryingMix), csak ha változott.
+local function updateCarriedModels(rig: Rig, mixText: string, carrying: number)
+	local key = `{mixText}|{math.min(carrying, MAX_CARRIED_VISUAL)}`
+	if rig.carriedKey == key then
+		return
+	end
+	rig.carriedKey = key
+	local levels = LevelMix.distribute(LevelMix.decode(mixText), MAX_CARRIED_VISUAL)
+	for i, piece in rig.carried do
+		local level = levels[i] or 1
+		if piece:GetAttribute("Model") ~= SchnitzelModel.nameForLevel(level) then
+			piece:Destroy()
+			rig.carried[i] = newCarried(i, level, rig.model)
+		end
+	end
 end
 
 -- A figura kirajzolása: root = a csípő magassága, a chef nézési irányába forgatva.
@@ -145,10 +175,12 @@ local function pose(rig: Rig, root: CFrame, walking: boolean, sleeping: boolean,
 	p.RightLeg.CFrame = root * CFrame.new(0.5, 0, 0) * CFrame.Angles(swing, 0, 0) * CFrame.new(0, -1, 0)
 
 	local visible = if holding then math.min(carrying, MAX_CARRIED_VISUAL) else 0
+	local y = 0.2 - CARRIED_SIZE.Y / 2
 	for i, piece in rig.carried do
 		if i <= visible then
 			piece.Transparency = 0
-			piece.CFrame = torso * CFrame.new(0, 0.2 + (i - 1) * 0.27, -1.6) * CFrame.Angles(0, i * 0.4, 0)
+			piece.CFrame = torso * CFrame.new(0, y + piece.Size.Y / 2, -1.6) * CFrame.Angles(0, i * 0.4, 0)
+			y += piece.Size.Y + 0.02
 		else
 			piece.Transparency = 1
 		end
@@ -204,7 +236,9 @@ local function update()
 			end
 
 			local root = origin * CFrame.new(position.X, FLOOR + 2, position.Z) * CFrame.Angles(0, rig.facing, 0)
-			pose(rig, root, walking, sleeping, chef:GetAttribute("Carrying") or 0, clock)
+			local carrying = chef:GetAttribute("Carrying") or 0
+			updateCarriedModels(rig, chef:GetAttribute("CarryingMix") or "", carrying)
+			pose(rig, root, walking, sleeping, carrying, clock)
 
 			rig.zzz.Enabled = sleeping
 			rig.prompt.Enabled = sleeping and isOwner

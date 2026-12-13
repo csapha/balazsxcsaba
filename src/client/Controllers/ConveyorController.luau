@@ -1,7 +1,8 @@
 -- Kliens-oldali vizuálok (GDD 12.2): sütő progress bar + a szalagon guruló schnitzelek.
 -- A szerverrel ugyanazt a sütési ciklust számolja (Formulas.bakeCycle), így hálózati forgalom nélkül szinkronban van.
 -- A darabok poolozva vannak, telkenként max ~30 látható.
--- Ritka sütés (GDD 3.4): a szerver szól (RareBake), a darab kiszíneződik, felirat ugrik fel a sütő felett,
+-- Ritka sütés (GDD 3.4): a szerver szól (RareBake), a darab a ritkaság palettáját és effektjeit kapja
+-- (Voxel biblia 6. fejezet, az arany lassan forog), felirat ugrik fel a sütő felett,
 -- Nagyi Titkos Receptjénél chat üzenet megy az egész szerverre.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -14,8 +15,10 @@ local Ui = require(ReplicatedStorage.Shared.Ui)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EventState = require(ReplicatedStorage.Shared.EventState)
+local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
 local Chat = require(script.Parent.Parent.Util.Chat)
 local State = require(script.Parent.Parent.UI.State)
+local Audio = require(script.Parent.Parent.UI.Audio)
 
 local Layout = Config.Plot
 local Conveyor = Layout.Conveyor
@@ -28,6 +31,8 @@ local RARE_POP_TIME = 2.2
 
 type Visual = {
 	part: BasePart,
+	model: string, -- a sablon neve (ebbe a poolba kerül vissza)
+	lift: number, -- ennyivel feljebb fut (magas modellek)
 	plot: Model,
 	slot: number,
 	origin: CFrame,
@@ -35,32 +40,27 @@ type Visual = {
 	segment: number, -- az aktuális szakasz kezdőpontja a path-ban
 	along: number, -- megtett távolság az aktuális szakaszon
 	rare: boolean?,
+	spin: boolean?, -- arany: lassan forog a szalagon
 }
 
 local ConveyorController = {}
 
 local plotsFolder: Folder?
 local visualsFolder: Folder
-local pool: { BasePart } = {}
+local pools: { [string]: { BasePart } } = {} -- modellenként (sütőszintenként) külön pool
 local active: { Visual } = {}
 local activeCount: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local lastCycle: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
 
-local function takePart(): BasePart
-	local part = table.remove(pool)
+local function takePart(model: string): BasePart
+	local pool = pools[model]
+	local part = pool and table.remove(pool)
 	if part then
 		return part
 	end
-	part = Instance.new("Part")
+	part = SchnitzelModel.new(SCHNITZEL_SIZE, model)
 	part.Name = "Schnitzel"
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
 	part.CastShadow = false
-	part.Size = SCHNITZEL_SIZE
-	part.Material = Enum.Material.SmoothPlastic
-	part.Color = Config.Palette.Schnitzel
 	return part
 end
 
@@ -73,16 +73,21 @@ local function spawnSchnitzel(plot: Model, origin: CFrame, slot: number, level: 
 	if (activeCount[plot] or 0) >= (if low then LOW_MAX_PER_PLOT else MAX_PER_PLOT) then
 		return
 	end
-	local part = takePart()
-	-- magasabb szint → kicsit nagyobb, aranyabb darab (placeholder)
+	-- minden sütőszintnek saját schnitzel modellje van (Voxel biblia 5.1)
+	local model = SchnitzelModel.nameForLevel(level)
+	local part = takePart(model)
+	-- magasabb szint → kicsit nagyobb darab (a placeholder aranyabb is; a mesh a saját textúráját tartja),
+	-- de a szalagnál nem szélesebb
 	local t = math.clamp((level - 1) / (Formulas.maxLevel() - 1), 0, 1)
-	part.Size = SCHNITZEL_SIZE * (1 + t * 0.6)
-	part.Color = Palette.Schnitzel:Lerp(Palette.RarityGold, t)
-	part.Material = Enum.Material.SmoothPlastic
+	SchnitzelModel.resize(part, SCHNITZEL_SIZE * (1 + t * 0.6), Conveyor.Width * 0.9)
+	SchnitzelModel.setRarity(part, 1) -- a poolból jövő darabon maradhatott ritkaság-kinézet
+	SchnitzelModel.tint(part, Palette.Schnitzel:Lerp(Palette.RarityGold, t))
 	part.Parent = visualsFolder
 
 	table.insert(active, {
 		part = part,
+		model = model,
+		lift = math.max(0, part.Size.Y / 2 - SCHNITZEL_SIZE.Y / 2), -- a magas darabok (torony) ne lógjanak a szalagba
 		plot = plot,
 		slot = slot,
 		origin = origin,
@@ -142,7 +147,9 @@ local function updateVisuals(dt: number)
 			local length = (to - from).Magnitude
 			if visual.along < length then
 				local position = from:Lerp(to, if length > 0 then visual.along / length else 1)
-				visual.part.CFrame = visual.origin * CFrame.new(position)
+				visual.part.CFrame = visual.origin
+					* CFrame.new(position + Vector3.yAxis * visual.lift)
+					* (if visual.spin then CFrame.Angles(0, os.clock() * 1.5, 0) else CFrame.identity)
 				break
 			end
 			visual.along -= length
@@ -151,7 +158,8 @@ local function updateVisuals(dt: number)
 
 		if finished then
 			visual.part.Parent = nil
-			table.insert(pool, visual.part)
+			pools[visual.model] = pools[visual.model] or {}
+			table.insert(pools[visual.model], visual.part)
 			activeCount[visual.plot] = math.max(0, (activeCount[visual.plot] or 1) - 1)
 			table.remove(active, i)
 		end
@@ -203,14 +211,18 @@ local function onRareBake(plotIndex: number, slot: number, rarityIndex: number, 
 			local visual = active[i]
 			if visual.plot == plot and visual.slot == slot and not visual.rare then
 				visual.rare = true
-				visual.part.Color = rarity.Color
-				visual.part.Material = Enum.Material.Neon
+				SchnitzelModel.setRarity(visual.part, rarityIndex, true)
+				visual.spin = visual.part:GetAttribute("Spin") == true
 				break
 			end
 		end
 
 		local ovens = plot:FindFirstChild("Ovens")
 		local oven = ovens and ovens:FindFirstChild(`Oven{slot}`)
+		-- gyémánt: kristály csilingelés a saját telken
+		if rarity.Id == "Diamond" and plot:GetAttribute("OwnerId") == Players.LocalPlayer.UserId then
+			Audio.play("Chime")
+		end
 		if oven and oven:IsA("BasePart") then
 			popLabel(oven, `{rarity.Name}!`, `x{rarity.UnitMult} pieces, x{rarity.ValueMult} price`, rarity.Color)
 		end

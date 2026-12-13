@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local PlotService = require(script.Parent.PlotService)
@@ -242,18 +243,23 @@ local function goToQueue(state: PlotService.PlotState, customer: Customer, index
 	end)
 end
 
--- Schnitzel a kiszolgált vendég kezébe.
-local function giveSchnitzel(customer: Customer)
+-- Schnitzel a kiszolgált vendég kezébe (a legutóbb eladott sütőszint modellje; az Ételkritikus
+-- Schnitzelsemmelt kap, a pult bónusz termékét, Voxel biblia 5.2 / 21).
+local CRITIC_SCHNITZEL = 21
+
+local function giveSchnitzel(state: PlotService.PlotState, customer: Customer)
 	local hand = customer.model:FindFirstChild("RightHand") or customer.model:FindFirstChild("Right Arm")
 	if not hand or not hand:IsA("BasePart") then
 		return
 	end
-	local schnitzel = Instance.new("Part")
+	local size = Vector3.new(1.6, 0.25, 1.2)
+	local name = if customer.vip
+		then SchnitzelModel.nameForEvent(CRITIC_SCHNITZEL)
+		else SchnitzelModel.nameForLevel(state.lastSoldLevel or 1)
+	local schnitzel = SchnitzelModel.new(size, name)
+	SchnitzelModel.resize(schnitzel, size, 2)
 	schnitzel.Name = "Schnitzel"
-	schnitzel.Size = Vector3.new(1.6, 0.25, 1.2)
-	schnitzel.Color = Palette.Schnitzel
-	schnitzel.Material = Enum.Material.SmoothPlastic
-	schnitzel.CanCollide = false
+	schnitzel.Anchored = false -- a kézhez hegesztve mozog
 	schnitzel.Massless = true
 	schnitzel.CFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.4)
 	local weld = Instance.new("WeldConstraint")
@@ -265,7 +271,7 @@ end
 
 -- Kiszolgálva: a kijárati sávon át az utca másik irányába, majd eltűnik.
 local function leave(state: PlotService.PlotState, customer: Customer)
-	giveSchnitzel(customer)
+	giveSchnitzel(state, customer)
 	local _, z = queuePosition(1)
 	walk(customer, {
 		worldPoint(state, Settings.ExitLaneX, z),

@@ -1,5 +1,6 @@
 -- GDD 3.5: a játékosnál lévő schnitzelek a feje felett tornyosulnak (vicces vizuál), mindenki látja.
--- A szerver a játékos "Carried" attribútumába írja a darabszámot.
+-- A szerver a játékos "Carried" attribútumába írja a darabszámot, a "CarriedMix"-be a sütőszint-összetételt
+-- (minden darab a saját szintjének voxel modelljét mutatja, a magasabb szintek alul).
 -- A torony magassága: 10 darabig darabonként nő, utána logaritmikusan (max MAX_PIECES), tetején a szám.
 -- Leadáskor (Remotes.Deposited) a torony darabjai ívben átrepülnek a leadó asztalra, "+n" felirattal.
 local Players = game:GetService("Players")
@@ -12,6 +13,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
+local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local State = require(script.Parent.Parent.UI.State)
 
 local Palette = Config.Palette
@@ -24,6 +27,8 @@ local HIDE_AFTER_DEPOSIT = 0.6 -- ennyi ideig nem rajzoljuk a saját tornyot (am
 
 local MAX_PIECES = 24
 local PIECE_SIZE = Vector3.new(1.6, 0.28, 1.2)
+local PIECE_MAX_WIDTH = 2.1
+local PIECE_MAX_HEIGHT = 0.8 -- a magas modellek (Torony, Cordon Bleu) ne nyújtsák meg nagyon a tornyot
 local GAP = 0.04
 local HEAD_OFFSET = 1.1
 local LABEL_SIZE = Vector2.new(5, 1.1) -- a fej feletti számláló mérete studban
@@ -32,6 +37,7 @@ type Tower = {
 	pieces: { BasePart },
 	label: BillboardGui,
 	count: number,
+	mixKey: string, -- a darabok ehhez az összetételhez + darabszámhoz készültek
 }
 
 local StackController = {}
@@ -50,18 +56,14 @@ local function pieceCount(carried: number): number
 	return math.min(MAX_PIECES, 10 + math.floor(math.log(carried / 10, 2) * 2))
 end
 
-local function newPiece(index: number): BasePart
-	local part = Instance.new("Part")
+local function newPiece(index: number, level: number): BasePart
+	local part = SchnitzelModel.new(PIECE_SIZE, SchnitzelModel.nameForLevel(level))
+	SchnitzelModel.resize(part, PIECE_SIZE, PIECE_MAX_WIDTH, PIECE_MAX_HEIGHT)
+	part:SetAttribute("Level", level)
 	part.Name = "StackSchnitzel"
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
 	part.CastShadow = false
-	part.Size = PIECE_SIZE
-	part.Material = Enum.Material.SmoothPlastic
-	-- enyhe árnyalat-váltás, hogy rétegesnek tűnjön
-	part.Color = if index % 2 == 0 then Palette.Schnitzel else Palette.Gold
+	-- placeholder: enyhe árnyalat-váltás, hogy rétegesnek tűnjön
+	SchnitzelModel.tint(part, if index % 2 == 0 then Palette.Schnitzel else Palette.Gold)
 	part.Parent = folder
 	return part
 end
@@ -123,7 +125,7 @@ local function getTower(player: Player): Tower
 	text.Parent = row
 	label.Parent = anchor
 
-	tower = { pieces = {}, label = label, count = 0 }
+	tower = { pieces = {}, label = label, count = 0, mixKey = "" }
 	towers[player] = tower
 	return tower
 end
@@ -163,23 +165,39 @@ local function update()
 		end
 
 		local tower = getTower(player)
-		while #tower.pieces < wanted do
-			table.insert(tower.pieces, newPiece(#tower.pieces + 1))
-		end
-		while #tower.pieces > wanted do
-			(table.remove(tower.pieces) :: BasePart):Destroy()
+		local mixText = player:GetAttribute("CarriedMix") or ""
+		local mixKey = `{mixText}|{wanted}`
+		if tower.mixKey ~= mixKey then
+			-- csak az a darab cserélődik, amelyiknek más lett a modellje
+			tower.mixKey = mixKey
+			local levels = LevelMix.distribute(LevelMix.decode(mixText), wanted)
+			for i, level in levels do
+				local piece = tower.pieces[i]
+				if piece and piece:GetAttribute("Level") ~= level then
+					piece:Destroy()
+					piece = nil
+				end
+				if not piece then
+					tower.pieces[i] = newPiece(i, level)
+				end
+			end
+			while #tower.pieces > wanted do
+				(table.remove(tower.pieces) :: BasePart):Destroy()
+			end
 		end
 
 		-- a torony a fej felett, kicsit imbolyogva (a felső darabok jobban)
 		local base = (head :: BasePart).CFrame * CFrame.new(0, (head :: BasePart).Size.Y / 2 + HEAD_OFFSET, 0)
 		local upright = CFrame.new(base.Position) * CFrame.fromOrientation(0, select(2, base:ToOrientation()), 0)
 		local top = upright
+		local y = -PIECE_SIZE.Y / 2 -- a darabok magassága modellenként más: egymásra rakjuk őket
 		for index, piece in tower.pieces do
 			local sway = math.sin(now * 3 + index * 0.4) * 0.02 * index
 			top = upright
-				* CFrame.new(sway, (index - 1) * (PIECE_SIZE.Y + GAP), 0)
+				* CFrame.new(sway, y + piece.Size.Y / 2, 0)
 				* CFrame.Angles(0, index * 0.35, sway * 0.3)
 			piece.CFrame = top
+			y += piece.Size.Y + GAP
 		end
 
 		local anchor = tower.label.Adornee :: BasePart
@@ -198,8 +216,8 @@ local function update()
 end
 
 -- Egy darab ívben átrepül start → target, majd eltűnik.
-local function fly(start: CFrame, target: CFrame, delay: number)
-	local part = newPiece(math.random(1, 2))
+local function fly(start: CFrame, target: CFrame, delay: number, level: number)
+	local part = newPiece(math.random(1, 2), level)
 	part.CFrame = start
 	local alpha = Instance.new("NumberValue")
 	alpha.Changed:Connect(function(a)
@@ -257,7 +275,7 @@ local function popup(at: CFrame, text: string)
 	end)
 end
 
-local function onDeposited(plotIndex: number, units: number)
+local function onDeposited(plotIndex: number, units: number, mixText: string?)
 	local plots = workspace:FindFirstChild("Plots")
 	local plot = plots and plots:FindFirstChild(`Plot{plotIndex}`)
 	local origin = plot and plot:GetAttribute("Origin")
@@ -269,18 +287,22 @@ local function onDeposited(plotIndex: number, units: number)
 	local tableTop = origin * CFrame.new(pad.Position.X, Layout.FloorTop + (pad.Height or 0.3) + 0.3, pad.Position.Y)
 
 	-- kiinduló pontok: a saját torony darabjai (ha épp nincs torony, a fej felett)
-	local starts = {}
+	-- kiinduló pontok és szintek (melyik modell repül)
+	local starts, levels = {}, {}
 	local tower = towers[Players.LocalPlayer]
 	if tower then
 		for _, piece in tower.pieces do
 			table.insert(starts, piece.CFrame)
+			table.insert(levels, piece:GetAttribute("Level") or 1)
 		end
 	end
 	if #starts == 0 then
 		local character = Players.LocalPlayer.Character
 		local head = character and character:FindFirstChild("Head") :: BasePart?
 		if head then
-			for i = 1, math.min(pieceCount(units), FLY_MAX) do
+			local count = math.min(pieceCount(units), FLY_MAX)
+			levels = LevelMix.distribute(LevelMix.decode(mixText), count)
+			for i = 1, count do
 				table.insert(starts, head.CFrame * CFrame.new(0, 1.2 + i * 0.3, 0))
 			end
 		end
@@ -291,7 +313,8 @@ local function onDeposited(plotIndex: number, units: number)
 
 	for i = 1, math.min(#starts, FLY_MAX) do
 		local offset = CFrame.new((math.random() - 0.5) * pad.Size.X * 0.6, 0, (math.random() - 0.5) * pad.Size.Y * 0.6)
-		fly(starts[#starts - i + 1], tableTop * offset, (i - 1) * FLY_STAGGER)
+		local index = #starts - i + 1
+		fly(starts[index], tableTop * offset, (i - 1) * FLY_STAGGER, levels[index] or 1)
 	end
 	popup(tableTop, `+{NumberFormat.grouped(units)}`)
 end

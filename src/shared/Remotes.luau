@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 local EVENTS = {
 	"RareBake", -- szerver → összes kliens: (plotIndex, slot, rarityIndex, ownerName)
 	"PickedUp", -- szerver → tulajdonos: ({ { rarity: number, units: number } }) a collectorból felvett mennyiség
-	"Deposited", -- szerver → tulajdonos: (plotIndex, units) a leadó asztalra tett mennyiség
+	"Deposited", -- szerver → tulajdonos: (plotIndex, units, levelMix) a leadó asztalra tett mennyiség és sütőszint-összetétele
 	"WakeChef", -- kliens → szerver: (chefIndex) a tulajdonos felébreszt egy alvó chefet
 	"ChefWoke", -- szerver → összes kliens: (plotIndex, chefIndex) "pof!" vizuál
 	"RequestRebirth", -- kliens → szerver: rebirth kérés (a szerver ellenőrzi a követelményt)

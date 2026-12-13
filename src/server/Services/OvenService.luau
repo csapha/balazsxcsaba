@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local Billboard = require(script.Parent.Parent.Lib.Billboard)
@@ -365,6 +366,7 @@ local function deliverArrived(state: PlotService.PlotState, now: number)
 	local rarityCount = table.clone(tray.rarityCount)
 	local rarityUnits = table.clone(tray.rarityUnits)
 	local rarityValue = table.clone(tray.rarityValue)
+	local stages = LevelMix.stages(state) -- melyik szintű modell látszik a halomban (csak vizuál)
 
 	for i = #pending, 1, -1 do
 		local bake = pending[i]
@@ -375,6 +377,9 @@ local function deliverArrived(state: PlotService.PlotState, now: number)
 			rarityCount[bake.rarity] += 1
 			rarityUnits[bake.rarity] += bake.units
 			rarityValue[bake.rarity] += bake.value
+			local level = bake.level or 1
+			stages.trayCount[level] = (stages.trayCount[level] or 0) + 1
+			stages.trayUnits[level] = (stages.trayUnits[level] or 0) + bake.units
 			table.remove(pending, i)
 		end
 	end
@@ -431,6 +436,7 @@ local function bakeTick()
 					units = units,
 					value = value,
 					rarity = rarityIndex,
+					level = bakeLevel,
 				})
 
 				IndexService.discoverRarity(player, rarityIndex)

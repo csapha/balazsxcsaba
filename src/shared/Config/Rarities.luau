@@ -23,6 +23,8 @@ return table.freeze({
 			UnitMult = 2,
 			ValueMult = 2.5,
 			Color = Palette.RaritySilver,
+			-- Voxel biblia 6. fejezet: ugyanaz a mesh, másik palettatextúra (Schnitzel_Models/scripts/rarity_palettes.py)
+			Palette = "rbxassetid://139250450379047",
 		}),
 		table.freeze({
 			Id = "Gold",
@@ -31,6 +33,7 @@ return table.freeze({
 			UnitMult = 5,
 			ValueMult = 5,
 			Color = Palette.RarityGold,
+			Palette = "rbxassetid://81162722051244",
 		}),
 		table.freeze({
 			Id = "Diamond",
@@ -39,6 +42,7 @@ return table.freeze({
 			UnitMult = 10,
 			ValueMult = 15,
 			Color = Palette.RarityDiamond,
+			Palette = "rbxassetid://110768539404536",
 		}),
 		table.freeze({
 			Id = "Nagyi",
@@ -47,6 +51,7 @@ return table.freeze({
 			UnitMult = 100,
 			ValueMult = 100,
 			Color = Palette.RarityNagyi,
+			Palette = "rbxassetid://77705401680559",
 			Announce = true, -- szerver-szintű chat üzenet (GDD 3.4)
 		}),
 	}),

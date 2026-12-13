@@ -4,7 +4,8 @@
 -- ott alszik el; SleepTime után magától felkel, vagy a tulajdonos felébreszti (Anti-Sleep boost: gyorsabb egy ideig),
 -- és onnan folytatja (ha visz sütést, a leadó asztalhoz megy, különben a collectorhoz).
 -- Replikáció: plot.Chefs/Chef{i} (Configuration) attribútumai, csak fázisváltáskor frissülnek:
---   Phase, From, To (telek-lokális Vector3), Start (szerveridő), Duration, Carrying (sütés), BoostUntil.
+--   Phase, From, To (telek-lokális Vector3), Start (szerveridő), Duration, Carrying (sütés), BoostUntil,
+--   CarryingMix (a vitt sütések szint-összetétele, LevelMix string: melyik modell látszik a kezében).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local Guard = require(script.Parent.Parent.Lib.Guard)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local EventState = require(ReplicatedStorage.Shared.EventState)
@@ -93,6 +95,7 @@ local function replicate(chef: Chef)
 	instance:SetAttribute("Start", chef.start)
 	instance:SetAttribute("Duration", chef.duration)
 	instance:SetAttribute("Carrying", if chef.carrying then chef.carrying.count else 0)
+	instance:SetAttribute("CarryingMix", if chef.carrying then LevelMix.encode(chef.carrying.mix or {}) else "")
 	instance:SetAttribute("BoostUntil", chef.boostUntil)
 end
 
@@ -177,9 +180,9 @@ local function tickChef(state: PlotService.PlotState, chef: Chef, raw: any, now:
 		setPhase(chef, "atCollector", chef.to, chef.to, now, Settings.PickupTime)
 	elseif chef.phase == "atCollector" then
 		local stack = Formulas.chefStat("Stack", statLevel(raw, "Stack"))
-		local taken, units, value = SellService.takeFromTray(state, stack)
+		local taken, units, value, mix = SellService.takeFromTray(state, stack)
 		if taken > 0 then
-			chef.carrying = { count = taken, units = units, value = value }
+			chef.carrying = { count = taken, units = units, value = value, mix = mix }
 			walk(chef, raw, "toTable", chef.to, tableSpot, now)
 		else
 			-- üres a collector: vár, és 1 mp múlva újra próbálja
@@ -191,7 +194,7 @@ local function tickChef(state: PlotService.PlotState, chef: Chef, raw: any, now:
 		local carrying = chef.carrying
 		chef.carrying = nil
 		if carrying then
-			SellService.depositFromChef(state, carrying.units, carrying.value)
+			SellService.depositFromChef(state, carrying.units, carrying.value, carrying.mix)
 		end
 		walk(chef, raw, "toCollector", chef.to, collector, now)
 	elseif chef.phase == "toRest" then

@@ -5,7 +5,7 @@
 --   Arany Olaj → OvenService (arany esély x5)
 --   Nagyi Látogatás → OvenService (+1 sütő szint)
 --   Áramszünet → OvenService (nem süt), ChefService (chef x3), kliens (sötétebb, áll a szalag)
---   Panírvihar → itt: schnitzelek hullanak az utcára, aki elsőként felkapja, pénzt kap
+--   Panírvihar → itt: event schnitzelek hullanak az utcára, aki elsőként felkapja, pénzt kap
 --   Ételkritikus → CustomerService: VIP vendég minden telken
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +17,7 @@ local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Ui = require(ReplicatedStorage.Shared.Ui)
+local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
 local Guard = require(script.Parent.Parent.Lib.Guard)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local DataService = require(script.Parent.DataService)
@@ -29,6 +30,14 @@ local STREET_HALF_WIDTH = 150 -- X irányban ennyin belül hullanak (az utca kö
 local STREET_HALF_DEPTH = 14 -- Z irányban (az utca két széle között)
 local DROP_HEIGHT = 60
 local DROP_LIFETIME = 20
+local DROP_SIZE = Vector3.new(1.8, 0.4, 1.4)
+local DROP_MAX_WIDTH = 2.2
+
+-- A hulló darabok event schnitzelek (Voxel biblia 5.2). A Schnitzelsemmel (21) az Ételkritikusé, itt nem
+-- hullik; a szezonális darab a hónapjában jóval gyakoribb (október: sörbundás, december: rántott ponty).
+local SEMMEL = 21
+local SEASONAL = { [10] = 26, [12] = 28 }
+local SEASONAL_WEIGHT = 5
 
 local EventService = {}
 
@@ -59,12 +68,24 @@ local function pickEvent(): string
 end
 
 -- Panírvihar: egy hulló schnitzel az utcán; aki elsőként megérinti, a bevételéhez skálázott pénzt kap.
+local function dropWeights(): { [number]: number }
+	local weights = { [SEMMEL] = 0 }
+	local seasonal = SEASONAL[DateTime.now():ToUniversalTime().Month]
+	if seasonal then
+		weights[seasonal] = SEASONAL_WEIGHT
+	end
+	return weights
+end
+
 local function dropSchnitzel(config: any)
-	local part = Instance.new("Part")
+	local part = SchnitzelModel.new(DROP_SIZE, SchnitzelModel.randomEvent(rng, dropWeights()))
+	SchnitzelModel.resize(part, DROP_SIZE, DROP_MAX_WIDTH)
 	part.Name = "StormSchnitzel"
-	part.Size = Vector3.new(1.8, 0.4, 1.4)
-	part.Color = Palette.Schnitzel
-	part.Material = Enum.Material.SmoothPlastic
+	-- leesik és felvehető: fizika, ütközés, érintés kell
+	part.Anchored = false
+	part.CanCollide = true
+	part.CanTouch = true
+	part.CanQuery = true
 	part.CFrame = CFrame.new(
 		rng:NextNumber(-STREET_HALF_WIDTH, STREET_HALF_WIDTH),
 		DROP_HEIGHT,

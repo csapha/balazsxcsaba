@@ -8,6 +8,7 @@ local Billboard = require(script.Parent.Parent.Lib.Billboard)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local PlotService = require(script.Parent.PlotService)
@@ -37,6 +38,12 @@ function SellService.pickup(state: PlotService.PlotState)
 	end
 	Remotes.PickedUp:FireClient(state.player, picked)
 
+	-- a sütőszint-összetétel is a játékoshoz kerül (melyik modell látszik a fej feletti tornyon)
+	local stages = LevelMix.stages(state)
+	LevelMix.add(stages.carried, stages.trayUnits)
+	LevelMix.clear(stages.trayUnits)
+	LevelMix.clear(stages.trayCount)
+
 	local rarityCount = #Config.Rarities.List
 	data.carried(raw.carried + tray.units)
 	data.carriedValue(raw.carriedValue + tray.value)
@@ -49,12 +56,15 @@ function SellService.pickup(state: PlotService.PlotState)
 end
 
 -- Egy chef legfeljebb `maxBatches` sütést vesz ki a collectorból (a simáktól a ritkák felé),
--- a hozzájuk tartozó darabszámmal és értékkel együtt. Visszaad: sütés, darab, érték.
-function SellService.takeFromTray(state: PlotService.PlotState, maxBatches: number): (number, number, number)
+-- a hozzájuk tartozó darabszámmal és értékkel együtt. Visszaad: sütés, darab, érték, szint-összetétel.
+function SellService.takeFromTray(
+	state: PlotService.PlotState,
+	maxBatches: number
+): (number, number, number, LevelMix.Mix)
 	local data = state.data
 	local tray = data().tray
 	if tray.count <= 0 or maxBatches <= 0 then
-		return 0, 0, 0
+		return 0, 0, 0, {}
 	end
 
 	local rarityCount = table.clone(tray.rarityCount)
@@ -89,13 +99,25 @@ function SellService.takeFromTray(state: PlotService.PlotState, maxBatches: numb
 	data.tray.rarityCount(rarityCount)
 	data.tray.rarityUnits(rarityUnits)
 	data.tray.rarityValue(rarityValue)
-	return takenCount, takenUnits, takenValue
+
+	-- a szint-összetétel arányosan (a ritkaság szerinti kivétel szintenként nem követhető pontosan)
+	local stages = LevelMix.stages(state)
+	local unitShare = if remaining <= 0 or tray.units <= 0 then 1 else math.clamp(takenUnits / tray.units, 0, 1)
+	local countShare = if remaining <= 0 then 1 else math.clamp(takenCount / tray.count, 0, 1)
+	local takenMix = {}
+	LevelMix.add(takenMix, stages.trayUnits, unitShare)
+	LevelMix.scale(stages.trayUnits, 1 - unitShare)
+	LevelMix.scale(stages.trayCount, 1 - countShare)
+	return takenCount, takenUnits, takenValue, takenMix
 end
 
 -- A chef a leadó asztalra teszi, amit hozott (ugyanoda, ahova a játékos lead).
-function SellService.depositFromChef(state: PlotService.PlotState, units: number, value: number)
+function SellService.depositFromChef(state: PlotService.PlotState, units: number, value: number, mix: LevelMix.Mix?)
 	if units <= 0 then
 		return
+	end
+	if mix then
+		LevelMix.add(LevelMix.stages(state).counter, mix)
 	end
 	local data = state.data
 	local raw = data()
@@ -110,7 +132,10 @@ function SellService.deposit(state: PlotService.PlotState)
 	if raw.carried <= 0 then
 		return
 	end
-	Remotes.Deposited:FireClient(state.player, state.plot.index, raw.carried)
+	local stages = LevelMix.stages(state)
+	Remotes.Deposited:FireClient(state.player, state.plot.index, raw.carried, LevelMix.encode(stages.carried))
+	LevelMix.add(stages.counter, stages.carried)
+	LevelMix.clear(stages.carried)
 	data.counterStock(raw.counterStock + raw.carried)
 	data.counterValue(raw.counterValue + raw.carriedValue)
 	data.carried(0)
@@ -156,6 +181,7 @@ local function sellTick()
 		local raw = data()
 		if raw.counterStock <= 0 then
 			state.sellRemainder = 0
+			LevelMix.clear(LevelMix.stages(state).counter)
 			continue
 		end
 
@@ -180,6 +206,10 @@ local function sellTick()
 			* FriendService.moneyBonus(state.player)
 
 		state.lastSaleAt = os.clock() -- a vendégsor (CustomerService) ebből tudja, hogy kiszolgálhat
+		-- melyik szintű schnitzelt kapja a vendég a kezébe; a pult összetétele arányosan fogy
+		local counterMix = LevelMix.stages(state).counter
+		state.lastSoldLevel = LevelMix.pick(counterMix)
+		LevelMix.scale(counterMix, if amount >= raw.counterStock then 0 else 1 - amount / raw.counterStock)
 		data.counterStock(raw.counterStock - amount)
 		data.counterValue(math.max(0, raw.counterValue - baseValue))
 		-- GDD 6.2 Auto Collect: a pénz egyből a játékoshoz kerül (a raklapon maradtat is felveszi)
@@ -280,9 +310,37 @@ local function bottleneck(raw: any): string?
 	return nil
 end
 
+-- Az összetétel nincs mentve: ha üres, de van darab (újrabelépés után), a mostani sütőkből becsüljük;
+-- ha nincs darab, kiürítjük.
+local function reconcileMix(mix: LevelMix.Mix, amount: number, ovens: { number })
+	if amount <= 0 then
+		LevelMix.clear(mix)
+	elseif LevelMix.isEmpty(mix) then
+		for _, level in ovens do
+			if level > 0 then
+				mix[level] = (mix[level] or 0) + 1
+			end
+		end
+		if LevelMix.isEmpty(mix) then
+			mix[1] = 1
+		end
+	end
+end
+
 local function render(state: PlotService.PlotState, raw: any)
 	local labels = state.plot.labels
 	local model = state.plot.model
+
+	-- Sütőszint-összetételek a kliensnek (melyik voxel modell látszik): előbb ezek, utána a darabszámok,
+	-- így a darabszám változásakor már az új összetétellel rajzol
+	local stages = LevelMix.stages(state)
+	reconcileMix(stages.trayCount, raw.tray.count, raw.ovens)
+	reconcileMix(stages.trayUnits, raw.tray.units, raw.ovens)
+	reconcileMix(stages.carried, raw.carried, raw.ovens)
+	reconcileMix(stages.counter, raw.counterStock, raw.ovens)
+	state.player:SetAttribute("CarriedMix", LevelMix.encode(stages.carried))
+	model:SetAttribute("TrayMix", LevelMix.encode(stages.trayCount))
+	model:SetAttribute("CounterMix", LevelMix.encode(stages.counter))
 
 	-- a többi játékos is lássa a fej feletti tornyot (StackController)
 	state.player:SetAttribute("Carried", raw.carried)
