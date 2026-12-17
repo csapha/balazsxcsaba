@@ -11,6 +11,7 @@ local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Guard = require(script.Parent.Parent.Lib.Guard)
+local IslandBuilder = require(script.Parent.Parent.Lib.IslandBuilder)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local DataService = require(script.Parent.DataService)
 local TutorialService = require(script.Parent.TutorialService)
@@ -308,7 +309,22 @@ function actions.golden(player: Player, petId: unknown)
 	writePets(player, inventory, equipped, nextId + 1)
 end
 
--- Tojás tér: 4 talapzat tojással, felirat (név, ár, esélyek) és "Nyisd ki" prompt.
+-- A talapzat helyén a sziget szalma fészke (a tojás alja 2 studnál ül benne); amíg töltődik (vagy ha nem
+-- sikerül), a fa talapzat látszik.
+local function placeNest(pedestal: BasePart, base: Vector3, index: number)
+	task.spawn(function()
+		local yaw = index * 1.7
+		local nest = IslandBuilder.prop("Nest", CFrame.new(base) * CFrame.Angles(0, yaw, 0), 1, pedestal.Parent)
+		if nest and pedestal.Parent then
+			nest.Name = `EggNest{index}`
+			pedestal.Transparency = 1
+		elseif nest then
+			nest:Destroy()
+		end
+	end)
+end
+
+-- Tojás tér (a farmon): 4 talapzat tojással, felirat (név, ár, esélyek) és "Nyisd ki" prompt.
 local function buildPlaza()
 	local folder = Instance.new("Folder")
 	folder.Name = "EggPlaza"
@@ -317,8 +333,7 @@ local function buildPlaza()
 	local plaza = PetConfig.Plaza
 	local count = #PetConfig.Eggs
 	for index, egg in PetConfig.Eggs do
-		local x = plaza.Center.X + (index - (count + 1) / 2) * plaza.Spacing
-		local base = Vector3.new(x, plaza.Center.Y, plaza.Center.Z)
+		local base = plaza.Center + plaza.Along * ((index - (count + 1) / 2) * plaza.Spacing)
 
 		local pedestal = Instance.new("Part")
 		pedestal.Name = `EggPedestal{index}`
@@ -328,6 +343,7 @@ local function buildPlaza()
 		pedestal.Color = Palette.Wood
 		pedestal.Material = Enum.Material.WoodPlanks
 		pedestal.Parent = folder
+		placeNest(pedestal, base, index)
 
 		-- a tojás: tartó Part (ütköző, felirat, promptok), rajta a voxel modell, ami lassan forog (így a tér
 		-- mindkét oldaláról látszik a díszítése). Amíg a modell töltődik, a régi gömb a helyőrző.
@@ -350,12 +366,12 @@ local function buildPlaza()
 			VoxelModel.attach(eggPart, egg.Model, { spin = EGG_SPIN })
 		end
 
-		-- felirat: csak név + ár, fix pixel méretben (playteszt 2026-12-13: a régi név + ár + 4 esély felirat
-		-- közelről a fél képernyőt és a felső HUD-ot is eltakarta). Az esélyeket a kliens mutatja egy kártyán
-		-- a promptok mellett, amikor a tojásnál állsz (PromptController, "EggOdds" attribútum).
+		-- felirat: csak név + ár, a világban fix méretben (stud: a tojással együtt nő / zsugorodik, a kamera
+		-- zoomja nem változtatja a tojáshoz mért méretét; playteszt 2026-12-17). Az esélyeket a kliens mutatja
+		-- egy kártyán a promptok mellett, amikor a tojásnál állsz (PromptController, "EggOdds" attribútum).
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "EggInfo"
-		gui.Size = UDim2.fromOffset(190, 58)
+		gui.Size = UDim2.fromScale(10, 2.3) -- BillboardGui-nál a Scale studban értendő
 		gui.StudsOffsetWorldSpace = Vector3.new(0, eggSize.Y / 2 + 1.6, 0)
 		gui.LightInfluence = 0
 		gui.MaxDistance = 140
@@ -391,6 +407,9 @@ local function buildPlaza()
 		prompt:SetAttribute("Color", "Pink")
 		prompt:SetAttribute("Icon", Ui.Icons.Egg)
 		prompt:SetAttribute("EggOdds", index) -- a kliens az esély kártyát a promptok mellé teszi
+		-- a tojás promptjait nem a PromptController rajzolja, hanem a tojás közös panelje (EggOddsController):
+		-- esélyek + a három gomb egy kártyán, a világban fix méretben
+		prompt:SetAttribute("Panel", true)
 		prompt.KeyboardKeyCode = Enum.KeyCode.E
 		prompt.HoldDuration = 0
 		prompt.MaxActivationDistance = plaza.OpenDistance
@@ -414,6 +433,7 @@ local function buildPlaza()
 			extra:SetAttribute("Row", row)
 			extra:SetAttribute("EggPrompt", kind)
 			extra:SetAttribute("EggPrice", egg.Price)
+			extra:SetAttribute("Panel", true)
 			extra.KeyboardKeyCode = key
 			extra.HoldDuration = 0
 			extra.MaxActivationDistance = plaza.OpenDistance

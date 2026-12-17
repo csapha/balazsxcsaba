@@ -1,4 +1,4 @@
-# A voxel modellek exportja: python tools/voxel/build.py [eggs|ovens|plot|counters|props|all] [--only Név,Név]
+# A voxel modellek exportja: python tools/voxel/build.py [eggs|ovens|plot|counters|props|chef|all] [--only Név,Név]
 #   assets/models/<készlet>.glb          feltöltéshez (textúra nélkül, a TextureID-t a játék állítja)
 #   assets/models/<készlet>_preview.glb  előnézethez (beágyazott palettával, rácsba rendezve)
 #   assets/models/T_Palette_Voxel.png    a közös palettatextúra (256 × 256)
@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, "assets", "models")
 
 
 def load_sets():
+    import chef
     import counters
     import egg_halves
     import eggs
@@ -25,7 +26,7 @@ def load_sets():
     import props
 
     return {"eggs": eggs.MODELS, "egg_halves": egg_halves.MODELS, "ovens": ovens.MODELS, "plot": plot.MODELS,
-            "counters": counters.MODELS, "props": props.MODELS}
+            "counters": counters.MODELS, "props": props.MODELS, "chef": chef.MODELS}
 
 
 def build_set(set_name, entries, only=None, columns=5, gap=2.0):

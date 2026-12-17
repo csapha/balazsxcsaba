@@ -1,5 +1,6 @@
 -- Custom ProximityPrompt card in the UI Kit style (from the Snowboard game). Prompts with Style = Custom use it;
 -- the "Color" attribute picks the key plate palette, the "Icon" attribute an image next to the texts.
+-- Prompts with the "Panel" attribute are drawn elsewhere (the egg prompts: EggOddsController's egg panel).
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -283,7 +284,7 @@ end
 
 function PromptController.init()
 	ProximityPromptService.PromptShown:Connect(function(prompt, inputType)
-		if prompt.Style == Enum.ProximityPromptStyle.Custom then
+		if prompt.Style == Enum.ProximityPromptStyle.Custom and prompt:GetAttribute("Panel") ~= true then
 			show(prompt, inputType)
 		end
 	end)

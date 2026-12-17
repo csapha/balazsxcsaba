@@ -9,6 +9,7 @@ local Ui = require(ReplicatedStorage.Shared.Ui)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local Billboard = require(script.Parent.Billboard)
+local IslandBuilder = require(script.Parent.IslandBuilder)
 
 local Palette = Config.Palette
 local Layout = Config.Plot
@@ -606,28 +607,9 @@ function PlotBuilder.buildGenerationBoard(board: BasePart): { [string]: GuiObjec
 	return refs
 end
 
--- Közös talaj + utca + spawn (csak ha a place-ben még nincs).
+-- A közös világ: a sziget (talaj, utca burkolat, tenger, határfalak, spawn), lásd IslandBuilder.
 function PlotBuilder.buildWorld(parent: Instance)
-	if not workspace:FindFirstChild("Baseplate") and not workspace:FindFirstChild("Ground") then
-		local ground = makePart("Ground", Vector3.new(460, 1, 260), CFrame.new(0, -0.5, 0), Palette.Ground, parent)
-		ground.Material = Enum.Material.Grass
-	end
-
-	local street = makePart("Street", Vector3.new(400, 0.1, 36), CFrame.new(0, 0.05, 0), Palette.Street, parent)
-	street.CanCollide = false
-
-	if not workspace:FindFirstChildWhichIsA("SpawnLocation", true) then
-		local spawn = Instance.new("SpawnLocation")
-		spawn.Name = "StreetSpawn"
-		spawn.Anchored = true
-		spawn.Size = Vector3.new(8, 0.4, 8)
-		spawn.CFrame = CFrame.new(0, 0.2, 0)
-		spawn.Neutral = true
-		spawn.Duration = 0
-		spawn.Transparency = 1
-		spawn.CanCollide = false
-		spawn.Parent = parent
-	end
+	IslandBuilder.build(parent)
 end
 
 return PlotBuilder

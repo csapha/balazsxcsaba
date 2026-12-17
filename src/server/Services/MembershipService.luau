@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Ui = require(ReplicatedStorage.Shared.Ui)
 local AnalyticsService = require(script.Parent.AnalyticsService)
 local DataService = require(script.Parent.DataService)
 local IndexService = require(script.Parent.IndexService)
@@ -122,19 +123,31 @@ local function buildVipArea()
 	carpet.Material = Enum.Material.Fabric
 	carpet.Parent = folder
 
+	-- felirat két sorban, a játék többi világ-feliratának stílusában (tinta körvonal + fény-átmenet): nagy arany
+	-- "VIP ONLY", alatta kisebb fehér magyarázat (playteszt 2026-12-17: a régi egysoros, körvonal nélküli arany
+	-- szöveg a zöld fű előtt olvashatatlan volt)
 	local sign = Instance.new("BillboardGui")
-	sign.Size = UDim2.fromScale(8, 1.6)
+	sign.Name = "VipSign"
+	sign.Size = UDim2.fromScale(9, 2.6)
 	sign.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
 	sign.LightInfluence = 0
 	sign.MaxDistance = 120
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.Text = "VIP ONLY – better egg luck!"
-	label.TextColor3 = gold
-	label.Parent = sign
+	local lines = {
+		{ "Title", "VIP ONLY", gold, 0, 0.6 },
+		{ "Hint", "Better egg luck!", Color3.new(1, 1, 1), 0.6, 0.4 },
+	}
+	for _, line in lines do
+		local label = Instance.new("TextLabel")
+		label.Name = line[1]
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromScale(0, line[4])
+		label.Size = UDim2.fromScale(1, line[5])
+		label.TextScaled = true
+		label.Text = line[2]
+		label.TextColor3 = line[3]
+		Ui.worldText(label)
+		label.Parent = sign
+	end
 	sign.Parent = carpet
 
 	local wallHeight = 8
@@ -157,10 +170,14 @@ local function buildVipArea()
 	end
 
 	-- kötél-oszlopok a sarkokban és a hosszú oldalak közepén
-	for _, offset in {
-		Vector3.new(-halfX, 0, -halfZ), Vector3.new(halfX, 0, -halfZ), Vector3.new(-halfX, 0, halfZ),
-		Vector3.new(halfX, 0, halfZ), Vector3.new(0, 0, -halfZ), Vector3.new(0, 0, halfZ),
-	} do
+	local long = if size.X >= size.Y then Vector3.new(0, 0, halfZ) else Vector3.new(halfX, 0, 0)
+	local corners = {
+		Vector3.new(-halfX, 0, -halfZ),
+		Vector3.new(halfX, 0, -halfZ),
+		Vector3.new(-halfX, 0, halfZ),
+		Vector3.new(halfX, 0, halfZ),
+	}
+	for _, offset in { corners[1], corners[2], corners[3], corners[4], -long, long } do
 		local post = Instance.new("Part")
 		post.Name = "VipPost"
 		post.Anchored = true

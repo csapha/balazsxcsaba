@@ -228,7 +228,8 @@ local function buildGuide(target: BasePart, height: number)
 	local arrow = Instance.new("BillboardGui")
 	arrow.Name = "TutorialArrow"
 	arrow.Adornee = target
-	arrow.Size = UDim2.fromOffset(110, 110)
+	-- Scale size = studs: fixed in the world, the camera zoom does not change it next to the target
+	arrow.Size = UDim2.fromScale(5, 5)
 	arrow.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
 	arrow.AlwaysOnTop = true
 	arrow.LightInfluence = 0

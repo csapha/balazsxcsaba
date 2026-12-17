@@ -194,8 +194,9 @@ Shop.Vip = table.freeze({
 	TagColor = Color3.fromRGB(255, 205, 50),
 	EggLuck = 0.10, -- a VIP területen: a ritkább petek esélye ×(1 + EggLuck)
 	DailyGift = table.freeze({ IncomeSeconds = 30 * 60, Min = 5_000, Tickets = 1 }),
-	-- a tojások mögötti sáv (a Tojás tér közepéhez képest; a talapzatok Z = -3..3), bentről is elérhetők a tojások
-	Area = table.freeze({ Offset = Vector3.new(0, 0, -6.5), Size = Vector2.new(50, 6) }),
+	-- a tojások mögötti sáv (a Tojás tér közepéhez képest, világ tengelyek: Size X = szélesség X-ben, Y = Z-ben;
+	-- a talapzatok X = -3..3, a tojások eleje +X), bentről is elérhetők a tojások
+	Area = table.freeze({ Offset = Vector3.new(-6.5, 0, 0), Size = Vector2.new(6, 50) }),
 })
 
 -- GDD 6.4: Roblox Premium tagoknak napi ajándék; csoporttagoknak +10% pénz (GroupId = 0: nincs csoport).

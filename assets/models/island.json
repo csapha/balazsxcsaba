@@ -1,0 +1,5629 @@
+{
+ "_comment": "tools/island/make_island.py generálja. Roblox világ koordináták (stud).",
+ "pieces": {
+  "Island_Base": {
+   "center": [
+    -23.9724,
+    -3.0,
+    42.6628
+   ],
+   "size": [
+    632.5406,
+    6.0,
+    348.2997
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_N1": {
+   "center": [
+    -15.8269,
+    2.0,
+    -148.5117
+   ],
+   "size": [
+    635.0181,
+    16.0,
+    158.7327
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_N2": {
+   "center": [
+    -9.7534,
+    17.5,
+    -164.3058
+   ],
+   "size": [
+    610.2719,
+    17.0,
+    113.9203
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_S1": {
+   "center": [
+    24.638,
+    2.0,
+    149.0108
+   ],
+   "size": [
+    555.219,
+    16.0,
+    155.4145
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_S2": {
+   "center": [
+    41.0795,
+    16.5,
+    164.531
+   ],
+   "size": [
+    509.8907,
+    15.0,
+    112.4206
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_RiverBed": {
+   "center": [
+    -268.2461,
+    -4.2,
+    1.4374
+   ],
+   "size": [
+    126.5641,
+    0.0,
+    238.8383
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_Water": {
+   "center": [
+    -18.6539,
+    10.8484,
+    -0.0864
+   ],
+   "size": [
+    686.4824,
+    30.5432,
+    500.8002
+   ],
+   "collision": "None",
+   "kind": "water"
+  },
+  "Island_Stones": {
+   "center": [
+    -214.2749,
+    18.389,
+    -160.6834
+   ],
+   "size": [
+    18.2806,
+    17.2098,
+    43.2201
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Beach": {
+   "center": [
+    282.0697,
+    -2.84,
+    -0.5039
+   ],
+   "size": [
+    43.2615,
+    5.92,
+    145.9291
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_Stairs": {
+   "center": [
+    -32.4307,
+    12.7,
+    2.5202
+   ],
+   "size": [
+    514.1707,
+    26.6,
+    377.4315
+   ],
+   "collision": "Precise",
+   "kind": "terrain"
+  },
+  "Island_Bridge": {
+   "center": [
+    -215.0,
+    1.14,
+    0.0
+   ],
+   "size": [
+    34.4,
+    6.28,
+    11.4
+   ],
+   "collision": "Precise",
+   "kind": "deco"
+  },
+  "Island_Pier": {
+   "center": [
+    297.0,
+    -0.8,
+    0.085
+   ],
+   "size": [
+    70.0,
+    15.4,
+    11.27
+   ],
+   "collision": "Precise",
+   "kind": "deco"
+  },
+  "Island_Boat": {
+   "center": [
+    318.0,
+    -3.5,
+    12.5
+   ],
+   "size": [
+    10.2832,
+    1.9,
+    4.5084
+   ],
+   "collision": "Hull",
+   "kind": "deco"
+  },
+  "Island_Fountain": {
+   "center": [
+    0.0,
+    3.7644,
+    0.0
+   ],
+   "size": [
+    15.0,
+    7.5289,
+    15.0
+   ],
+   "collision": "Precise",
+   "kind": "deco"
+  },
+  "Island_StatueSchnitzel": {
+   "center": [
+    0.3434,
+    33.134,
+    -196.0
+   ],
+   "size": [
+    16.2863,
+    14.268,
+    13.8582
+   ],
+   "collision": "Hull",
+   "kind": "deco"
+  },
+  "Island_StatueMallet": {
+   "center": [
+    -0.0,
+    34.0875,
+    190.0
+   ],
+   "size": [
+    13.8582,
+    20.175,
+    13.8582
+   ],
+   "collision": "Hull",
+   "kind": "deco"
+  },
+  "Island_Farm": {
+   "center": [
+    -264.9375,
+    5.7,
+    0.0
+   ],
+   "size": [
+    64.625,
+    11.4,
+    88.5
+   ],
+   "collision": "Precise",
+   "kind": "deco"
+  },
+  "Island_Deco": {
+   "center": [
+    -28.4,
+    4.0,
+    2.5203
+   ],
+   "size": [
+    572.6,
+    8.0,
+    60.0951
+   ],
+   "collision": "Precise",
+   "kind": "deco"
+  },
+  "Island_Decor": {
+   "center": [
+    -27.3364,
+    5.45,
+    60.2509
+   ],
+   "size": [
+    603.5272,
+    10.9,
+    200.5017
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Paths": {
+   "center": [
+    -32.9684,
+    13.105,
+    2.591
+   ],
+   "size": [
+    509.7555,
+    26.11,
+    384.501
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Paving": {
+   "center": [
+    31.8422,
+    0.15,
+    0.0
+   ],
+   "size": [
+    458.5344,
+    0.3,
+    36.3
+   ],
+   "collision": "Box",
+   "kind": "deco"
+  },
+  "Island_Grass": {
+   "center": [
+    -18.0804,
+    13.5999,
+    -0.3997
+   ],
+   "size": [
+    627.7235,
+    27.1998,
+    447.7527
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Flowers_N1": {
+   "center": [
+    -15.0844,
+    18.5737,
+    -149.1794
+   ],
+   "size": [
+    627.5201,
+    16.9474,
+    151.3665
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Flowers_N2": {
+   "center": [
+    -8.5693,
+    26.5748,
+    -165.0675
+   ],
+   "size": [
+    602.6602,
+    0.9497,
+    108.6202
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Flowers_S1": {
+   "center": [
+    22.9613,
+    17.5748,
+    148.3255
+   ],
+   "size": [
+    536.6458,
+    14.9497,
+    148.8177
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Flowers_S2": {
+   "center": [
+    49.604,
+    24.5748,
+    164.269
+   ],
+   "size": [
+    487.88,
+    0.9495,
+    106.3223
+   ],
+   "collision": "None",
+   "kind": "deco"
+  },
+  "Island_Flowers_Base": {
+   "center": [
+    -31.2987,
+    0.6146,
+    42.1621
+   ],
+   "size": [
+    612.3786,
+    1.0291,
+    341.0488
+   ],
+   "collision": "None",
+   "kind": "deco"
+  }
+ },
+ "props": {
+  "Tree_Round": {
+   "Trunk": {
+    "node": "Prop_Tree_Round_Trunk",
+    "center": [
+     0.6092,
+     4.0,
+     0.0701
+    ],
+    "size": [
+     3.0184,
+     8.0,
+     1.6991
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Round_Canopy",
+    "center": [
+     0.3851,
+     10.3,
+     0.4816
+    ],
+    "size": [
+     11.0237,
+     7.8,
+     9.4167
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Apple": {
+   "Trunk": {
+    "node": "Prop_Tree_Apple_Trunk",
+    "center": [
+     0.6092,
+     4.0,
+     0.0701
+    ],
+    "size": [
+     3.0184,
+     8.0,
+     1.6991
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Apple_Canopy",
+    "center": [
+     0.3851,
+     7.1,
+     0.4816
+    ],
+    "size": [
+     11.0237,
+     14.2,
+     9.4167
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Blossom": {
+   "Trunk": {
+    "node": "Prop_Tree_Blossom_Trunk",
+    "center": [
+     0.6092,
+     4.0,
+     0.0701
+    ],
+    "size": [
+     3.0184,
+     8.0,
+     1.6991
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Blossom_Canopy",
+    "center": [
+     0.3851,
+     7.1,
+     0.4816
+    ],
+    "size": [
+     11.0237,
+     14.2,
+     9.4167
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Autumn": {
+   "Trunk": {
+    "node": "Prop_Tree_Autumn_Trunk",
+    "center": [
+     0.6092,
+     4.0,
+     0.0701
+    ],
+    "size": [
+     3.0184,
+     8.0,
+     1.6991
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Autumn_Canopy",
+    "center": [
+     0.3851,
+     10.3,
+     0.4816
+    ],
+    "size": [
+     11.0237,
+     7.8,
+     9.4167
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Wide": {
+   "Trunk": {
+    "node": "Prop_Tree_Wide_Trunk",
+    "center": [
+     -0.2272,
+     3.25,
+     0.3976
+    ],
+    "size": [
+     5.5457,
+     6.5,
+     2.6139
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Wide_Canopy",
+    "center": [
+     -0.2759,
+     9.0,
+     0.2509
+    ],
+    "size": [
+     12.3527,
+     5.8,
+     10.9835
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_AutumnWide": {
+   "Trunk": {
+    "node": "Prop_Tree_AutumnWide_Trunk",
+    "center": [
+     -0.2272,
+     3.25,
+     0.3976
+    ],
+    "size": [
+     5.5457,
+     6.5,
+     2.6139
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_AutumnWide_Canopy",
+    "center": [
+     -0.2759,
+     9.0,
+     0.2509
+    ],
+    "size": [
+     12.3527,
+     5.8,
+     10.9835
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Conifer": {
+   "Trunk": {
+    "node": "Prop_Tree_Conifer_Trunk",
+    "center": [
+     0.0,
+     5.5,
+     -0.0
+    ],
+    "size": [
+     1.6,
+     11.0,
+     1.3856
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Conifer_Canopy",
+    "center": [
+     0.0,
+     10.6,
+     0.0
+    ],
+    "size": [
+     6.5524,
+     10.2,
+     6.5524
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Birch": {
+   "Trunk": {
+    "node": "Prop_Tree_Birch_Trunk",
+    "center": [
+     -0.0005,
+     5.0,
+     0.0005
+    ],
+    "size": [
+     1.419,
+     10.0,
+     1.4209
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Birch_Canopy",
+    "center": [
+     0.3782,
+     10.55,
+     0.3811
+    ],
+    "size": [
+     6.003,
+     7.1,
+     5.2653
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Tree_Giant": {
+   "Trunk": {
+    "node": "Prop_Tree_Giant_Trunk",
+    "center": [
+     0.5702,
+     7.0,
+     0.2889
+    ],
+    "size": [
+     7.7826,
+     14.0,
+     7.5589
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Canopy": {
+    "node": "Prop_Tree_Giant_Canopy",
+    "center": [
+     0.4694,
+     18.55,
+     0.6834
+    ],
+    "size": [
+     21.571,
+     12.3,
+     18.5928
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Bush": {
+   "Main": {
+    "node": "Prop_Bush_Main",
+    "center": [
+     0.1027,
+     1.5,
+     0.1027
+    ],
+    "size": [
+     5.8235,
+     3.0,
+     4.2235
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Bush_Pink": {
+   "Main": {
+    "node": "Prop_Bush_Pink_Main",
+    "center": [
+     0.1027,
+     1.6,
+     0.1027
+    ],
+    "size": [
+     5.8235,
+     3.2,
+     4.2235
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Bush_Yellow": {
+   "Main": {
+    "node": "Prop_Bush_Yellow_Main",
+    "center": [
+     0.1027,
+     1.6,
+     0.1027
+    ],
+    "size": [
+     5.8235,
+     3.2,
+     4.2235
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Bush_White": {
+   "Main": {
+    "node": "Prop_Bush_White_Main",
+    "center": [
+     0.1027,
+     1.6,
+     0.1027
+    ],
+    "size": [
+     5.8235,
+     3.2,
+     4.2235
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Rock_1": {
+   "Main": {
+    "node": "Prop_Rock_1_Main",
+    "center": [
+     0.1971,
+     1.458,
+     -0.0628
+    ],
+    "size": [
+     5.1941,
+     2.916,
+     4.4806
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Rock_2": {
+   "Main": {
+    "node": "Prop_Rock_2_Main",
+    "center": [
+     -0.0398,
+     1.1381,
+     -0.0856
+    ],
+    "size": [
+     3.4875,
+     2.2762,
+     3.5122
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Rock_3": {
+   "Main": {
+    "node": "Prop_Rock_3_Main",
+    "center": [
+     -0.1054,
+     1.9971,
+     -0.304
+    ],
+    "size": [
+     9.0038,
+     3.9942,
+     6.6876
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Hay_1": {
+   "Main": {
+    "node": "Prop_Hay_1_Main",
+    "center": [
+     0.0,
+     1.36,
+     0.0
+    ],
+    "size": [
+     4.2,
+     2.72,
+     2.72
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Hay_2": {
+   "Main": {
+    "node": "Prop_Hay_2_Main",
+    "center": [
+     0.1812,
+     2.66,
+     0.0306
+    ],
+    "size": [
+     4.5623,
+     5.32,
+     5.5813
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Nest": {
+   "Main": {
+    "node": "Prop_Nest_Main",
+    "center": [
+     0.2731,
+     1.22,
+     0.2752
+    ],
+    "size": [
+     7.558,
+     2.44,
+     7.5021
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Mushroom_1": {
+   "Main": {
+    "node": "Prop_Mushroom_1_Main",
+    "center": [
+     0.0,
+     0.91,
+     0.0
+    ],
+    "size": [
+     1.9,
+     1.82,
+     1.9
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Mushroom_2": {
+   "Main": {
+    "node": "Prop_Mushroom_2_Main",
+    "center": [
+     0.2712,
+     0.91,
+     0.3125
+    ],
+    "size": [
+     3.2925,
+     1.82,
+     2.525
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Pumpkin": {
+   "Main": {
+    "node": "Prop_Pumpkin_Main",
+    "center": [
+     0.0,
+     0.775,
+     0.0
+    ],
+    "size": [
+     2.1,
+     1.55,
+     2.1
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Sunflower": {
+   "Main": {
+    "node": "Prop_Sunflower_Main",
+    "center": [
+     0.0,
+     3.3425,
+     -0.2407
+    ],
+    "size": [
+     2.9698,
+     6.6849,
+     1.4813
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Lamp": {
+   "Post": {
+    "node": "Prop_Lamp_Post",
+    "center": [
+     0.0,
+     4.375,
+     0.0
+    ],
+    "size": [
+     1.5,
+     8.75,
+     1.5
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Glow": {
+    "node": "Prop_Lamp_Glow",
+    "center": [
+     0.0,
+     7.45,
+     0.0
+    ],
+    "size": [
+     0.8,
+     1.1,
+     0.8
+    ],
+    "collision": "None",
+    "kind": "glow"
+   }
+  },
+  "Bench": {
+   "Main": {
+    "node": "Prop_Bench_Main",
+    "center": [
+     0.0,
+     1.105,
+     -0.0225
+    ],
+    "size": [
+     4.2,
+     2.21,
+     1.445
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Umbrella_Red": {
+   "Main": {
+    "node": "Prop_Umbrella_Red_Main",
+    "center": [
+     0.0,
+     3.175,
+     0.0
+    ],
+    "size": [
+     6.6,
+     6.35,
+     6.6
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Umbrella_Blue": {
+   "Main": {
+    "node": "Prop_Umbrella_Blue_Main",
+    "center": [
+     0.0,
+     3.175,
+     0.0
+    ],
+    "size": [
+     6.6,
+     6.35,
+     6.6
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Hut_Straw": {
+   "Main": {
+    "node": "Prop_Hut_Straw_Main",
+    "center": [
+     -0.0,
+     5.25,
+     0.0
+    ],
+    "size": [
+     9.8995,
+     10.5,
+     9.8995
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Hut_Tile": {
+   "Main": {
+    "node": "Prop_Hut_Tile_Main",
+    "center": [
+     -0.0,
+     5.25,
+     0.0
+    ],
+    "size": [
+     9.6167,
+     10.5,
+     9.6167
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Windmill": {
+   "Body": {
+    "node": "Prop_Windmill_Body",
+    "center": [
+     0.0,
+     9.5,
+     -0.0
+    ],
+    "size": [
+     11.4561,
+     19.0,
+     11.4561
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   },
+   "Blades": {
+    "node": "Prop_Windmill_Blades",
+    "center": [
+     0.0,
+     15.5,
+     5.6
+    ],
+    "size": [
+     14.5098,
+     14.5098,
+     0.8
+    ],
+    "collision": "None",
+    "kind": "spin"
+   }
+  },
+  "Stall_Red": {
+   "Main": {
+    "node": "Prop_Stall_Red_Main",
+    "center": [
+     0.0,
+     2.75,
+     0.31
+    ],
+    "size": [
+     7.4,
+     5.5,
+     4.62
+    ],
+    "collision": "Precise",
+    "kind": "solid"
+   }
+  },
+  "Stall_Blue": {
+   "Main": {
+    "node": "Prop_Stall_Blue_Main",
+    "center": [
+     0.0,
+     2.75,
+     0.31
+    ],
+    "size": [
+     7.4,
+     5.5,
+     4.62
+    ],
+    "collision": "Precise",
+    "kind": "solid"
+   }
+  },
+  "Stall_Yellow": {
+   "Main": {
+    "node": "Prop_Stall_Yellow_Main",
+    "center": [
+     0.0,
+     2.75,
+     0.31
+    ],
+    "size": [
+     7.4,
+     5.5,
+     4.62
+    ],
+    "collision": "Precise",
+    "kind": "solid"
+   }
+  },
+  "Flag_Red": {
+   "Main": {
+    "node": "Prop_Flag_Red_Main",
+    "center": [
+     1.5,
+     5.18,
+     -0.0
+    ],
+    "size": [
+     4.2,
+     10.36,
+     1.0392
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Flag_Blue": {
+   "Main": {
+    "node": "Prop_Flag_Blue_Main",
+    "center": [
+     1.5,
+     5.18,
+     -0.0
+    ],
+    "size": [
+     4.2,
+     10.36,
+     1.0392
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Planter": {
+   "Main": {
+    "node": "Prop_Planter_Main",
+    "center": [
+     0.0,
+     0.8125,
+     0.0
+    ],
+    "size": [
+     2.2,
+     1.625,
+     2.2
+    ],
+    "collision": "Hull",
+    "kind": "solid"
+   }
+  },
+  "Sandcastle": {
+   "Main": {
+    "node": "Prop_Sandcastle_Main",
+    "center": [
+     0.0,
+     1.7,
+     0.0
+    ],
+    "size": [
+     3.8,
+     3.4,
+     3.6392
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  },
+  "Ball": {
+   "Main": {
+    "node": "Prop_Ball_Main",
+    "center": [
+     -0.0005,
+     0.7785,
+     -0.0035
+    ],
+    "size": [
+     1.5092,
+     1.5232,
+     1.5084
+    ],
+    "collision": "None",
+    "kind": "solid"
+   }
+  }
+ },
+ "placements": [
+  {
+   "prop": "Hut_Straw",
+   "pos": [
+    -120.0,
+    10.0,
+    157.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hut_Tile",
+   "pos": [
+    130.0,
+    10.0,
+    -153.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hut_Straw",
+   "pos": [
+    -318.0,
+    0.0,
+    75.0
+   ],
+   "yaw": 1.5708,
+   "scale": 1.0
+  },
+  {
+   "prop": "Windmill",
+   "pos": [
+    -150.0,
+    26.0,
+    -190.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Tree_Giant",
+   "pos": [
+    -150.0,
+    24.0,
+    190.0
+   ],
+   "yaw": 0.4,
+   "scale": 1.0
+  },
+  {
+   "prop": "Flag_Red",
+   "pos": [
+    -14.0,
+    26.0,
+    -196.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Flag_Red",
+   "pos": [
+    -14.0,
+    24.0,
+    190.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Flag_Blue",
+   "pos": [
+    14.0,
+    26.0,
+    -196.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Flag_Blue",
+   "pos": [
+    14.0,
+    24.0,
+    190.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    -196.0,
+    0.0,
+    -19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    -196.0,
+    0.0,
+    19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    -65.0,
+    0.0,
+    -19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    -65.0,
+    0.0,
+    19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    65.0,
+    0.0,
+    -19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    65.0,
+    0.0,
+    19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    196.0,
+    0.0,
+    -19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    196.0,
+    0.0,
+    19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    224.0,
+    0.0,
+    -19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    224.0,
+    0.0,
+    19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    252.0,
+    0.0,
+    -19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    252.0,
+    0.0,
+    19.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    -193.0,
+    0.0,
+    -8.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "pos": [
+    -193.0,
+    0.0,
+    8.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    -65.0,
+    0.0,
+    -15.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    -65.0,
+    0.0,
+    15.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    65.0,
+    0.0,
+    -15.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    65.0,
+    0.0,
+    15.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    -9.5,
+    0.0,
+    -9.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    -9.5,
+    0.0,
+    9.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    9.5,
+    0.0,
+    -9.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    9.5,
+    0.0,
+    9.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bench",
+   "pos": [
+    0.0,
+    0.0,
+    -10.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bench",
+   "pos": [
+    0.0,
+    0.0,
+    10.6
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stall_Red",
+   "pos": [
+    213.0,
+    0.0,
+    -27.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stall_Yellow",
+   "pos": [
+    213.0,
+    0.0,
+    27.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stall_Blue",
+   "pos": [
+    230.0,
+    0.0,
+    -27.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stall_Red",
+   "pos": [
+    230.0,
+    0.0,
+    27.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stall_Yellow",
+   "pos": [
+    247.0,
+    0.0,
+    -27.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stall_Blue",
+   "pos": [
+    247.0,
+    0.0,
+    27.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bench",
+   "pos": [
+    214.0,
+    0.0,
+    -46.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bench",
+   "pos": [
+    232.0,
+    0.0,
+    46.0
+   ],
+   "yaw": 3.1416,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    205.0,
+    0.0,
+    -36.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Planter",
+   "pos": [
+    205.0,
+    0.0,
+    36.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Umbrella_Red",
+   "pos": [
+    270.0,
+    0.106,
+    -32.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Umbrella_Blue",
+   "pos": [
+    271.0,
+    0.112,
+    38.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Umbrella_Red",
+   "pos": [
+    268.0,
+    0.113,
+    24.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sandcastle",
+   "pos": [
+    269.0,
+    0.111,
+    -40.0
+   ],
+   "yaw": 0.3,
+   "scale": 1.0
+  },
+  {
+   "prop": "Ball",
+   "pos": [
+    274.0,
+    0.107,
+    31.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -292.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": -0.013,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -286.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": -0.0535,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -280.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": 0.1666,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -274.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": 0.0251,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -268.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": -0.0684,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -262.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": 0.2229,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -256.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": -0.0361,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -250.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": 0.2955,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -244.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": -0.2218,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sunflower",
+   "pos": [
+    -238.0,
+    0.0,
+    -47.8
+   ],
+   "yaw": -0.244,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hay_2",
+   "pos": [
+    -291.0,
+    0.0,
+    38.0
+   ],
+   "yaw": 0.3,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hay_1",
+   "pos": [
+    -292.0,
+    0.0,
+    12.0
+   ],
+   "yaw": 1.2,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hay_1",
+   "pos": [
+    -238.0,
+    0.0,
+    -39.0
+   ],
+   "yaw": 0.2,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hay_1",
+   "pos": [
+    -289.0,
+    0.0,
+    -40.0
+   ],
+   "yaw": 0.8,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hay_2",
+   "pos": [
+    -318.0,
+    0.0,
+    2.0
+   ],
+   "yaw": 0.5,
+   "scale": 1.0
+  },
+  {
+   "prop": "Hay_1",
+   "pos": [
+    -228.0,
+    0.0,
+    34.0
+   ],
+   "yaw": 1.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -262.743,
+    0.0,
+    60.551
+   ],
+   "yaw": 0.3186,
+   "scale": 1.01
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -261.396,
+    0.0,
+    58.373
+   ],
+   "yaw": 3.4851,
+   "scale": 1.21
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -255.398,
+    0.0,
+    56.524
+   ],
+   "yaw": 2.3778,
+   "scale": 0.92
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -277.982,
+    0.0,
+    59.626
+   ],
+   "yaw": 5.3888,
+   "scale": 1.02
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -282.131,
+    0.0,
+    61.719
+   ],
+   "yaw": 0.3422,
+   "scale": 1.03
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -274.89,
+    0.0,
+    58.075
+   ],
+   "yaw": 0.2515,
+   "scale": 1.21
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -290.395,
+    0.0,
+    51.685
+   ],
+   "yaw": 2.7779,
+   "scale": 1.26
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -283.913,
+    0.0,
+    57.503
+   ],
+   "yaw": 0.1504,
+   "scale": 0.89
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -279.121,
+    0.0,
+    49.995
+   ],
+   "yaw": 5.0719,
+   "scale": 1.15
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -257.196,
+    0.0,
+    55.077
+   ],
+   "yaw": 3.5006,
+   "scale": 0.82
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -252.773,
+    0.0,
+    53.085
+   ],
+   "yaw": 4.0352,
+   "scale": 1.31
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -274.901,
+    0.0,
+    53.485
+   ],
+   "yaw": 4.7969,
+   "scale": 1.28
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -267.012,
+    0.0,
+    57.746
+   ],
+   "yaw": 5.2087,
+   "scale": 1.18
+  },
+  {
+   "prop": "Pumpkin",
+   "pos": [
+    -281.408,
+    0.0,
+    59.061
+   ],
+   "yaw": 4.8726,
+   "scale": 1.3
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    -290.747,
+    26.0,
+    -161.411
+   ],
+   "yaw": 5.3782,
+   "scale": 1.191
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -140.253,
+    10.0,
+    -135.126
+   ],
+   "yaw": 2.0463,
+   "scale": 0.921
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    176.95,
+    26.0,
+    -178.883
+   ],
+   "yaw": 1.8011,
+   "scale": 0.937
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -37.267,
+    26.0,
+    -187.681
+   ],
+   "yaw": 3.4999,
+   "scale": 1.226
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    241.273,
+    10.0,
+    -132.078
+   ],
+   "yaw": 4.0754,
+   "scale": 1.121
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    49.705,
+    10.0,
+    -152.698
+   ],
+   "yaw": 1.8793,
+   "scale": 1.043
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -24.283,
+    10.0,
+    -143.964
+   ],
+   "yaw": 4.8748,
+   "scale": 1.12
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -224.033,
+    26.0,
+    -163.196
+   ],
+   "yaw": 3.856,
+   "scale": 1.093
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    84.179,
+    26.0,
+    -168.138
+   ],
+   "yaw": 2.5645,
+   "scale": 1.15
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    -209.003,
+    26.0,
+    -195.893
+   ],
+   "yaw": 5.4222,
+   "scale": 1.182
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -314.832,
+    10.0,
+    -102.773
+   ],
+   "yaw": 0.7681,
+   "scale": 1.2
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    45.556,
+    26.0,
+    -191.504
+   ],
+   "yaw": 5.1891,
+   "scale": 1.056
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    109.261,
+    26.0,
+    -210.572
+   ],
+   "yaw": 0.8044,
+   "scale": 0.989
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    275.491,
+    26.0,
+    -131.521
+   ],
+   "yaw": 3.9344,
+   "scale": 0.924
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -254.318,
+    10.0,
+    -121.781
+   ],
+   "yaw": 3.4834,
+   "scale": 0.864
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -27.333,
+    26.0,
+    -196.012
+   ],
+   "yaw": 0.266,
+   "scale": 1.032
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    241.397,
+    26.0,
+    -209.391
+   ],
+   "yaw": 4.8184,
+   "scale": 1.199
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    -238.961,
+    26.0,
+    -179.102
+   ],
+   "yaw": 1.5218,
+   "scale": 1.128
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -164.735,
+    26.0,
+    -206.504
+   ],
+   "yaw": 1.7939,
+   "scale": 0.949
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    -199.824,
+    26.0,
+    -165.996
+   ],
+   "yaw": 0.3859,
+   "scale": 0.863
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -104.975,
+    10.0,
+    -136.577
+   ],
+   "yaw": 0.142,
+   "scale": 1.233
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -198.088,
+    26.0,
+    -202.212
+   ],
+   "yaw": 2.1843,
+   "scale": 1.233
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    -239.623,
+    26.0,
+    -184.826
+   ],
+   "yaw": 6.0078,
+   "scale": 1.261
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    -201.068,
+    26.0,
+    -206.483
+   ],
+   "yaw": 2.2851,
+   "scale": 1.257
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    -167.68,
+    26.0,
+    -182.583
+   ],
+   "yaw": 3.6112,
+   "scale": 0.946
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    -251.429,
+    10.0,
+    -115.349
+   ],
+   "yaw": 6.2535,
+   "scale": 1.011
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    -34.264,
+    26.0,
+    -191.408
+   ],
+   "yaw": 4.2536,
+   "scale": 1.054
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    -13.736,
+    10.0,
+    -140.354
+   ],
+   "yaw": 2.1116,
+   "scale": 0.959
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    172.957,
+    26.0,
+    -181.671
+   ],
+   "yaw": 2.2368,
+   "scale": 1.194
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -112.267,
+    10.0,
+    -136.517
+   ],
+   "yaw": 5.3118,
+   "scale": 1.151
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -315.657,
+    10.0,
+    -116.704
+   ],
+   "yaw": 5.0173,
+   "scale": 0.847
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    -200.475,
+    26.0,
+    -197.95
+   ],
+   "yaw": 1.3431,
+   "scale": 0.966
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -31.56,
+    10.0,
+    -146.318
+   ],
+   "yaw": 3.8913,
+   "scale": 1.292
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    86.568,
+    26.0,
+    -172.29
+   ],
+   "yaw": 1.7489,
+   "scale": 0.885
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -274.684,
+    26.0,
+    -140.727
+   ],
+   "yaw": 5.7999,
+   "scale": 0.947
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -270.534,
+    26.0,
+    -190.103
+   ],
+   "yaw": 0.8525,
+   "scale": 1.056
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    176.667,
+    26.0,
+    -196.344
+   ],
+   "yaw": 3.8818,
+   "scale": 0.835
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -298.979,
+    26.0,
+    -170.134
+   ],
+   "yaw": 2.4493,
+   "scale": 0.837
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    63.448,
+    26.0,
+    -199.252
+   ],
+   "yaw": 4.8624,
+   "scale": 1.244
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    -98.918,
+    26.0,
+    -174.028
+   ],
+   "yaw": 2.5866,
+   "scale": 0.839
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    244.875,
+    26.0,
+    -174.003
+   ],
+   "yaw": 3.3663,
+   "scale": 1.122
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    -43.391,
+    26.0,
+    -199.735
+   ],
+   "yaw": 5.0205,
+   "scale": 0.93
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    272.897,
+    26.0,
+    -134.539
+   ],
+   "yaw": 1.6947,
+   "scale": 1.03
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    278.593,
+    10.0,
+    -84.563
+   ],
+   "yaw": 4.7078,
+   "scale": 0.987
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -19.779,
+    10.0,
+    -145.536
+   ],
+   "yaw": 3.5579,
+   "scale": 1.14
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    -111.613,
+    10.0,
+    -156.893
+   ],
+   "yaw": 4.485,
+   "scale": 1.196
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    -213.199,
+    26.0,
+    -199.647
+   ],
+   "yaw": 3.2397,
+   "scale": 1.144
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    -302.046,
+    26.0,
+    -179.994
+   ],
+   "yaw": 2.9868,
+   "scale": 0.982
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    45.002,
+    26.0,
+    -194.539
+   ],
+   "yaw": 3.776,
+   "scale": 1.183
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -93.625,
+    10.0,
+    -134.04
+   ],
+   "yaw": 3.6316,
+   "scale": 1.283
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -82.249,
+    26.0,
+    -191.28
+   ],
+   "yaw": 6.0154,
+   "scale": 0.855
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -92.989,
+    26.0,
+    -191.667
+   ],
+   "yaw": 1.7456,
+   "scale": 0.914
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -88.408,
+    26.0,
+    -182.309
+   ],
+   "yaw": 2.5094,
+   "scale": 1.081
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -105.421,
+    26.0,
+    -188.847
+   ],
+   "yaw": 0.3306,
+   "scale": 1.105
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -103.094,
+    26.0,
+    -211.547
+   ],
+   "yaw": 4.3728,
+   "scale": 0.935
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    94.768,
+    26.0,
+    -192.834
+   ],
+   "yaw": 3.5806,
+   "scale": 0.919
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -79.652,
+    26.0,
+    -201.979
+   ],
+   "yaw": 6.1099,
+   "scale": 1.131
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -306.633,
+    26.0,
+    -160.262
+   ],
+   "yaw": 4.0189,
+   "scale": 1.142
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    209.109,
+    26.0,
+    -210.405
+   ],
+   "yaw": 5.6378,
+   "scale": 1.165
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -115.9,
+    26.0,
+    -191.975
+   ],
+   "yaw": 4.8547,
+   "scale": 0.878
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    103.349,
+    26.0,
+    -185.578
+   ],
+   "yaw": 5.6975,
+   "scale": 1.162
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -177.653,
+    26.0,
+    -169.541
+   ],
+   "yaw": 5.5062,
+   "scale": 1.022
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    125.895,
+    26.0,
+    -188.013
+   ],
+   "yaw": 2.527,
+   "scale": 0.933
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -120.882,
+    26.0,
+    -180.071
+   ],
+   "yaw": 3.5229,
+   "scale": 1.075
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -109.262,
+    26.0,
+    -200.071
+   ],
+   "yaw": 4.5645,
+   "scale": 0.996
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -126.339,
+    26.0,
+    -198.743
+   ],
+   "yaw": 4.8025,
+   "scale": 1.033
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    28.28,
+    26.0,
+    -176.349
+   ],
+   "yaw": 5.3382,
+   "scale": 1.063
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    256.305,
+    26.0,
+    -198.219
+   ],
+   "yaw": 2.0638,
+   "scale": 1.078
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    -224.535,
+    26.0,
+    -194.259
+   ],
+   "yaw": 2.5909,
+   "scale": 0.864
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    279.693,
+    26.0,
+    -116.143
+   ],
+   "yaw": 5.8541,
+   "scale": 1.12
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    139.58,
+    26.0,
+    -178.54
+   ],
+   "yaw": 0.9149,
+   "scale": 0.923
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -258.302,
+    26.0,
+    -197.293
+   ],
+   "yaw": 0.4803,
+   "scale": 0.988
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -252.015,
+    26.0,
+    -206.73
+   ],
+   "yaw": 3.4005,
+   "scale": 0.951
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    190.482,
+    26.0,
+    -168.648
+   ],
+   "yaw": 5.5491,
+   "scale": 1.095
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -244.664,
+    26.0,
+    -150.719
+   ],
+   "yaw": 1.1753,
+   "scale": 1.004
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    -249.105,
+    26.0,
+    -192.148
+   ],
+   "yaw": 2.1362,
+   "scale": 0.922
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -277.579,
+    26.0,
+    -174.897
+   ],
+   "yaw": 1.5784,
+   "scale": 0.987
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    114.202,
+    26.0,
+    -181.789
+   ],
+   "yaw": 3.7066,
+   "scale": 1.029
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -119.94,
+    26.0,
+    -169.895
+   ],
+   "yaw": 1.4784,
+   "scale": 1.079
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    284.668,
+    26.0,
+    -153.588
+   ],
+   "yaw": 5.8048,
+   "scale": 0.872
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    183.702,
+    26.0,
+    -194.155
+   ],
+   "yaw": 3.9473,
+   "scale": 1.076
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    -269.422,
+    26.0,
+    -153.112
+   ],
+   "yaw": 1.0504,
+   "scale": 1.179
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    132.612,
+    26.0,
+    -191.524
+   ],
+   "yaw": 0.7873,
+   "scale": 1.006
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    30.573,
+    26.0,
+    -171.157
+   ],
+   "yaw": 1.7743,
+   "scale": 0.99
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    127.36,
+    26.0,
+    -204.248
+   ],
+   "yaw": 0.5545,
+   "scale": 1.161
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    271.877,
+    26.0,
+    -139.387
+   ],
+   "yaw": 2.5437,
+   "scale": 0.83
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -14.44,
+    26.0,
+    -175.983
+   ],
+   "yaw": 2.0626,
+   "scale": 1.037
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -94.885,
+    26.0,
+    -198.2
+   ],
+   "yaw": 2.9589,
+   "scale": 1.292
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    203.93,
+    26.0,
+    -185.76
+   ],
+   "yaw": 6.1678,
+   "scale": 0.907
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -124.707,
+    26.0,
+    -183.711
+   ],
+   "yaw": 4.1112,
+   "scale": 0.982
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    105.184,
+    26.0,
+    -205.283
+   ],
+   "yaw": 2.178,
+   "scale": 1.181
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    115.347,
+    26.0,
+    -187.853
+   ],
+   "yaw": 2.0048,
+   "scale": 0.892
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    22.779,
+    26.0,
+    -174.75
+   ],
+   "yaw": 4.4023,
+   "scale": 1.148
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -110.472,
+    26.0,
+    -210.021
+   ],
+   "yaw": 1.1441,
+   "scale": 0.806
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    64.92,
+    26.0,
+    -211.08
+   ],
+   "yaw": 0.5824,
+   "scale": 1.234
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    99.597,
+    26.0,
+    -193.706
+   ],
+   "yaw": 1.9335,
+   "scale": 0.847
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -237.52,
+    26.0,
+    -196.317
+   ],
+   "yaw": 0.178,
+   "scale": 1.266
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    228.041,
+    26.0,
+    -158.952
+   ],
+   "yaw": 4.9497,
+   "scale": 0.988
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -260.847,
+    26.0,
+    -185.655
+   ],
+   "yaw": 2.7487,
+   "scale": 1.028
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    91.249,
+    26.0,
+    -212.019
+   ],
+   "yaw": 5.9345,
+   "scale": 1.282
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    255.691,
+    26.0,
+    -171.15
+   ],
+   "yaw": 0.8924,
+   "scale": 1.198
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    -301.461,
+    26.0,
+    -144.055
+   ],
+   "yaw": 5.0201,
+   "scale": 1.397
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -173.114,
+    26.0,
+    -203.154
+   ],
+   "yaw": 2.6706,
+   "scale": 1.227
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    287.136,
+    26.0,
+    -112.566
+   ],
+   "yaw": 2.2167,
+   "scale": 1.194
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    219.312,
+    26.0,
+    -192.603
+   ],
+   "yaw": 2.0467,
+   "scale": 1.194
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    134.791,
+    26.0,
+    -180.043
+   ],
+   "yaw": 5.9565,
+   "scale": 1.231
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -232.136,
+    26.0,
+    -164.748
+   ],
+   "yaw": 3.6478,
+   "scale": 1.018
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -229.286,
+    26.0,
+    -194.3
+   ],
+   "yaw": 0.197,
+   "scale": 1.097
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    118.316,
+    26.0,
+    -181.924
+   ],
+   "yaw": 2.2241,
+   "scale": 1.011
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    150.38,
+    26.0,
+    -177.173
+   ],
+   "yaw": 3.3013,
+   "scale": 1.137
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    259.68,
+    26.0,
+    -195.271
+   ],
+   "yaw": 3.9585,
+   "scale": 1.261
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -262.392,
+    26.0,
+    -195.803
+   ],
+   "yaw": 2.4468,
+   "scale": 0.941
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    133.662,
+    24.0,
+    192.15
+   ],
+   "yaw": 0.0817,
+   "scale": 1.031
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    104.42,
+    24.0,
+    193.226
+   ],
+   "yaw": 0.0385,
+   "scale": 0.881
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    235.539,
+    24.0,
+    159.514
+   ],
+   "yaw": 2.3023,
+   "scale": 1.205
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    287.065,
+    24.0,
+    153.878
+   ],
+   "yaw": 3.9956,
+   "scale": 0.972
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    291.401,
+    24.0,
+    146.617
+   ],
+   "yaw": 2.024,
+   "scale": 1.229
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    180.974,
+    10.0,
+    156.405
+   ],
+   "yaw": 0.6636,
+   "scale": 0.991
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    94.081,
+    10.0,
+    138.383
+   ],
+   "yaw": 4.1679,
+   "scale": 0.907
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    182.085,
+    24.0,
+    167.551
+   ],
+   "yaw": 2.7256,
+   "scale": 1.014
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    -20.171,
+    10.0,
+    161.353
+   ],
+   "yaw": 5.6412,
+   "scale": 1.147
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    280.002,
+    24.0,
+    140.793
+   ],
+   "yaw": 4.9033,
+   "scale": 1.042
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    168.875,
+    10.0,
+    153.412
+   ],
+   "yaw": 3.414,
+   "scale": 1.069
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    169.766,
+    24.0,
+    166.85
+   ],
+   "yaw": 4.9548,
+   "scale": 0.882
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    198.575,
+    24.0,
+    164.326
+   ],
+   "yaw": 1.4136,
+   "scale": 0.962
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    -93.115,
+    24.0,
+    200.471
+   ],
+   "yaw": 5.8496,
+   "scale": 0.87
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    143.166,
+    24.0,
+    175.73
+   ],
+   "yaw": 1.5787,
+   "scale": 1.162
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    260.505,
+    10.0,
+    97.166
+   ],
+   "yaw": 5.3774,
+   "scale": 1.22
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    42.923,
+    24.0,
+    206.675
+   ],
+   "yaw": 4.8568,
+   "scale": 1.098
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    229.491,
+    24.0,
+    199.564
+   ],
+   "yaw": 5.6473,
+   "scale": 1.043
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    170.962,
+    24.0,
+    188.289
+   ],
+   "yaw": 6.0331,
+   "scale": 1.154
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    136.132,
+    10.0,
+    157.306
+   ],
+   "yaw": 6.0015,
+   "scale": 1.223
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    151.145,
+    10.0,
+    132.887
+   ],
+   "yaw": 3.108,
+   "scale": 1.051
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    112.329,
+    24.0,
+    181.325
+   ],
+   "yaw": 4.3494,
+   "scale": 1.15
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    219.922,
+    24.0,
+    203.278
+   ],
+   "yaw": 5.0336,
+   "scale": 1.214
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -151.029,
+    10.0,
+    137.907
+   ],
+   "yaw": 5.5561,
+   "scale": 0.806
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    200.639,
+    24.0,
+    170.206
+   ],
+   "yaw": 1.0728,
+   "scale": 0.82
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    170.64,
+    10.0,
+    147.705
+   ],
+   "yaw": 2.7504,
+   "scale": 0.868
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    103.65,
+    24.0,
+    187.548
+   ],
+   "yaw": 3.05,
+   "scale": 1.212
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    120.633,
+    10.0,
+    163.17
+   ],
+   "yaw": 5.065,
+   "scale": 0.857
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    241.617,
+    24.0,
+    162.893
+   ],
+   "yaw": 3.531,
+   "scale": 1.171
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    267.959,
+    10.0,
+    87.11
+   ],
+   "yaw": 3.4583,
+   "scale": 0.946
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    43.378,
+    24.0,
+    201.565
+   ],
+   "yaw": 4.6734,
+   "scale": 0.944
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    -99.259,
+    24.0,
+    202.268
+   ],
+   "yaw": 1.993,
+   "scale": 0.821
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    241.823,
+    24.0,
+    157.139
+   ],
+   "yaw": 0.1672,
+   "scale": 0.874
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    96.719,
+    10.0,
+    142.876
+   ],
+   "yaw": 0.8188,
+   "scale": 0.926
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    14.787,
+    10.0,
+    141.956
+   ],
+   "yaw": 2.0647,
+   "scale": 1.113
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    98.812,
+    24.0,
+    177.419
+   ],
+   "yaw": 3.5035,
+   "scale": 0.86
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    273.958,
+    24.0,
+    148.903
+   ],
+   "yaw": 4.5363,
+   "scale": 1.199
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -132.56,
+    10.0,
+    147.762
+   ],
+   "yaw": 3.0715,
+   "scale": 0.802
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -84.392,
+    24.0,
+    195.705
+   ],
+   "yaw": 5.1362,
+   "scale": 1.122
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    233.315,
+    10.0,
+    120.82
+   ],
+   "yaw": 5.5356,
+   "scale": 1.358
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    239.963,
+    24.0,
+    168.582
+   ],
+   "yaw": 1.989,
+   "scale": 1.368
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    72.475,
+    24.0,
+    188.085
+   ],
+   "yaw": 4.0772,
+   "scale": 0.998
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    134.915,
+    24.0,
+    186.404
+   ],
+   "yaw": 3.1556,
+   "scale": 1.152
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    140.098,
+    24.0,
+    178.981
+   ],
+   "yaw": 3.5784,
+   "scale": 1.019
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -215.119,
+    10.0,
+    171.504
+   ],
+   "yaw": 6.193,
+   "scale": 0.965
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    131.886,
+    10.0,
+    154.107
+   ],
+   "yaw": 4.8741,
+   "scale": 1.133
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    232.008,
+    24.0,
+    161.885
+   ],
+   "yaw": 2.0321,
+   "scale": 1.151
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -22.161,
+    24.0,
+    193.633
+   ],
+   "yaw": 0.4813,
+   "scale": 1.295
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    90.967,
+    10.0,
+    140.276
+   ],
+   "yaw": 3.0606,
+   "scale": 1.268
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    98.693,
+    10.0,
+    138.708
+   ],
+   "yaw": 5.1681,
+   "scale": 0.934
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    35.452,
+    24.0,
+    167.239
+   ],
+   "yaw": 2.0265,
+   "scale": 1.073
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    29.114,
+    24.0,
+    177.349
+   ],
+   "yaw": 1.1968,
+   "scale": 0.872
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    40.959,
+    24.0,
+    177.128
+   ],
+   "yaw": 1.9741,
+   "scale": 1.108
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    19.113,
+    24.0,
+    171.083
+   ],
+   "yaw": 2.7166,
+   "scale": 0.998
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -94.281,
+    24.0,
+    176.962
+   ],
+   "yaw": 2.5952,
+   "scale": 1.164
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    -70.708,
+    24.0,
+    207.146
+   ],
+   "yaw": 3.3677,
+   "scale": 1.228
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    88.38,
+    24.0,
+    211.122
+   ],
+   "yaw": 1.3004,
+   "scale": 0.951
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    -170.023,
+    24.0,
+    204.607
+   ],
+   "yaw": 1.6242,
+   "scale": 1.119
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -119.992,
+    24.0,
+    191.371
+   ],
+   "yaw": 2.6601,
+   "scale": 1.036
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    237.073,
+    24.0,
+    177.543
+   ],
+   "yaw": 4.3525,
+   "scale": 1.108
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    30.285,
+    24.0,
+    209.297
+   ],
+   "yaw": 5.6446,
+   "scale": 1.139
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    214.386,
+    24.0,
+    177.202
+   ],
+   "yaw": 1.8788,
+   "scale": 0.943
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -108.68,
+    24.0,
+    197.027
+   ],
+   "yaw": 0.1646,
+   "scale": 1.129
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -87.607,
+    24.0,
+    187.198
+   ],
+   "yaw": 4.9558,
+   "scale": 1.047
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -107.706,
+    24.0,
+    185.986
+   ],
+   "yaw": 5.8698,
+   "scale": 0.934
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    182.621,
+    24.0,
+    197.563
+   ],
+   "yaw": 1.4887,
+   "scale": 1.156
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    194.868,
+    24.0,
+    182.232
+   ],
+   "yaw": 1.6599,
+   "scale": 0.862
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -129.177,
+    24.0,
+    187.419
+   ],
+   "yaw": 2.4837,
+   "scale": 0.863
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -165.541,
+    24.0,
+    182.483
+   ],
+   "yaw": 3.374,
+   "scale": 1.01
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    187.676,
+    24.0,
+    187.12
+   ],
+   "yaw": 5.2145,
+   "scale": 0.871
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -97.971,
+    24.0,
+    187.191
+   ],
+   "yaw": 1.2806,
+   "scale": 1.249
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -31.68,
+    24.0,
+    205.413
+   ],
+   "yaw": 4.9077,
+   "scale": 1.02
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -82.555,
+    24.0,
+    172.038
+   ],
+   "yaw": 4.9924,
+   "scale": 1.202
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -157.329,
+    24.0,
+    206.167
+   ],
+   "yaw": 6.142,
+   "scale": 0.945
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    282.671,
+    24.0,
+    177.332
+   ],
+   "yaw": 2.9057,
+   "scale": 0.966
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    274.093,
+    24.0,
+    119.324
+   ],
+   "yaw": 4.3495,
+   "scale": 1.018
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    -52.408,
+    24.0,
+    213.825
+   ],
+   "yaw": 4.0647,
+   "scale": 1.227
+  },
+  {
+   "prop": "Tree_AutumnWide",
+   "pos": [
+    209.489,
+    24.0,
+    207.354
+   ],
+   "yaw": 0.4102,
+   "scale": 0.861
+  },
+  {
+   "prop": "Tree_Conifer",
+   "pos": [
+    23.253,
+    24.0,
+    190.321
+   ],
+   "yaw": 4.3181,
+   "scale": 0.953
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    26.499,
+    24.0,
+    200.727
+   ],
+   "yaw": 1.2487,
+   "scale": 0.979
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    196.112,
+    24.0,
+    196.002
+   ],
+   "yaw": 4.5122,
+   "scale": 0.994
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    186.34,
+    24.0,
+    174.73
+   ],
+   "yaw": 1.2387,
+   "scale": 0.997
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    -164.942,
+    24.0,
+    193.904
+   ],
+   "yaw": 1.8753,
+   "scale": 1.225
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    182.805,
+    24.0,
+    171.017
+   ],
+   "yaw": 3.0847,
+   "scale": 0.955
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -153.352,
+    24.0,
+    204.329
+   ],
+   "yaw": 5.9221,
+   "scale": 1.178
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    33.959,
+    24.0,
+    192.013
+   ],
+   "yaw": 4.3074,
+   "scale": 1.216
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -187.429,
+    24.0,
+    203.529
+   ],
+   "yaw": 5.6118,
+   "scale": 1.133
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -106.306,
+    24.0,
+    201.571
+   ],
+   "yaw": 4.1262,
+   "scale": 1.274
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    194.244,
+    24.0,
+    174.73
+   ],
+   "yaw": 3.0418,
+   "scale": 1.065
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    -120.305,
+    24.0,
+    184.265
+   ],
+   "yaw": 5.419,
+   "scale": 1.121
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    29.617,
+    24.0,
+    196.128
+   ],
+   "yaw": 0.0026,
+   "scale": 1.029
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -99.086,
+    24.0,
+    179.92
+   ],
+   "yaw": 2.9316,
+   "scale": 0.959
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -159.625,
+    24.0,
+    199.703
+   ],
+   "yaw": 3.2276,
+   "scale": 0.826
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    34.01,
+    24.0,
+    198.815
+   ],
+   "yaw": 1.2654,
+   "scale": 0.807
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    122.721,
+    24.0,
+    179.752
+   ],
+   "yaw": 4.7514,
+   "scale": 1.277
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    192.587,
+    24.0,
+    168.148
+   ],
+   "yaw": 5.747,
+   "scale": 1.339
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    191.81,
+    24.0,
+    182.477
+   ],
+   "yaw": 1.5973,
+   "scale": 1.249
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    213.709,
+    24.0,
+    182.207
+   ],
+   "yaw": 5.4772,
+   "scale": 1.135
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    136.726,
+    24.0,
+    201.056
+   ],
+   "yaw": 0.9395,
+   "scale": 1.177
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    173.622,
+    24.0,
+    195.022
+   ],
+   "yaw": 5.6259,
+   "scale": 1.223
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -147.372,
+    24.0,
+    195.161
+   ],
+   "yaw": 4.8559,
+   "scale": 0.969
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    214.188,
+    24.0,
+    198.443
+   ],
+   "yaw": 6.2113,
+   "scale": 0.974
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    11.273,
+    24.0,
+    199.449
+   ],
+   "yaw": 3.6121,
+   "scale": 0.911
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    96.499,
+    24.0,
+    201.186
+   ],
+   "yaw": 1.8037,
+   "scale": 0.937
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    -55.055,
+    24.0,
+    211.846
+   ],
+   "yaw": 3.7129,
+   "scale": 1.149
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    192.656,
+    24.0,
+    192.452
+   ],
+   "yaw": 1.6987,
+   "scale": 1.265
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    180.579,
+    24.0,
+    175.25
+   ],
+   "yaw": 2.484,
+   "scale": 1.181
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    -160.36,
+    24.0,
+    204.646
+   ],
+   "yaw": 5.0656,
+   "scale": 1.205
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -95.429,
+    24.0,
+    185.64
+   ],
+   "yaw": 5.7798,
+   "scale": 0.947
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    229.623,
+    24.0,
+    170.637
+   ],
+   "yaw": 4.4716,
+   "scale": 0.993
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    44.219,
+    24.0,
+    177.817
+   ],
+   "yaw": 0.2793,
+   "scale": 1.236
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    18.276,
+    24.0,
+    182.829
+   ],
+   "yaw": 2.7621,
+   "scale": 1.218
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -266.091,
+    0.0,
+    177.505
+   ],
+   "yaw": 5.4724,
+   "scale": 0.86
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    262.685,
+    0.0,
+    50.655
+   ],
+   "yaw": 1.0095,
+   "scale": 0.957
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    -261.452,
+    0.0,
+    165.736
+   ],
+   "yaw": 3.8837,
+   "scale": 1.006
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -282.811,
+    0.0,
+    187.626
+   ],
+   "yaw": 2.6815,
+   "scale": 0.922
+  },
+  {
+   "prop": "Tree_Wide",
+   "pos": [
+    231.136,
+    0.0,
+    89.895
+   ],
+   "yaw": 0.7281,
+   "scale": 1.078
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    223.913,
+    0.0,
+    56.522
+   ],
+   "yaw": 4.1373,
+   "scale": 0.959
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -300.489,
+    0.0,
+    64.035
+   ],
+   "yaw": 3.3944,
+   "scale": 1.181
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    241.878,
+    0.0,
+    63.276
+   ],
+   "yaw": 4.0179,
+   "scale": 1.193
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    223.548,
+    0.0,
+    68.965
+   ],
+   "yaw": 2.3663,
+   "scale": 1.08
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -272.09,
+    0.0,
+    169.768
+   ],
+   "yaw": 4.8091,
+   "scale": 1.013
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -259.602,
+    0.0,
+    155.47
+   ],
+   "yaw": 3.8616,
+   "scale": 0.887
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    211.111,
+    0.0,
+    70.105
+   ],
+   "yaw": 0.191,
+   "scale": 0.893
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -242.458,
+    0.0,
+    155.471
+   ],
+   "yaw": 3.5345,
+   "scale": 1.068
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -280.709,
+    0.0,
+    172.114
+   ],
+   "yaw": 0.6003,
+   "scale": 0.931
+  },
+  {
+   "prop": "Tree_Round",
+   "pos": [
+    -238.193,
+    0.0,
+    64.126
+   ],
+   "yaw": 5.5626,
+   "scale": 0.867
+  },
+  {
+   "prop": "Tree_Apple",
+   "pos": [
+    -212.942,
+    0.0,
+    87.461
+   ],
+   "yaw": 1.849,
+   "scale": 1.125
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -273.036,
+    0.0,
+    137.376
+   ],
+   "yaw": 1.449,
+   "scale": 0.881
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -291.302,
+    0.0,
+    170.689
+   ],
+   "yaw": 2.8961,
+   "scale": 1.058
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -251.424,
+    0.0,
+    184.175
+   ],
+   "yaw": 0.8534,
+   "scale": 1.14
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    239.951,
+    0.0,
+    50.691
+   ],
+   "yaw": 4.383,
+   "scale": 1.022
+  },
+  {
+   "prop": "Tree_Autumn",
+   "pos": [
+    -230.855,
+    0.0,
+    155.886
+   ],
+   "yaw": 2.4315,
+   "scale": 1.026
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -299.384,
+    0.0,
+    174.021
+   ],
+   "yaw": 2.5455,
+   "scale": 0.913
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    211.767,
+    0.0,
+    81.851
+   ],
+   "yaw": 5.8846,
+   "scale": 0.866
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -249.263,
+    0.0,
+    70.312
+   ],
+   "yaw": 1.2171,
+   "scale": 0.885
+  },
+  {
+   "prop": "Tree_Blossom",
+   "pos": [
+    -307.096,
+    0.0,
+    140.926
+   ],
+   "yaw": 1.8326,
+   "scale": 1.002
+  },
+  {
+   "prop": "Tree_Birch",
+   "pos": [
+    -255.561,
+    0.0,
+    75.73
+   ],
+   "yaw": 1.4754,
+   "scale": 1.029
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    -228.872,
+    0.0,
+    102.25
+   ],
+   "yaw": 0.609,
+   "scale": 1.013
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -246.645,
+    0.0,
+    152.08
+   ],
+   "yaw": 2.3103,
+   "scale": 1.195
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -303.305,
+    0.0,
+    162.512
+   ],
+   "yaw": 3.0421,
+   "scale": 0.923
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    -294.898,
+    0.0,
+    176.215
+   ],
+   "yaw": 0.635,
+   "scale": 0.851
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -236.316,
+    0.0,
+    158.849
+   ],
+   "yaw": 2.4655,
+   "scale": 1.124
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -278.187,
+    0.0,
+    192.214
+   ],
+   "yaw": 4.6707,
+   "scale": 0.936
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -312.297,
+    0.0,
+    144.495
+   ],
+   "yaw": 0.4868,
+   "scale": 1.021
+  },
+  {
+   "prop": "Bush_White",
+   "pos": [
+    220.469,
+    0.0,
+    49.695
+   ],
+   "yaw": 2.6587,
+   "scale": 1.245
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    246.425,
+    0.0,
+    61.47
+   ],
+   "yaw": 4.566,
+   "scale": 1.268
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    244.109,
+    0.0,
+    50.628
+   ],
+   "yaw": 1.7178,
+   "scale": 1.122
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    261.235,
+    0.0,
+    45.77
+   ],
+   "yaw": 2.7994,
+   "scale": 1.076
+  },
+  {
+   "prop": "Bush_Pink",
+   "pos": [
+    217.942,
+    0.0,
+    63.946
+   ],
+   "yaw": 4.8206,
+   "scale": 1.02
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -304.399,
+    0.0,
+    133.99
+   ],
+   "yaw": 4.8886,
+   "scale": 1.16
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -284.257,
+    0.0,
+    169.662
+   ],
+   "yaw": 0.2979,
+   "scale": 0.923
+  },
+  {
+   "prop": "Bush",
+   "pos": [
+    -268.967,
+    0.0,
+    136.1
+   ],
+   "yaw": 4.9895,
+   "scale": 1.11
+  },
+  {
+   "prop": "Bush_Yellow",
+   "pos": [
+    -211.517,
+    0.0,
+    92.309
+   ],
+   "yaw": 0.838,
+   "scale": 1.149
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -200.19,
+    0.0,
+    25.617
+   ],
+   "yaw": 6.1216,
+   "scale": 1.012
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -305.032,
+    0.0,
+    158.089
+   ],
+   "yaw": 0.2469,
+   "scale": 0.883
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    222.04,
+    0.0,
+    23.083
+   ],
+   "yaw": 5.9411,
+   "scale": 0.974
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -253.946,
+    0.0,
+    207.21
+   ],
+   "yaw": 4.3092,
+   "scale": 1.122
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    -324.057,
+    0.0,
+    94.349
+   ],
+   "yaw": 6.1751,
+   "scale": 1.288
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    231.589,
+    0.0,
+    56.925
+   ],
+   "yaw": 0.7102,
+   "scale": 1.035
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    224.037,
+    0.0,
+    -58.504
+   ],
+   "yaw": 4.5861,
+   "scale": 1.386
+  },
+  {
+   "prop": "Rock_3",
+   "pos": [
+    -253.759,
+    0.0,
+    155.261
+   ],
+   "yaw": 1.5756,
+   "scale": 1.201
+  },
+  {
+   "prop": "Rock_1",
+   "pos": [
+    -235.815,
+    0.0,
+    93.023
+   ],
+   "yaw": 5.1261,
+   "scale": 0.978
+  },
+  {
+   "prop": "Rock_2",
+   "pos": [
+    231.994,
+    0.0,
+    -76.312
+   ],
+   "yaw": 4.1572,
+   "scale": 1.253
+  },
+  {
+   "prop": "Mushroom_1",
+   "pos": [
+    -264.611,
+    0.0,
+    174.087
+   ],
+   "yaw": 5.4209,
+   "scale": 0.996
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -281.293,
+    0.0,
+    182.891
+   ],
+   "yaw": 1.3087,
+   "scale": 1.225
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    228.318,
+    0.0,
+    71.186
+   ],
+   "yaw": 5.8988,
+   "scale": 1.24
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    213.097,
+    0.0,
+    78.075
+   ],
+   "yaw": 1.1169,
+   "scale": 1.213
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -259.792,
+    0.0,
+    161.49
+   ],
+   "yaw": 1.1991,
+   "scale": 1.231
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    239.462,
+    0.0,
+    45.371
+   ],
+   "yaw": 4.8946,
+   "scale": 1.121
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -266.178,
+    0.0,
+    170.682
+   ],
+   "yaw": 4.6736,
+   "scale": 1.104
+  },
+  {
+   "prop": "Mushroom_2",
+   "pos": [
+    -253.989,
+    0.0,
+    186.982
+   ],
+   "yaw": 3.6959,
+   "scale": 1.249
+  }
+ ],
+ "boundary": [
+  [
+   -309.34,
+   -198.4,
+   -316.75,
+   -184.3
+  ],
+  [
+   -316.75,
+   -184.3,
+   -319.31,
+   -168.53
+  ],
+  [
+   -319.31,
+   -168.53,
+   -320.07,
+   -152.53
+  ],
+  [
+   -320.07,
+   -152.53,
+   -322.07,
+   -136.64
+  ],
+  [
+   -322.07,
+   -136.64,
+   -323.32,
+   -120.67
+  ],
+  [
+   -323.32,
+   -120.67,
+   -325.71,
+   -104.82
+  ],
+  [
+   -325.71,
+   -104.82,
+   -329.06,
+   -89.18
+  ],
+  [
+   -329.06,
+   -89.18,
+   -335.07,
+   -74.32
+  ],
+  [
+   -335.07,
+   -74.32,
+   -337.95,
+   -58.59
+  ],
+  [
+   -337.95,
+   -58.59,
+   -339.97,
+   -42.7
+  ],
+  [
+   -339.97,
+   -42.7,
+   -340.25,
+   -26.71
+  ],
+  [
+   -340.25,
+   -26.71,
+   -337.64,
+   -10.9
+  ],
+  [
+   -337.64,
+   -10.9,
+   -333.9,
+   4.68
+  ],
+  [
+   -333.9,
+   4.68,
+   -332.5,
+   20.55
+  ],
+  [
+   -332.5,
+   20.55,
+   -335.13,
+   36.35
+  ],
+  [
+   -335.13,
+   36.35,
+   -339.4,
+   51.8
+  ],
+  [
+   -339.4,
+   51.8,
+   -340.79,
+   67.69
+  ],
+  [
+   -340.79,
+   67.69,
+   -338.6,
+   83.56
+  ],
+  [
+   -338.6,
+   83.56,
+   -334.79,
+   99.11
+  ],
+  [
+   -334.79,
+   99.11,
+   -331.29,
+   114.73
+  ],
+  [
+   -331.29,
+   114.73,
+   -329.42,
+   130.65
+  ],
+  [
+   -329.42,
+   130.65,
+   -325.69,
+   146.23
+  ],
+  [
+   -325.69,
+   146.23,
+   -319.81,
+   161.11
+  ],
+  [
+   -319.81,
+   161.11,
+   -311.72,
+   174.94
+  ],
+  [
+   -311.72,
+   174.94,
+   -301.84,
+   187.51
+  ],
+  [
+   -301.84,
+   187.51,
+   -289.31,
+   197.48
+  ],
+  [
+   -289.31,
+   197.48,
+   -276.71,
+   207.37
+  ],
+  [
+   -276.71,
+   207.37,
+   -262.94,
+   215.39
+  ],
+  [
+   -262.94,
+   215.39,
+   -247.24,
+   218.53
+  ],
+  [
+   -247.24,
+   218.53,
+   -231.88,
+   222.99
+  ],
+  [
+   -231.88,
+   222.99,
+   -216.22,
+   225.84
+  ],
+  [
+   -216.22,
+   225.84,
+   -200.3,
+   224.03
+  ],
+  [
+   -200.3,
+   224.03,
+   -184.57,
+   220.97
+  ],
+  [
+   -184.57,
+   220.97,
+   -169.14,
+   216.68
+  ],
+  [
+   -169.14,
+   216.68,
+   -153.24,
+   217.43
+  ],
+  [
+   -153.24,
+   217.43,
+   -137.59,
+   220.86
+  ],
+  [
+   -137.59,
+   220.86,
+   -122.08,
+   224.89
+  ],
+  [
+   -122.08,
+   224.89,
+   -106.31,
+   227.41
+  ],
+  [
+   -106.31,
+   227.41,
+   -90.31,
+   226.59
+  ],
+  [
+   -90.31,
+   226.59,
+   -74.32,
+   227.67
+  ],
+  [
+   -74.32,
+   227.67,
+   -58.35,
+   226.8
+  ],
+  [
+   -58.35,
+   226.8,
+   -42.55,
+   224.11
+  ],
+  [
+   -42.55,
+   224.11,
+   -26.85,
+   220.87
+  ],
+  [
+   -26.85,
+   220.87,
+   -11.1,
+   217.93
+  ],
+  [
+   -11.1,
+   217.93,
+   4.71,
+   219.94
+  ],
+  [
+   4.71,
+   219.94,
+   20.52,
+   222.4
+  ],
+  [
+   20.52,
+   222.4,
+   36.5,
+   223.59
+  ],
+  [
+   36.5,
+   223.59,
+   52.42,
+   225.42
+  ],
+  [
+   52.42,
+   225.42,
+   68.41,
+   226.44
+  ],
+  [
+   68.41,
+   226.44,
+   84.42,
+   225.98
+  ],
+  [
+   84.42,
+   225.98,
+   100.34,
+   224.15
+  ],
+  [
+   100.34,
+   224.15,
+   116.17,
+   221.65
+  ],
+  [
+   116.17,
+   221.65,
+   132.0,
+   219.1
+  ],
+  [
+   132.0,
+   219.1,
+   147.88,
+   216.99
+  ],
+  [
+   147.88,
+   216.99,
+   163.89,
+   217.21
+  ],
+  [
+   163.89,
+   217.21,
+   179.83,
+   218.84
+  ],
+  [
+   179.83,
+   218.84,
+   195.61,
+   221.68
+  ],
+  [
+   195.61,
+   221.68,
+   211.6,
+   222.52
+  ],
+  [
+   211.6,
+   222.52,
+   227.59,
+   221.63
+  ],
+  [
+   227.59,
+   221.63,
+   243.12,
+   217.72
+  ],
+  [
+   243.12,
+   217.72,
+   258.48,
+   213.15
+  ],
+  [
+   258.48,
+   213.15,
+   272.91,
+   206.38
+  ],
+  [
+   272.91,
+   206.38,
+   283.81,
+   194.72
+  ],
+  [
+   283.81,
+   194.72,
+   292.4,
+   181.2
+  ],
+  [
+   292.4,
+   181.2,
+   299.05,
+   166.67
+  ],
+  [
+   299.05,
+   166.67,
+   301.34,
+   150.84
+  ],
+  [
+   301.34,
+   150.84,
+   302.09,
+   134.83
+  ],
+  [
+   302.09,
+   134.83,
+   303.06,
+   118.84
+  ],
+  [
+   303.06,
+   118.84,
+   300.92,
+   102.98
+  ],
+  [
+   300.92,
+   102.98,
+   296.93,
+   87.46
+  ],
+  [
+   296.93,
+   87.46,
+   290.13,
+   73.07
+  ],
+  [
+   290.13,
+   73.07,
+   278.34,
+   62.29
+  ],
+  [
+   278.34,
+   62.29,
+   284.64,
+   51.09
+  ],
+  [
+   284.64,
+   51.09,
+   297.53,
+   41.99
+  ],
+  [
+   297.53,
+   41.99,
+   298.47,
+   26.52
+  ],
+  [
+   298.47,
+   26.52,
+   295.93,
+   10.72
+  ],
+  [
+   295.93,
+   10.72,
+   295.01,
+   -5.29
+  ],
+  [
+   295.01,
+   -5.29,
+   294.48,
+   -21.31
+  ],
+  [
+   294.48,
+   -21.31,
+   292.93,
+   -36.74
+  ],
+  [
+   292.93,
+   -36.74,
+   281.22,
+   -47.63
+  ],
+  [
+   281.22,
+   -47.63,
+   280.92,
+   -61.2
+  ],
+  [
+   280.92,
+   -61.2,
+   290.81,
+   -73.45
+  ],
+  [
+   290.81,
+   -73.45,
+   296.6,
+   -88.38
+  ],
+  [
+   296.6,
+   -88.38,
+   302.04,
+   -103.41
+  ],
+  [
+   302.04,
+   -103.41,
+   302.13,
+   -119.38
+  ],
+  [
+   302.13,
+   -119.38,
+   300.65,
+   -135.33
+  ],
+  [
+   300.65,
+   -135.33,
+   299.6,
+   -151.32
+  ],
+  [
+   299.6,
+   -151.32,
+   295.8,
+   -166.87
+  ],
+  [
+   295.8,
+   -166.87,
+   289.71,
+   -181.68
+  ],
+  [
+   289.71,
+   -181.68,
+   280.81,
+   -194.96
+  ],
+  [
+   280.81,
+   -194.96,
+   269.29,
+   -206.08
+  ],
+  [
+   269.29,
+   -206.08,
+   256.51,
+   -215.71
+  ],
+  [
+   256.51,
+   -215.71,
+   241.58,
+   -221.2
+  ],
+  [
+   241.58,
+   -221.2,
+   225.64,
+   -222.9
+  ],
+  [
+   225.64,
+   -222.9,
+   209.64,
+   -223.13
+  ],
+  [
+   209.64,
+   -223.13,
+   193.78,
+   -220.87
+  ],
+  [
+   193.78,
+   -220.87,
+   177.95,
+   -218.32
+  ],
+  [
+   177.95,
+   -218.32,
+   161.99,
+   -216.99
+  ],
+  [
+   161.99,
+   -216.99,
+   146.02,
+   -218.09
+  ],
+  [
+   146.02,
+   -218.09,
+   130.41,
+   -221.72
+  ],
+  [
+   130.41,
+   -221.72,
+   114.62,
+   -224.32
+  ],
+  [
+   114.62,
+   -224.32,
+   98.63,
+   -225.37
+  ],
+  [
+   98.63,
+   -225.37,
+   82.81,
+   -227.96
+  ],
+  [
+   82.81,
+   -227.96,
+   66.83,
+   -228.33
+  ],
+  [
+   66.83,
+   -228.33,
+   50.84,
+   -227.25
+  ],
+  [
+   50.84,
+   -227.25,
+   35.14,
+   -224.1
+  ],
+  [
+   35.14,
+   -224.1,
+   19.51,
+   -220.61
+  ],
+  [
+   19.51,
+   -220.61,
+   3.58,
+   -218.89
+  ],
+  [
+   3.58,
+   -218.89,
+   -12.4,
+   -219.57
+  ],
+  [
+   -12.4,
+   -219.57,
+   -28.11,
+   -222.77
+  ],
+  [
+   -28.11,
+   -222.77,
+   -44.04,
+   -224.41
+  ],
+  [
+   -44.04,
+   -224.41,
+   -59.99,
+   -225.91
+  ],
+  [
+   -59.99,
+   -225.91,
+   -75.9,
+   -227.82
+  ],
+  [
+   -75.9,
+   -227.82,
+   -91.87,
+   -226.87
+  ],
+  [
+   -91.87,
+   -226.87,
+   -107.62,
+   -223.87
+  ],
+  [
+   -107.62,
+   -223.87,
+   -123.35,
+   -220.8
+  ],
+  [
+   -123.35,
+   -220.8,
+   -139.14,
+   -218.07
+  ],
+  [
+   -139.14,
+   -218.07,
+   -155.16,
+   -217.61
+  ],
+  [
+   -155.16,
+   -217.61,
+   -171.17,
+   -217.86
+  ],
+  [
+   -171.17,
+   -217.86,
+   -187.07,
+   -219.87
+  ],
+  [
+   -187.07,
+   -219.87,
+   -202.83,
+   -222.8
+  ],
+  [
+   -202.83,
+   -222.8,
+   -218.73,
+   -224.57
+  ],
+  [
+   -218.73,
+   -224.57,
+   -234.74,
+   -223.8
+  ],
+  [
+   -234.74,
+   -223.8,
+   -250.54,
+   -221.29
+  ],
+  [
+   -250.54,
+   -221.29,
+   -266.15,
+   -217.68
+  ],
+  [
+   -266.15,
+   -217.68,
+   -281.75,
+   -214.0
+  ],
+  [
+   -281.75,
+   -214.0,
+   -296.53,
+   -207.84
+  ],
+  [
+   -296.53,
+   -207.84,
+   -309.34,
+   -198.4
+  ]
+ ],
+ "sea": {
+  "y": -4.3,
+  "color": "1E88CC"
+ },
+ "spawn": [
+  26.0,
+  0.5,
+  0.0
+ ],
+ "fallbackFloors": [
+  [
+   -206.0,
+   -125.0,
+   266.0,
+   125.0
+  ],
+  [
+   -330.0,
+   -60.0,
+   -224.0,
+   50.0
+  ]
+ ],
+ "eggs": {
+  "center": [
+   -252.0,
+   0.0,
+   0.0
+  ],
+  "z": [
+   -21.0,
+   -7.0,
+   7.0,
+   21.0
+  ],
+  "facing": [
+   1,
+   0,
+   0
+  ]
+ }
+}

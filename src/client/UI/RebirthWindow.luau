@@ -1,5 +1,5 @@
--- Rebirth window (GDD 3.8, 9.4). Two tabs: Rebirth (requirement, rewards, what resets / stays, the button)
--- and the Rebirth Tree (permanent perks for Rebirth Tokens).
+-- Rebirth window (GDD 3.8, 9.4): requirement, rewards, what resets / stays, the button.
+-- The "Tree" tab button opens the Rebirth Tree (UI/RebirthTree, full screen honeycomb; permanent perks for tokens).
 -- The button is two-step: the first tap asks "Sure?", the second sends Remotes.RequestRebirth.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -21,7 +21,6 @@ local create = Vide.create
 local source = Vide.source
 
 local C = Theme.Colors
-local Tree = Config.Rebirth.Tree
 
 local RebirthWindow = {}
 
@@ -32,18 +31,6 @@ end
 
 local function ready(): boolean
 	return State.earned() >= Formulas.rebirthRequirement(State.rebirths())
-end
-
-local function perkValueText(perk: string, level: number): string
-	local definition = Tree.Perks[perk]
-	if perk == "StartMoney" then
-		return `x{NumberFormat.short(definition.Step ^ level)}`
-	elseif perk == "Money" or perk == "OfflineRate" then
-		return `+{math.floor(definition.Step * level * 100 + 0.5)}%`
-	elseif perk == "OfflineTime" then
-		return `+{math.floor(definition.Step * level / 3600)}h`
-	end
-	return `+{definition.Step * level}`
 end
 
 type Reward = { icon: string, value: string, label: string, sub: string, color: Color3 }
@@ -394,189 +381,8 @@ local function rebirthPage(visible: () -> boolean, anim: Motion.Anim): Frame
 	} :: Frame
 end
 
-local function perkRow(order: number, perk: string): Frame
-	local definition = Tree.Perks[perk]
-	local function level(): number
-		return State.perks()[perk] or 0
-	end
-	local function maxed(): boolean
-		return level() >= definition.Max
-	end
-	local function canBuy(): boolean
-		return not maxed() and State.tokens() >= Tree.TokenCost
-	end
-	local pips = {}
-	for i = 1, definition.Max do
-		table.insert(pips, create "Frame" {
-			Name = "Pip" .. i,
-			LayoutOrder = i,
-			Size = UDim2.fromOffset(14, 14),
-			BackgroundColor3 = function()
-				return if level() >= i then C.Lemon else C.Ink
-			end,
-			create "UICorner" { CornerRadius = UDim.new(0.5, 0) },
-			Kit.outline(nil, 2),
-		})
-	end
-	return Kit.darkBox {
-		Name = perk,
-		LayoutOrder = order,
-		Size = UDim2.new(1, -6, 0, 62),
-		Line = function()
-			return if canBuy() then C.CardSelectedLine else C.CardLine
-		end,
-		Kit.text {
-			Name = "Title",
-			Text = definition.Name,
-			TextSize = 22,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(12, 6),
-			Size = UDim2.new(0.4, 0, 0, 26),
-		},
-		create "Frame" {
-			Name = "Pips",
-			Position = UDim2.new(0.4, 0, 0, 12),
-			Size = UDim2.fromOffset(120, 14),
-			BackgroundTransparency = 1,
-			create "UIListLayout" {
-				FillDirection = Enum.FillDirection.Horizontal,
-				Padding = UDim.new(0, 5),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
-			pips,
-		},
-		Kit.text {
-			Name = "Effect",
-			RichText = true,
-			Text = function()
-				local now = perkValueText(perk, level())
-				if maxed() then
-					return `{definition.Description}  <font color="#5EEB5B">{now} (MAX)</font>`
-				end
-				return `{definition.Description}  <font color="#5EEB5B">{now} » {perkValueText(perk, level() + 1)}</font>`
-			end,
-			TextSize = 16,
-			TextColor3 = C.Muted,
-			Gradient = false,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(12, 34),
-			Size = UDim2.new(1, -190, 0, 20),
-		},
-		Kit.button {
-			Name = "Buy",
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -10, 0.5, -1),
-			Size = UDim2.fromOffset(150, 42),
-			TextSize = 19,
-			Color = function()
-				if maxed() then
-					return "Gray"
-				end
-				return if canBuy() then "Yellow" else "Gray"
-			end,
-			Text = function()
-				if maxed() then
-					return "MAX"
-				end
-				return tostring(Tree.TokenCost)
-			end,
-			InlineIcon = function()
-				return if maxed() then "" else Ui.Icons.RebirthToken
-			end,
-			Activated = function()
-				if canBuy() then
-					Audio.play("Chime")
-					Remotes.BuyPerk:FireServer(perk)
-				else
-					Audio.play("Error")
-				end
-			end,
-		},
-	} :: Frame
-end
-
-local TOKENS_H = 36
-
-local function treePage(visible: () -> boolean): Frame
-	local rows = {}
-	for order, perk in Tree.Order do
-		table.insert(rows, perkRow(order, perk))
-	end
-	return create "Frame" {
-		Name = "TreePage",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Visible = visible,
-		-- token balance: the token icon and the count
-		create "Frame" {
-			Name = "Tokens",
-			Size = UDim2.new(1, 0, 0, TOKENS_H),
-			BackgroundTransparency = 1,
-			create "UIListLayout" {
-				FillDirection = Enum.FillDirection.Horizontal,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0, 8),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
-			create "ImageLabel" {
-				Name = "TokenIcon",
-				LayoutOrder = 1,
-				Size = UDim2.fromOffset(TOKENS_H, TOKENS_H),
-				BackgroundTransparency = 1,
-				Image = Ui.Icons.RebirthToken,
-				ScaleType = Enum.ScaleType.Fit,
-			},
-			Kit.text {
-				Name = "Count",
-				LayoutOrder = 2,
-				Text = function()
-					return tostring(State.tokens())
-				end,
-				TextSize = 30,
-				StrokeThickness = 3,
-				Gradient = ColorSequence.new(Theme.Palettes.Yellow.light, Theme.Palettes.Yellow.bottom),
-				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, TOKENS_H),
-			},
-			Kit.text {
-				Name = "Label",
-				LayoutOrder = 3,
-				Text = function()
-					return `Rebirth Token{if State.tokens() == 1 then "" else "s"}`
-				end,
-				TextSize = 18,
-				TextColor3 = C.Muted,
-				Gradient = false,
-				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, TOKENS_H),
-			},
-		},
-		create "ScrollingFrame" {
-			Name = "Perks",
-			Position = UDim2.fromOffset(0, TOKENS_H + 6),
-			Size = UDim2.new(1, 0, 1, -(TOKENS_H + 6)),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ScrollBarThickness = 0, -- scrolls by drag / wheel, the bar itself is not drawn
-			ScrollBarImageTransparency = 1,
-			VerticalScrollBarInset = Enum.ScrollBarInset.None,
-			ScrollingDirection = Enum.ScrollingDirection.Y,
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			CanvasSize = UDim2.new(),
-			create "UIListLayout" {
-				Padding = UDim.new(0, 8),
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			},
-			create "UIPadding" { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 6) },
-			rows,
-		},
-	} :: Frame
-end
-
 function RebirthWindow.render(anim: Motion.Anim)
-	local tab = source("Rebirth")
-	local function tabButton(order: number, name: string, icon: string)
+	local function tabButton(order: number, name: string, icon: string, selected: boolean, activated: (() -> ())?)
 		return Kit.button {
 			Name = name,
 			LayoutOrder = order,
@@ -585,18 +391,14 @@ function RebirthWindow.render(anim: Motion.Anim)
 			Color = "Green",
 			Shine = false,
 			Size = UDim2.fromOffset(60, 60),
-			Selected = function()
-				return tab() == name
-			end,
-			Activated = function()
-				tab(name)
-			end,
+			Selected = selected,
+			Activated = activated,
 		}
 	end
 	return Kit.window {
 		Name = "Rebirth",
 		Title = function()
-			return if tab() == "Tree" then "Rebirth Tree" else `Rebirth #{State.rebirths() + 1}`
+			return `Rebirth #{State.rebirths() + 1}`
 		end,
 		Color = "Green",
 		Icon = Ui.Icons.Rebirth,
@@ -607,16 +409,15 @@ function RebirthWindow.render(anim: Motion.Anim)
 		Kit.windowScale(anim.scale),
 		OnClose = State.close,
 		Tabs = {
-			tabButton(1, "Rebirth", Ui.Icons.Rebirth),
-			tabButton(2, "Tree", Ui.Icons.Upgrade),
+			tabButton(1, "Rebirth", Ui.Icons.Rebirth, true),
+			tabButton(2, "Tree", Ui.Icons.Upgrade, false, function()
+				State.window("RebirthTree")
+			end),
 		},
 		Body = {
 			rebirthPage(function()
-				return tab() == "Rebirth"
+				return true
 			end, anim),
-			treePage(function()
-				return tab() == "Tree"
-			end),
 		},
 	}
 end

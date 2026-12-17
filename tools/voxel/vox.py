@@ -60,6 +60,17 @@ PALETTE = {
     # --- telek elemek (Voxel biblia 9–10. fejezet); a meglévő cellák helye nem változhat, ezért a végére ---
     "J01": "2E8A2E", "J02": "4AB84A", "J03": "7AD86A",  # pénz köteg zöld
     "O01": "9A70B0", "O02": "B48CC8", "O03": "D4B8E4",  # Merge Pad mályva
+    # --- sziget (tools/island): szikla, gyep, homok, víz, ösvény, lombok, virágzó / őszi fák; szintén a végére ---
+    "I01": "E8BC80", "I02": "D69C5E", "I03": "F7E0B4", "I04": "A86E44",  # homokkő: közép, sötét sáv, világos párkány, legsötétebb
+    "I05": "86D145", "I06": "76C33B", "I07": "9DDC50", "I08": "4C9E2D",  # gyep: fő, közép, világos, sötét perem
+    "I09": "F8E4B0", "I10": "E6CA8C",  # homok: világos, nedves
+    "I11": "4ACBF2", "I12": "A8EFF8", "I13": "35B8E6", "I14": "1E88CC",  # víz: folyó, vízesés / sekély, sekély, mély
+    "I15": "DEBD84", "I16": "F6ECD4",  # ösvény: föld, kő
+    "I17": "3DAD4C", "I18": "268A3A", "I19": "66CC58",  # fa lomb: közép, sötét, világos
+    "I20": "C9834A", "I21": "B4E462", "I22": "67B63A",  # narancsbarna kősáv, sárgászöld és mélyzöld fűfolt
+    "I23": "F7A8C4", "I24": "FFD3E2", "I25": "E07AA5",  # virágzó fa: közép, világos, mély rózsaszín
+    "I26": "F28C28", "I27": "F9C846", "I28": "D9542B",  # őszi fa: narancs, sárga, vörös
+    "I29": "EFE9DC", "I30": "3B342E", "I31": "E8372C",  # nyírfa kéreg, nyírfa sötét folt, alma piros
 }
 
 PALETTE_ORDER = list(PALETTE.keys())

@@ -1,0 +1,157 @@
+{
+ "Chef_Head": {
+  "unit": 0.125,
+  "meshes": {
+   "Main": {
+    "node": "Chef_Head",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     16,
+     12,
+     13
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   16,
+   12,
+   13
+  ],
+  "total": [
+   16,
+   12,
+   13
+  ],
+  "attributes": {}
+ },
+ "Chef_Hat": {
+  "unit": 0.125,
+  "meshes": {
+   "Main": {
+    "node": "Chef_Hat",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     16,
+     13,
+     16
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   16,
+   13,
+   16
+  ],
+  "total": [
+   16,
+   13,
+   16
+  ],
+  "attributes": {}
+ },
+ "Chef_Torso": {
+  "unit": 0.125,
+  "meshes": {
+   "Main": {
+    "node": "Chef_Torso",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     16,
+     16,
+     10
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   16,
+   16,
+   10
+  ],
+  "total": [
+   16,
+   16,
+   10
+  ],
+  "attributes": {}
+ },
+ "Chef_Arm": {
+  "unit": 0.125,
+  "meshes": {
+   "Main": {
+    "node": "Chef_Arm",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     6,
+     16,
+     6
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   6,
+   16,
+   6
+  ],
+  "total": [
+   6,
+   16,
+   6
+  ],
+  "attributes": {}
+ },
+ "Chef_Leg": {
+  "unit": 0.125,
+  "meshes": {
+   "Main": {
+    "node": "Chef_Leg",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     7,
+     16,
+     8
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   7,
+   16,
+   8
+  ],
+  "total": [
+   7,
+   16,
+   8
+  ],
+  "attributes": {}
+ }
+}

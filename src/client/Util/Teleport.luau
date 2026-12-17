@@ -29,9 +29,9 @@ function Teleport.home()
 end
 
 function Teleport.eggs()
-	local center = Config.Pets.Plaza.Center
-	local position = center + Vector3.new(0, 3, 9)
-	moveTo(CFrame.lookAt(position, center + Vector3.new(0, 3, 0)))
+	local plaza = Config.Pets.Plaza
+	local position = plaza.Center + plaza.Facing * 12 + Vector3.new(0, 3, 0)
+	moveTo(CFrame.lookAt(position, plaza.Center + Vector3.new(0, 3, 0)))
 end
 
 return Teleport

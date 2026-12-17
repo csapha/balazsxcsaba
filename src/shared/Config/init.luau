@@ -22,6 +22,7 @@ local Config = {
 	Tutorial = require(script.Tutorial),
 	SeasonPass = require(script.SeasonPass),
 	Play = require(script.Play),
+	Sky = require(script.Sky),
 }
 
 return table.freeze(Config)

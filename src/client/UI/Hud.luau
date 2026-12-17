@@ -30,6 +30,7 @@ local OfferToast = require(script.Parent.OfferToast)
 local OfflineWindow = require(script.Parent.OfflineWindow)
 local PetsWindow = require(script.Parent.PetsWindow)
 local RebirthWindow = require(script.Parent.RebirthWindow)
+local RebirthTree = require(script.Parent.RebirthTree)
 local RewardsWindow = require(script.Parent.RewardsWindow)
 local SeasonPassWindow = require(script.Parent.SeasonPassWindow)
 local SettingsWindow = require(script.Parent.SettingsWindow)
@@ -637,6 +638,8 @@ function Hud.mount(data: any)
 			AnimatedWindow(hasOffline, OfflineWindow.render),
 		})
 	end, playerGui)
+	-- the Rebirth Tree: full screen honeycomb in its own ScreenGui (State.window() == "RebirthTree")
+	Vide.mount(RebirthTree, playerGui)
 
 	-- Studio testing: set the player's "UiWindow" attribute (e.g. from the command bar) to open a window.
 	if game:GetService("RunService"):IsStudio() then

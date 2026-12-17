@@ -1,6 +1,8 @@
 -- Chef vizuál (GDD 3.6, 12.2): a szerver a plot.Chefs/Chef{i} attribútumaiba írja a körút fázisát,
--- a kliens ebből interpolálja a helyzetet és kirajzol egy egyszerű, blokkos chef figurát
--- (fehér ruha, szakácssapka – placeholder, később modell).
+-- a kliens ebből interpolálja a helyzetet és kirajzolja a chef figurát.
+-- A figura voxel modell (tools/voxel/chef.py: Chef_Head / Hat / Torso / Arm / Leg, Config.VoxelModels); a blokkos
+-- részek (rig.parts) a csontváza: azok mozognak, a voxel részek minden képkockán hozzájuk igazodnak
+-- (syncVoxel). Amíg a meshek töltődnek (vagy ha nem sikerül), a blokkos figura látszik helyőrzőként.
 --   séta: lábak/karok lengenek; schnitzelt visz: a kezében halom
 --   alvás: lefekszik, és a tulajdonosnak "Wake up!" prompt (E / koppintás) → Remotes.WakeChef
 --   GDD 10 VFX: alvás közben felszálló, imbolygó "Z" betűk és a horkolás ütemére fújódó, néha kipukkanó
@@ -20,6 +22,7 @@ local Ui = require(ReplicatedStorage.Shared.Ui)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
+local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
 local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
@@ -49,9 +52,23 @@ local SPEED_LINES = { -- (x, y) on the torso's back, local
 	Vector2.new(0.45, 1.25),
 	Vector2.new(0.1, -1.4),
 }
+-- A voxel részek: melyik modell, melyik blokkos részhez igazodik, és mennyivel van eltolva tőle (a fej és a
+-- láb modellje elöl egy voxellel kilóg – orr / bajusz, cipőorr –, ezért a közepük 0,0625-tel előrébb van).
+local VOXEL_PARTS = {
+	{ name = "Torso", model = "Chef_Torso", bone = "Torso", offset = CFrame.new() },
+	{ name = "Head", model = "Chef_Head", bone = "Head", offset = CFrame.new(0, 0.15, -0.0625) },
+	{ name = "Hat", model = "Chef_Hat", bone = "Head", offset = CFrame.new(0, 1.7125, 0) },
+	{ name = "LeftArm", model = "Chef_Arm", bone = "LeftArm", offset = CFrame.new(0.05, 0, 0) },
+	{ name = "RightArm", model = "Chef_Arm", bone = "RightArm", offset = CFrame.new(-0.05, 0, 0) },
+	{ name = "LeftLeg", model = "Chef_Leg", bone = "LeftLeg", offset = CFrame.new(0, 0, -0.0625) },
+	{ name = "RightLeg", model = "Chef_Leg", bone = "RightLeg", offset = CFrame.new(0, 0, -0.0625) },
+}
+local VOXEL_NAMES = { "Chef_Torso", "Chef_Head", "Chef_Hat", "Chef_Arm", "Chef_Leg" }
+
 type Rig = {
 	model: Model,
 	parts: { [string]: BasePart },
+	voxel: { MeshPart }?, -- a voxel részek a VOXEL_PARTS sorrendjében (nil: még a blokkos figura látszik)
 	carried: { BasePart },
 	carriedKey: string, -- a kézben lévő modellek ehhez az összetételhez készültek
 	zzz: BillboardGui,
@@ -244,6 +261,23 @@ local function buildRig(chef: Configuration, plot: Model): Rig
 		prompt = prompt,
 		facing = 0,
 	}
+	VoxelModel.whenLoaded(VOXEL_NAMES, function()
+		if not model.Parent then
+			return
+		end
+		local voxel = {}
+		for i, spec in VOXEL_PARTS do
+			local mesh = VoxelModel.create(spec.model, CFrame.new())
+			mesh.Name = "Voxel" .. spec.name
+			mesh.CFrame = parts[spec.bone].CFrame * spec.offset
+			mesh.Parent = model
+			voxel[i] = mesh
+		end
+		for _, bone in parts do
+			bone.Transparency = 1
+		end
+		rig.voxel = voxel
+	end)
 	return rig
 end
 
@@ -260,6 +294,16 @@ local function updateCarriedModels(rig: Rig, mixText: string, carrying: number)
 		if piece:GetAttribute("Model") ~= SchnitzelModel.nameForLevel(level) then
 			piece:Destroy()
 			rig.carried[i] = newCarried(i, level, rig.model)
+		end
+	end
+end
+
+-- A voxel részek a blokkos csontváz mai helyzetére (a pose és a pofon utáni fejrándulás után hívandó).
+local function syncVoxel(rig: Rig)
+	local voxel = rig.voxel
+	if voxel then
+		for i, spec in VOXEL_PARTS do
+			voxel[i].CFrame = rig.parts[spec.bone].CFrame * spec.offset
 		end
 	end
 end
@@ -460,6 +504,7 @@ local function update()
 				rig.parts.Hat.CFrame = turned * head:ToObjectSpace(rig.parts.Hat.CFrame)
 				rig.parts.Head.CFrame = turned
 			end
+			syncVoxel(rig)
 
 			local near = (rig.parts.Head.Position - camera.CFrame.Position).Magnitude < FX_DISTANCE
 			if sleeping then

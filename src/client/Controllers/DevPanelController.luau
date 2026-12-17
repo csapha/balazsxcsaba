@@ -1,5 +1,6 @@
 -- Studio only: a small "VFX TEST" panel on the left edge, one button per effect scene (DevService scenes: the
 -- player is put where the effect is seen and the event is triggered). Not created in a live game.
+-- The V key hides / shows the whole panel (Input Action System).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -28,6 +29,8 @@ local BUTTONS = {
 	{ "aura", "Aura level 1", "_:1" },
 	{ "aura", "Aura level 5", "_:5" },
 }
+
+local TOGGLE_KEY = Enum.KeyCode.V
 
 local DevPanelController = {}
 
@@ -76,8 +79,12 @@ function DevPanelController.init()
 		header.Text = "VFX TEST (Studio) [-]"
 		header.LayoutOrder = 0
 		header.Parent = frame
-		local spacer = Instance.new("Frame") -- the header's row: the second cell stays empty
+		local spacer = Instance.new("TextLabel") -- the header's row: the second cell is the key hint
 		spacer.BackgroundTransparency = 1
+		spacer.Font = Enum.Font.GothamMedium
+		spacer.TextSize = 12
+		spacer.TextColor3 = Color3.fromRGB(190, 190, 205)
+		spacer.Text = `[{TOGGLE_KEY.Name}] hide / show`
 		spacer.LayoutOrder = 0
 		spacer.Parent = frame
 		header.Activated:Connect(function()
@@ -110,6 +117,22 @@ function DevPanelController.init()
 				end
 			end)
 		end
+
+		-- V: hide / show the whole panel (not while typing: a focused TextBox sinks the key)
+		local context = Instance.new("InputContext")
+		context.Name = "DevVfxInput"
+		local toggle = Instance.new("InputAction")
+		toggle.Name = "Toggle"
+		toggle.Type = Enum.InputActionType.Bool
+		local binding = Instance.new("InputBinding")
+		binding.KeyCode = TOGGLE_KEY
+		binding.Parent = toggle
+		toggle.Parent = context
+		toggle.Pressed:Connect(function()
+			gui.Enabled = not gui.Enabled
+		end)
+		context.Parent = gui
+
 		gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	end)
 end

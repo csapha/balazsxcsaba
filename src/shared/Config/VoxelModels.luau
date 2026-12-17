@@ -4,7 +4,7 @@
 -- Size: a fő mesh mérete. Bounds: az egész modell (minden rész) befoglaló doboza a fő mesh középpontjához
 -- képest. Parts: külön meshek (Glow = Neon, Glass = átlátszó, Tint = a tartó színe, a többi a paletta textúra).
 return table.freeze({
-	Palette = "rbxassetid://138130890109507",
+	Palette = "rbxassetid://124575206674915",
 	Textures = table.freeze({
 		ConveyorArrows = "rbxassetid://78733197494726",
 		FloorTiles = "rbxassetid://92350485347990",
@@ -34,6 +34,36 @@ return table.freeze({
 			Mesh = "rbxassetid://118094096101552",
 			Size = Vector3.new(12, 0.75, 12.5),
 			Bounds = table.freeze({ Min = Vector3.new(-6, -0.375, -6.25), Max = Vector3.new(6, 0.375, 6.25) }),
+			Parts = table.freeze({}),
+		}),
+		Chef_Arm = table.freeze({
+			Mesh = "rbxassetid://132755560401377",
+			Size = Vector3.new(0.75, 2, 0.75),
+			Bounds = table.freeze({ Min = Vector3.new(-0.375, -1, -0.375), Max = Vector3.new(0.375, 1, 0.375) }),
+			Parts = table.freeze({}),
+		}),
+		Chef_Hat = table.freeze({
+			Mesh = "rbxassetid://108765873593213",
+			Size = Vector3.new(2, 1.625, 2),
+			Bounds = table.freeze({ Min = Vector3.new(-1, -0.812, -1), Max = Vector3.new(1, 0.812, 1) }),
+			Parts = table.freeze({}),
+		}),
+		Chef_Head = table.freeze({
+			Mesh = "rbxassetid://108599826846430",
+			Size = Vector3.new(2, 1.5, 1.625),
+			Bounds = table.freeze({ Min = Vector3.new(-1, -0.75, -0.812), Max = Vector3.new(1, 0.75, 0.812) }),
+			Parts = table.freeze({}),
+		}),
+		Chef_Leg = table.freeze({
+			Mesh = "rbxassetid://89689080516088",
+			Size = Vector3.new(0.875, 2, 1),
+			Bounds = table.freeze({ Min = Vector3.new(-0.438, -1, -0.5), Max = Vector3.new(0.438, 1, 0.5) }),
+			Parts = table.freeze({}),
+		}),
+		Chef_Torso = table.freeze({
+			Mesh = "rbxassetid://131605544133857",
+			Size = Vector3.new(2, 2, 1.25),
+			Bounds = table.freeze({ Min = Vector3.new(-1, -1, -0.625), Max = Vector3.new(1, 1, 0.625) }),
 			Parts = table.freeze({}),
 		}),
 		Collector_Tray = table.freeze({

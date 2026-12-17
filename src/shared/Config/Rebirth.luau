@@ -31,6 +31,19 @@ return table.freeze({
 	Tree = table.freeze({
 		TokenCost = 1,
 		Order = table.freeze({ "Money", "StartMoney", "StartChefs", "StartGeneration", "OfflineTime", "OfflineRate" }),
+		-- A fa nézete (Client/UI/RebirthTree, 2026-12-17): méhsejt, a közepén a Rebirth hatszög, onnan hat ág.
+		-- Egy perk minden szintje külön hatszög az ágán (Money 1..5); a mentés nem változott (perk → szint).
+		-- A lépések { dq, dr } axiális lépések a lapos tetejű hatszögrácson: { 0, -1 } fel, { 0, 1 } le,
+		-- { 1, -1 } jobbra fel, { 1, 0 } jobbra le, { -1, 0 } balra fel, { -1, 1 } balra le. Az i. szint az
+		-- előző hatszögtől a Steps[i] lépésre van (ha kevesebb lépés van, mint szint, az utolsó ismétlődik).
+		Branches = table.freeze({
+			Money = table.freeze({ { 1, -1 }, { 1, -1 }, { 1, 0 }, { 1, -1 }, { 1, 0 } }),
+			OfflineTime = table.freeze({ { -1, 0 }, { -1, 0 }, { -1, 1 }, { -1, 0 }, { -1, 1 } }),
+			StartMoney = table.freeze({ { 1, 0 } }),
+			OfflineRate = table.freeze({ { -1, 1 } }),
+			StartGeneration = table.freeze({ { 0, -1 } }),
+			StartChefs = table.freeze({ { 0, 1 } }),
+		}),
 		Perks = table.freeze({
 			Money = table.freeze({ Name = "Money", Description = "+10% money per level", Step = 0.10, Max = 5 }),
 			StartMoney = table.freeze({ Name = "Start Money", Description = "x10 starting money after rebirth", Step = 10, Max = 3 }),

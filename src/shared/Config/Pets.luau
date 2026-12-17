@@ -291,10 +291,14 @@ Pets.MaxInventory = 50
 Pets.GoldenCount = 5 -- ennyi azonos pet → 1 arany
 Pets.GoldenMultiplier = 2 -- az arany pet bónusza ennyiszeres (playteszt 2026-12-13: 3 → 2)
 
--- Tojás tér az utca közepén (világ koordináták)
+-- Tojás tér a tojás farmon, a folyón túl (a sziget része, Config.IslandModels.Eggs; világ koordináták):
+-- a tojások egy sorban (Along), az elejük (Facing) kelet felé, a híd felé néz. A sziget generátor
+-- (tools/island/layout.py EGG_X / EGG_Z) ezt a helyet szabadon hagyja.
 Pets.Plaza = table.freeze({
-	Center = Vector3.new(0, 0, 0),
-	Spacing = 14, -- a tojások közötti távolság (X)
+	Center = Vector3.new(-252, 0, 0),
+	Along = Vector3.new(0, 0, 1), -- a tojások sora
+	Facing = Vector3.new(1, 0, 0), -- a tojások eleje, ide áll a játékos
+	Spacing = 14, -- a tojások közötti távolság
 	OpenDistance = 10, -- "Nyisd ki" prompt távolsága
 })
 

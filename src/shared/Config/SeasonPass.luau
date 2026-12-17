@@ -35,7 +35,7 @@ return table.freeze({
 		Id = 1,
 		Name = "Crispy Beginnings",
 		StartsAt = 1794787200, -- 2026-11-16 00:00 UTC
-		EndsAt = 1794787200 + 30 * DAY, -- 2026-12-16 00:00 UTC
+		EndsAt = 1794787200 + 60 * DAY, -- 2027-01-15 00:00 UTC (meghosszabbítva 2026-12-17, eredetileg 30 nap)
 	}),
 	-- Studióban a lejárt / még el nem kezdődött szezon is fut (teszteléshez)
 	StudioAlwaysActive = true,

@@ -689,7 +689,7 @@ src/
 ### Ami még hiányzik a tervből (átnézve 2026-12-16, kód + Studio)
 **Kiadás előtt kell:**
 1. **Gamepass / dev product ID-k** (B1): mind 0 a `Config/Shop.luau`-ban (53 db) → enélkül nincs bevétel. Group ID is 0.
-2. **Schnitzel Pass 1. szezon ma (2026-12-16 00:00 UTC) lejárt** → élesben a Pass ikon eltűnt. Kell a 2. szezon (új `Id`, dátumok, jutalmak a `Config/SeasonPass.luau`-ban); jó alkalom egy karácsonyi szezonra.
+2. **Schnitzel Pass 1. szezon meghosszabbítva** (2026-12-17): 30 helyett 60 nap, **2027-01-15 00:00 UTC**-ig tart (`Config/SeasonPass.luau`, az `Id` maradt 1, így a haladás megmarad). Addigra kell a 2. szezon (új `Id`, dátumok, jutalmak).
 3. **Mobilon kipróbálni** (szorzók panel, Pass ablak, HUD) – eddig csak PC-n volt teszt.
 4. **Valódi DataStore-ral tesztelni** a mentést és a migrációt (eddig csak Mock).
 
@@ -789,7 +789,7 @@ Ami ma elkészült (a részletek lent, a saját fejezetükben):
 - Rebirth-fa (külön fül): Pénz, Kezdőpénz, Kezdő chefek, Kezdő generáció, Offline idő, Offline arány – szintenként 1 token.
 
 ### 3.9 Petek
-- Tojás tér az utca közepén, 4 tojás ($100K / $1M / $100M / $10B), 16 pet, 5 ritkaság; tojásnyitás animáció, legendás petnél chat bejelentés.
+- Tojás tér (2026-12-14 óta a sziget tojás farmján, a folyón túl), 4 tojás ($100K / $1M / $100M / $10B), 16 pet, 5 ritkaság; tojásnyitás animáció, legendás petnél chat bejelentés.
 - Bónuszok: Pénz, Sütés (gyorsabb sütők), Szerencse, Chef sebesség; 3 aktív pet.
 - Pet ablak: leltár (max 50), felszerelés, törlés, 5 azonos → arany pet (3× bónusz). A petek követik a játékost.
 
@@ -968,6 +968,25 @@ vár, közben csak eladó fejlesztést tud venni). Az "első merge 1 mp" azért 
 - **`VoxelModel.attach`:** másik modellel újrahívva lecseréli a régit (a régi addig látszik, amíg az új betöltődik), azonos modellel nem csinál semmit. Új opció: `keepHolder` (a tartó látszik tovább, pl. a tábla a keretben).
 - **Telek:** pixel art textúrák (4×-es nagyítás, éles fugák): homokszínű kockás csempe a padlón morzsákkal, terrakotta csempe a sütő platform tetején, fehér metrócsempe piros sávval és acél peremmel a platform oldalfalain. Új modellek (`plot.py`): tulajdonos tábla oszlopon schnitzel képpel, fa keret a generáció táblának és a ritkaság táblának, zöld szőtt szőnyeg párnákkal a chef pihenőn. Kerítés nincs, hogy ne zárjon el utat.
 - **Javítások playtest után:** (1) a sütő modellek nem jelentek meg, mert a sütő Part a telekre kerülés előtt kapja a modellt, és a csere-logika ezt kihagyta (`VoxelModel.attach` most szülő nélküli tartóval is épít). (2) A slot talapzat a platformba volt süllyesztve, csak 0,04 stud lógott ki, ami messziről / lapos szögből eltűnt vagy félig kilógónak látszott: most a platformon áll, a sütők 0,38 studdal feljebb, a talapzaton. (3) A voxel meshek `RenderFidelity = Precise`-szel töltődnek (az Automatic távolról szétszedte a vékony lapokat). (4) A gombok párnája nem Neon többé (túl rikító volt), a Next Generation gomb csak a színével jelzi, ha lehet váltani.
+
+### A sziget – pálya a telkek körül (2026-12-14) – ✅ Studióban tesztelve
+- **Kinézet:** rajzfilmes, izometrikus voxel sziget (referencia kép alapján): a völgyben a telkek és az utca, körben két szintes, csíkos sziklás teraszok (északon 10 / 26, délen 10 / 24 stud) faragott lépcsőkkel, vízesések és tavacskák, folyó fahíddal, nyugaton kerítéses **tojás farm** (ól, kút, szénabálák, tökök), keleten homokos strand stéggel, csónakkal, napernyőkkel. A szökőkút az utca közepén áll, a teraszokon schnitzel szobor és klopfoló szobor, szélmalom, házikók, piaci standok.
+- **Színek:** a teraszok tetejére 29 virágos rét (2 studos pixel cellák, rétenként más színpár), a peremeken csomós virágszegély, virágzó bokrok, vegyes fák (kerek, almás, virágzó, őszi, nyír, fenyő, egy óriásfa). A fák nem lógnak egymásba, a lépcsők és ösvények előtt szabad sáv van.
+- **Generátor:** `tools/island/` (Python + Blender): `layout.py` (méretek, helyek), `geo.py` (geometria, ütközés nyilvántartás), `ground.py` (talaj raszter, elhelyezési szabályok), `props.py` (kellék modellek), `make_island.py` (építés, Blender előnézet, GLB export + `assets/models/island.json` manifest), `check_clipping.py` (gyors ellenőrzés: semmi nem lóg egymásba, nem süllyed a talajba, nem lebeg, nem áll sziklafal tövében), `mesh_check.py` (pontos háromszög szintű ellenőrzés Blenderben), `export_luau.py` (→ `Config/IslandModels.luau`).
+- **Méret:** 27 nagy darab + 38 kellék sablon (362 elhelyezés), összesen kb. 146 ezer háromszög, egyik mesh sem lépi át a 20 ezres határt. A paletta 146 színre bővült (I01–I31 sziget színek a végén, a régi cellák nem mozdultak), újra fel lett töltve.
+- **Feltöltés:** egy GLB Model asset (`SchnitzelIsland`) + az új paletta; a mesh ID-k a `roblox_ids.json` `island` részében (Studióból kiolvasva).
+- **Játékban (`Lib/IslandBuilder.luau`, a `PlotBuilder.buildWorld` hívja):** futásidőben, asset ID-kból épül (a fő place-be nem kell menteni semmit). A teraszok, lépcsők, híd, stég, farm, szökőkút pontos ütközőt kapnak, a fák törzse és a házak burok ütközőt, a virágok, fű, víz, ösvények nem ütköznek (és a kamerát sem takarják). Tenger lap, láthatatlan falak a part mentén, tartalék padló, amíg a talaj töltődik. A place `Baseplate`-je eltűnik (eltakarná a tengert), a `SpawnLocation` a szökőkút mellé kerül. A lámpák izzója Neon + fény, a szélmalom lapátjai forognak (`Controllers/IslandController.luau`, csak kliens).
+- **Tojás tér:** a farmra költözött (`Config.Pets.Plaza`: közép −252, 0, 0, a tojások Z mentén sorban, kelet felé néznek), a tojások szalma fészekben ülnek, a VIP sáv mögöttük (`Config.Shop.Vip.Area`), az "Eggs" teleport elé visz.
+- **Ellenőrizve:** betöltés kb. 8 mp; 7400 pontos sugár teszt: a járható felület 97%-a 0,1 studon belül a terv szerinti magasságban, a sziklák ütközője legfeljebb 2–3,5 studdal lóg ki a perem tetejénél; minden lépcső megmászható, a híd és az utca járható.
+
+### Égbolt, tojás panel, skill fa, chef modell (2026-12-17)
+- **Égbolt és fények:** `Config/Sky.luau` (skybox, Lighting, Atmosphere, színkorrekció, lámpák), a szerver `IslandBuilder.buildSky()` állítja be. Nincs dinamikus felhő.
+- **Sziget betöltés:** a kész meshek az ütközőikkel a place-ben vannak (`ServerStorage.IslandCache`), így a sziget ~0,2 mp alatt áll össze (előtte 8–16 mp). Új sziget mesh feltöltése után Studióban, szerkesztő módban: `require(game.ServerScriptService.Server.Lib.IslandBuilder).bake()`, majd a place mentése. A gyorsítótár a place-ben van, nem a gitben.
+- **Tojás panel:** egy közös kártya a tojás mellett (esélyek + a három nyitás gomb egy sorban), fix méret a világban (`EggOddsController`). A tojás neve, a tutorial nyíl és a VIP tábla is fix világbeli méretű.
+- **Rebirth fa:** méhsejt skill fa teljes képernyőn (`UI/RebirthTree.luau`, elrendezés: `Config.Rebirth.Tree.Branches`); amíg nyitva van, a többi UI eltűnik. A mentés és a szerver nem változott.
+- **Chef modell:** voxel figura öt meshből (`tools/voxel/chef.py`, `Chef_*` a `Config.VoxelModels`-ben), a `ChefController` a régi blokkos csontvázhoz igazítja. ⚠ A részek illesztése Studióban képen nem lett ellenőrizve, csak játékban szemre.
+- **Dev VFX panel:** `V` billentyűvel elrejthető.
+- **Schnitzel Pass:** az 1. szezon 2027-01-15-ig tart.
 
 ### Későbbre hagyva
 - Lásd fent: "Ami még hiányzik a tervből" (2026-12-16, a teljes lista) és "Modellek – állapot".
