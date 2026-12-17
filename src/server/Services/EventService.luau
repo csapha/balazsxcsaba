@@ -44,6 +44,7 @@ local EventService = {}
 local rng = Random.new()
 local isStudio = RunService:IsStudio()
 local stormFolder: Folder
+local forced: string? = nil -- Studio (DevService VFX panel): this event comes next, right now
 
 local function interval(): number
 	if isStudio then
@@ -166,6 +167,14 @@ local function endEvent(id: string)
 	end
 end
 
+-- Studio only (DevService VFX panel): starts the given event now (or right after the running one).
+function EventService.debugStart(id: string)
+	if isStudio and Events.List[id] then
+		forced = id
+		EventState.instance:SetAttribute("NextAt", workspace:GetServerTimeNow())
+	end
+end
+
 function EventService.init()
 	stormFolder = Instance.new("Folder")
 	stormFolder.Name = "PanirStorm"
@@ -185,7 +194,8 @@ function EventService.start()
 			end
 
 			-- GDD 7.3: az első event fixen a Panírvihar (5 percnél, FirstEventDelay)
-			local id = if firstEvent then "PanirStorm" else pickEvent()
+			local id = forced or (if firstEvent then "PanirStorm" else pickEvent())
+			forced = nil
 			firstEvent = false
 			local now = workspace:GetServerTimeNow()
 			startEvent(id, now)

@@ -1,19 +1,58 @@
 -- GDD 7.2: a bought oven "falls from the sky" – BUMM, a puff of dust. The server marks it with the "Drop" attribute
 -- (not for merges or the first build on join); the fall is local (the parts are anchored, the server never moves
--- them again), so it costs no network.
+-- them again), so it costs no network. On your own plot the camera shakes a little on the landing (GDD 10); several
+-- ovens landing together (Buy 5 / 15) share one shake.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Ui = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ui"))
 local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
+local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
 
 local DROP_HEIGHT = 16
 local DROP_TIME = 0.32
+local SHAKE_TIME = 0.32
+local SHAKE_STRENGTH = 0.35 -- studs of camera offset at the start
+local SHAKE_DISTANCE = 60 -- only this close to the landing
 
 local player = Players.LocalPlayer
 
 local OvenDropController = {}
+
+local shakeStart = -math.huge
+local shaking = false
+
+local function kick(position: Vector3)
+	if not State.settings().effects then
+		return
+	end
+	if (workspace.CurrentCamera.CFrame.Position - position).Magnitude > SHAKE_DISTANCE then
+		return
+	end
+	shakeStart = os.clock()
+end
+
+-- a short, decaying jolt (mostly vertical: the oven hits the floor)
+local function updateShake()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	local t = (os.clock() - shakeStart) / SHAKE_TIME
+	if t >= 1 then
+		if shaking then
+			shaking = false
+			humanoid.CameraOffset = Vector3.zero
+		end
+		return
+	end
+	shaking = true
+	local strength = SHAKE_STRENGTH * (1 - t) ^ 2
+	local wobble = os.clock() * 55
+	humanoid.CameraOffset = Vector3.new(math.sin(wobble * 1.3) * 0.4, -math.abs(math.cos(wobble)), 0) * strength
+end
 
 local function puff(position: Vector3)
 	local part = Instance.new("Part")
@@ -69,6 +108,7 @@ local function drop(oven: BasePart)
 			local plot = oven:FindFirstAncestorWhichIsA("Model")
 			if plot and plot:GetAttribute("OwnerId") == player.UserId then
 				Audio.play("Impact")
+				kick(finals[1].Position)
 			end
 		end
 	end)
@@ -97,6 +137,7 @@ local function watchPlot(plot: Instance)
 end
 
 function OvenDropController.init()
+	RunService.RenderStepped:Connect(updateShake)
 	task.spawn(function()
 		local plots = workspace:WaitForChild("Plots")
 		plots.ChildAdded:Connect(watchPlot)

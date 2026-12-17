@@ -1,0 +1,232 @@
+{
+ "Egg_01_Breadcrumb_Open": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_01_Breadcrumb_Open",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     22,
+     15,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Top": {
+    "node": "Egg_01_Breadcrumb_Open_Top",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     20,
+     14,
+     20
+    ],
+    "offset": [
+     0.0,
+     11.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   22,
+   15,
+   22
+  ],
+  "total": [
+   22,
+   26,
+   22
+  ],
+  "attributes": {}
+ },
+ "Egg_02_Spicy_Open": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_02_Spicy_Open",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     20,
+     15,
+     20
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Top": {
+    "node": "Egg_02_Spicy_Open_Top",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     20,
+     16,
+     20
+    ],
+    "offset": [
+     0.0,
+     12.5,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   20,
+   15,
+   20
+  ],
+  "total": [
+   20,
+   28,
+   20
+  ],
+  "attributes": {}
+ },
+ "Egg_03_Garden_Open": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_03_Garden_Open",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     22,
+     15,
+     21
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Top": {
+    "node": "Egg_03_Garden_Open_Top",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     21,
+     19,
+     20
+    ],
+    "offset": [
+     -0.5,
+     14.0,
+     -0.5
+    ]
+   }
+  },
+  "voxels": [
+   22,
+   15,
+   21
+  ],
+  "total": [
+   22,
+   31,
+   21
+  ],
+  "attributes": {}
+ },
+ "Egg_04_Grandma_Open": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_04_Grandma_Open",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     21,
+     15,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Top": {
+    "node": "Egg_04_Grandma_Open_Top",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     20,
+     14,
+     21
+    ],
+    "offset": [
+     -0.5,
+     11.5,
+     -0.5
+    ]
+   }
+  },
+  "voxels": [
+   21,
+   15,
+   22
+  ],
+  "total": [
+   21,
+   26,
+   22
+  ],
+  "attributes": {}
+ },
+ "Egg_05_Golden_Open": {
+  "unit": 0.2,
+  "meshes": {
+   "Main": {
+    "node": "Egg_05_Golden_Open",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     22,
+     15,
+     22
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Top": {
+    "node": "Egg_05_Golden_Open_Top",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     20,
+     17,
+     20
+    ],
+    "offset": [
+     0.0,
+     13.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   22,
+   15,
+   22
+  ],
+  "total": [
+   22,
+   29,
+   22
+  ],
+  "attributes": {}
+ }
+}

@@ -14,7 +14,6 @@ local Vide = require(ReplicatedStorage.Packages.Vide)
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Settings = require(Shared.Settings)
-local EventState = require(Shared.EventState)
 local Formulas = require(Shared.Formulas)
 local NumberFormat = require(Shared.NumberFormat)
 local Remotes = require(Shared.Remotes)
@@ -195,12 +194,6 @@ local function hasOffline(): boolean
 end
 
 local function topBar(clock: () -> number): Frame
-	local function eventSeconds(): number
-		local now = clock()
-		local config = EventState.config()
-		local target = if config then EventState.endsAt() else EventState.nextAt()
-		return math.max(0, math.ceil(target - now))
-	end
 	return create("Frame")({
 		Name = "Top",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -238,58 +231,6 @@ local function topBar(clock: () -> number): Frame
 				Teleport.eggs()
 			end),
 		}),
-		-- GDD 3.12: "Next event: 05:39" / the running event's countdown
-		create("Frame")({
-			Name = "EventTimer",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 60),
-			Size = UDim2.fromOffset(0, 30),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundTransparency = 1,
-			-- nyitott ablaknál rejtve: a magasabb ablakok (Shop, Pets, Pass) feje félig rácsúszott a szövegre
-			Visible = function()
-				return State.window() == nil and not hasOffline()
-			end,
-			create("UIListLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0, 6),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
-			create("ImageLabel")({
-				Name = "EventIcon",
-				LayoutOrder = 1,
-				Size = UDim2.fromOffset(28, 28),
-				BackgroundTransparency = 1,
-				Image = function()
-					clock()
-					local config = EventState.config()
-					return if config then config.Icon else Ui.Icons.Clock
-				end,
-				ScaleType = Enum.ScaleType.Fit,
-			}),
-			Kit.text({
-				LayoutOrder = 2,
-				Text = function()
-					local seconds = eventSeconds()
-					local timer = string.format("%d:%02d", seconds // 60, seconds % 60)
-					local config = EventState.config()
-					if config then
-						return `{config.Name}  {timer}`
-					end
-					return `Next event: {timer}`
-				end,
-				TextColor3 = function()
-					clock()
-					local config = EventState.config()
-					return if config then config.Color else C.White
-				end,
-				Gradient = false,
-				TextSize = 22,
-				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, 30),
-			}),
-		}),
 	}) :: Frame
 end
 
@@ -308,7 +249,25 @@ end
 
 -- Bottom left, one place for the numbers: money, the schnitzel you carry (and its worth), rebirth bonus.
 local function stats(): Frame
-	local shownMoney = spring(State.money, 0.35, 1)
+	local function moneyTarget(): number
+		local cap = State.moneyCap()
+		return if cap then math.min(State.money(), cap) else State.money()
+	end
+	local shownMoney = spring(moneyTarget, 0.35, 1)
+	-- a banknote landed in the counter: it jumps a little
+	local moneyKick = source(false)
+	local lastBump = Vide.untrack(State.moneyBump)
+	Vide.effect(function()
+		local now = State.moneyBump()
+		if now ~= lastBump then
+			lastBump = now
+			moneyKick(true)
+			task.delay(0.05, moneyKick, false)
+		end
+	end)
+	local moneyPop = spring(function()
+		return if moneyKick() then 1.1 else 1
+	end, 0.2, 0.45)
 	local bump = source(0)
 	local last = Vide.untrack(State.carried)
 	Vide.effect(function()
@@ -352,6 +311,9 @@ local function stats(): Frame
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(0, 48),
 				BackgroundTransparency = 1,
+				create("UIScale")({
+					Scale = moneyPop,
+				}),
 				create("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					HorizontalAlignment = Enum.HorizontalAlignment.Left,
@@ -372,7 +334,7 @@ local function stats(): Frame
 					Name = "Money",
 					Text = function()
 						-- the spring runs in float32: snap to the exact value when it is close
-						local target = State.money()
+						local target = moneyTarget()
 						local shown = shownMoney()
 						if math.abs(shown - target) <= math.max(1, math.abs(target) * 1e-4) then
 							shown = target

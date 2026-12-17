@@ -27,6 +27,7 @@ local function writeAuras(player: Player, auras: any)
 	end
 	data.auras(auras)
 	player:SetAttribute("Aura", if auras.equipped ~= "" then auras.equipped else nil)
+	player:SetAttribute("AuraLevel", if auras.equipped ~= "" then auras.owned[auras.equipped] else nil) -- (the VFX)
 end
 
 local function cloneAuras(raw: any)
@@ -129,6 +130,25 @@ local function playtimeTick()
 	end
 end
 
+-- Studio only (DevService VFX test): own and wear an aura at a level (id "_" = the one you wear, level 0 = keep its
+-- level).
+function AuraService.debugEquip(player: Player, id: string, level: number)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	local auras = cloneAuras(data())
+	if id == "_" then
+		id = auras.equipped
+	end
+	if not AuraConfig.List[id] then
+		return
+	end
+	auras.owned[id] = math.clamp(if level == 0 then auras.owned[id] or 1 else level, 1, AuraConfig.MaxLevel)
+	auras.equipped = id
+	writeAuras(player, auras)
+end
+
 function AuraService.start()
 	Guard.connect(Remotes.AuraAction, function(player, action: unknown, arg: unknown)
 		if action == "roll" then
@@ -147,6 +167,7 @@ function AuraService.start()
 		if data then
 			local equipped = data().auras.equipped
 			player:SetAttribute("Aura", if equipped ~= "" then equipped else nil)
+			player:SetAttribute("AuraLevel", if equipped ~= "" then data().auras.owned[equipped] else nil)
 		end
 	end
 	Players.PlayerAdded:Connect(setup)

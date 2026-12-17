@@ -132,6 +132,7 @@ type ChipProps = {
 	Shown: (() -> boolean)?,
 	Title: () -> string,
 	Text: () -> string,
+	Timer: (() -> string)?, -- a small countdown over the icon ("" = none)
 }
 
 local function chip(props: ChipProps): Frame
@@ -172,6 +173,18 @@ local function chip(props: ChipProps): Frame
 			Gradient = false,
 			ZIndex = 4,
 		}),
+		if props.Timer
+			then Kit.text({
+				Name = "Timer",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 0, 0),
+				Size = UDim2.new(1, 16, 0, 20),
+				Text = props.Timer,
+				TextSize = 18,
+				Gradient = false,
+				ZIndex = 4,
+			})
+			else nil,
 	}) :: Frame
 end
 
@@ -210,7 +223,7 @@ local function eventBadge(config: any): string?
 		end
 		return times(best)
 	elseif config.OvenLevelBonus then
-		return `+{config.OvenLevelBonus} Lv`
+		return `+{config.OvenLevelBonus} LvL`
 	elseif config.ChefSpeedMultiplier then
 		return times(config.ChefSpeedMultiplier)
 	end
@@ -311,10 +324,17 @@ function Multipliers.render(clock: () -> number): Frame
 		return total, lines
 	end
 
+	-- every running event has its chip (also the ones without a multiplier: they show the time left)
 	local function event(): any?
 		clock()
-		local config = EventState.config()
-		return if config and eventBadge(config) then config else nil
+		return EventState.config()
+	end
+
+	-- the running event's time left, or the time until the next one
+	local function timeLeft(): string
+		local target = if EventState.config() then EventState.endsAt() else EventState.nextAt()
+		local seconds = math.max(0, math.ceil(target - clock()))
+		return string.format("%d:%02d", seconds // 60, seconds % 60)
 	end
 
 	local function boostChip(order: number, kind: string, name: string, title: string, icon: string, color: Color3)
@@ -356,36 +376,40 @@ function Multipliers.render(clock: () -> number): Frame
 			Padding = UDim.new(0, GAP),
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
-		-- the running event first: it is the one that changes
+		-- the running event first: it is the one that changes (between events: the time until the next one, GDD 3.12)
 		chip({
 			Order = 1,
 			Name = "Event",
 			Icon = function()
 				local config = event()
-				return if config then config.Icon else ""
+				return if config then config.Icon else Ui.Icons.Clock
 			end,
 			Color = function()
 				local config = event()
 				return if config then config.Color else C.White
 			end,
 			Shown = function()
-				return event() ~= nil
+				return event() ~= nil or EventState.nextAt() > 0
 			end,
 			Value = function()
 				local config = event()
-				return if config then eventBadge(config) or "" else ""
+				return if config then eventBadge(config) or timeLeft() else timeLeft()
+			end,
+			-- the time left: as the value when the event has no multiplier, else over the icon
+			Timer = function()
+				local config = event()
+				return if config and eventBadge(config) then timeLeft() else ""
 			end,
 			Title = function()
 				local config = event()
-				return if config then config.Name else ""
+				return if config then config.Name else "Next event"
 			end,
 			Text = function()
 				local config = event()
 				if not config then
-					return ""
+					return `A random event starts in {timeLeft()}!`
 				end
-				local seconds = math.max(0, math.ceil(EventState.endsAt() - clock()))
-				return `{config.Description}\nEnds in {string.format("%d:%02d", seconds // 60, seconds % 60)}`
+				return `{config.Description}\nEnds in {timeLeft()}`
 			end,
 		}),
 		boostChip(2, "ChefSpeed", "ChefSpeed", "Chef Speed", Ui.Icons.Chefs, C.Mint),

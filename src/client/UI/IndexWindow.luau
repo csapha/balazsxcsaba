@@ -7,7 +7,10 @@ local Vide = require(ReplicatedStorage.Packages.Vide)
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local NumberFormat = require(Shared.NumberFormat)
+local PetModel = require(Shared.PetModel)
+local SchnitzelModel = require(Shared.SchnitzelModel)
 local Ui = require(Shared.Ui)
+local VoxelModel = require(Shared.VoxelModel)
 local Kit = require(script.Parent.Kit)
 local Motion = require(script.Parent.Motion)
 local State = require(script.Parent.State)
@@ -18,8 +21,10 @@ local source = Vide.source
 
 local C = Theme.Colors
 
+-- preview: the 3D model shown once discovered (a voxel model by name, a schnitzel in a rarity's look, or a pet's model)
+type Preview = { voxel: string?, rarity: number?, pet: string? }
 -- chips: extra facts shown on the right of a row (rows layout only)
-type Entry = { color: Color3, title: string, subtitle: string, chips: { string }? }
+type Entry = { color: Color3, title: string, subtitle: string, chips: { string }?, preview: Preview? }
 type Category = {
 	id: string,
 	title: string,
@@ -55,16 +60,70 @@ local function countBits(mask: number, total: number): number
 	return count
 end
 
+-- Camera direction per model kind (the voxel model's front is its -Z side).
+local VIEW_VOXEL = Vector3.new(0.55, 0.45, -1).Unit -- front-right, a little from above
+local VIEW_SCHNITZEL = Vector3.new(0.35, 1, -0.8).Unit -- mostly from above: a schnitzel is flat
+local FIELD_OF_VIEW = 30
+-- < 1: closer than the (conservative) bounding sphere, so the model fills more of the card
+local ZOOM = 0.78
+
+-- Points a new camera at the model so its bounding sphere fills the viewport, then shows the model.
+local function frame(viewport: ViewportFrame, model: Instance, center: Vector3, size: Vector3, direction: Vector3)
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = FIELD_OF_VIEW
+	local distance = ZOOM * (size.Magnitude / 2) / math.sin(math.rad(FIELD_OF_VIEW / 2))
+	camera.CFrame = CFrame.lookAt(center + direction * distance, center)
+	camera.Parent = viewport
+	viewport.CurrentCamera = camera
+	model.Parent = viewport
+end
+
+-- A ViewportFrame with the entry's model; voxel meshes load in the background (cached by VoxelModel).
+local function preview(spec: Preview, props: { [any]: any }): ViewportFrame
+	props.BackgroundTransparency = 1
+	props.Ambient = Color3.fromRGB(190, 190, 190)
+	props.LightColor = Color3.new(1, 1, 1)
+	props.LightDirection = Vector3.new(-0.4, -1, 0.6)
+	local viewport = create "ViewportFrame"(props) :: ViewportFrame
+	if spec.voxel then
+		local name = spec.voxel
+		VoxelModel.whenLoaded({ name }, function()
+			local size = VoxelModel.size(name) :: Vector3
+			-- create() puts the model's foot centre on the given CFrame
+			frame(viewport, VoxelModel.create(name, CFrame.identity), Vector3.new(0, size.Y / 2, 0), size, VIEW_VOXEL)
+		end)
+	elseif spec.rarity then
+		local part = SchnitzelModel.new(Vector3.new(4, 1, 4))
+		SchnitzelModel.setRarity(part, spec.rarity, false)
+		part.CFrame = CFrame.identity
+		frame(viewport, part, Vector3.zero, part.Size, VIEW_SCHNITZEL)
+	elseif spec.pet then
+		local model = PetModel.clone(spec.pet)
+		if model then
+			local box, size = model:GetBoundingBox()
+			frame(viewport, model, box.Position, size, VIEW_VOXEL)
+		end
+	end
+	return viewport
+end
+
 -- The categories come from Config, so a new oven / pet / aura shows up automatically.
 local function categories(): { Category }
 	local ovens = {}
 	for level, info in Config.Ovens.Levels do
-		table.insert(ovens, { color = info.Color, title = info.Name, subtitle = `Lv {level}` })
+		local model = Config.VoxelModels.Ovens[level]
+		table.insert(ovens, {
+			color = info.Color,
+			title = info.Name,
+			subtitle = `Lv {level}`,
+			preview = if model then { voxel = model } else nil,
+		})
 	end
 
 	local rarities = {}
-	for _, rarity in Config.Rarities.List do
+	for index, rarity in Config.Rarities.List do
 		table.insert(rarities, {
+			preview = { rarity = index },
 			color = rarity.Color,
 			title = rarity.Name,
 			subtitle = if rarity.Chance > 0
@@ -78,7 +137,12 @@ local function categories(): { Category }
 	for _, id in Config.Pets.Order do
 		local pet = Config.Pets.List[id]
 		local rarity = Config.Pets.Rarities[pet.Rarity]
-		table.insert(pets, { color = rarity.Color, title = pet.Name, subtitle = rarity.Name })
+		table.insert(pets, {
+			color = rarity.Color,
+			title = pet.Name,
+			subtitle = rarity.Name,
+			preview = if PetModel.has(id) then { pet = id } else nil,
+		})
 	end
 
 	local auras = {}
@@ -97,8 +161,17 @@ local function categories(): { Category }
 	}
 end
 
--- A collection card: coloured when discovered, a dark "?" otherwise.
+-- A collection card: coloured when discovered (with the model on top, if it has one), a dark "?" otherwise.
 local function card(order: number, discovered: () -> boolean, entry: Entry): Frame
+	local model = entry.preview
+		and preview(entry.preview, {
+			Name = "Model",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 4),
+			Size = UDim2.new(1, -8, 0.62, -4),
+			Visible = discovered,
+			ZIndex = 2,
+		})
 	return Kit.darkBox {
 		Name = "Card" .. order,
 		LayoutOrder = order,
@@ -111,7 +184,7 @@ local function card(order: number, discovered: () -> boolean, entry: Entry): Fra
 		create "ImageLabel" {
 			Name = "Glow",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.38),
+			Position = UDim2.fromScale(0.5, if model then 0.33 else 0.38),
 			Size = UDim2.fromScale(0.9, 0.7),
 			BackgroundTransparency = 1,
 			Image = Ui.Textures.Soft,
@@ -119,6 +192,7 @@ local function card(order: number, discovered: () -> boolean, entry: Entry): Fra
 			ImageTransparency = 0.6,
 			Visible = discovered,
 		},
+		model,
 		Kit.text {
 			Name = "Mark",
 			Text = "?",
@@ -137,10 +211,12 @@ local function card(order: number, discovered: () -> boolean, entry: Entry): Fra
 			Text = function()
 				return if discovered() then entry.title else ""
 			end,
-			TextSize = 17,
-			TextWrapped = true,
-			Position = UDim2.fromOffset(6, 8),
-			Size = UDim2.new(1, -12, 0.55, -8),
+			TextSize = if model then 16 else 17,
+			TextWrapped = not model,
+			TextTruncate = if model then Enum.TextTruncate.AtEnd else nil,
+			-- with a model: a single line under it
+			Position = if model then UDim2.new(0, 6, 0.62, 0) else UDim2.fromOffset(6, 8),
+			Size = if model then UDim2.new(1, -12, 0.2, 0) else UDim2.new(1, -12, 0.55, -8),
 			ZIndex = 3,
 		},
 		Kit.text {
@@ -155,8 +231,8 @@ local function card(order: number, discovered: () -> boolean, entry: Entry): Fra
 			end,
 			Gradient = false,
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 6, 1, -6),
-			Size = UDim2.new(1, -12, 0.4, -6),
+			Position = UDim2.new(0, 6, 1, if model then -3 else -6),
+			Size = if model then UDim2.new(1, -12, 0.18, -3) else UDim2.new(1, -12, 0.4, -6),
 			ZIndex = 3,
 		},
 	} :: Frame
@@ -216,16 +292,23 @@ local function row(order: number, discovered: () -> boolean, entry: Entry): Fram
 				ImageTransparency = 0.45,
 				Visible = discovered,
 			},
-			create "ImageLabel" {
-				Name = "Icon",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Image = Ui.Icons.Schnitzel,
-				ImageColor3 = entry.color:Lerp(Color3.new(1, 1, 1), 0.55),
-				ScaleType = Enum.ScaleType.Fit,
-				Visible = discovered,
-				ZIndex = 2,
-			},
+			if entry.preview
+				then preview(entry.preview, {
+					Name = "Icon",
+					Size = UDim2.fromScale(1, 1),
+					Visible = discovered,
+					ZIndex = 2,
+				})
+				else create "ImageLabel" {
+					Name = "Icon",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					Image = Ui.Icons.Schnitzel,
+					ImageColor3 = entry.color:Lerp(Color3.new(1, 1, 1), 0.55),
+					ScaleType = Enum.ScaleType.Fit,
+					Visible = discovered,
+					ZIndex = 2,
+				},
 			Kit.text {
 				Name = "Mark",
 				Text = "?",

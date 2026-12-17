@@ -1,15 +1,18 @@
 -- Követő petek (GDD 3.9): minden játékos aktív petjei a játékos mögött ívben követik, enyhén ugrálva.
 -- A szerver a "EquippedPets" attribútumba írja: "Kutyus:0,Sarkany:1" (id:arany).
--- Placeholder blokkos figurák (test + fej + fülek + szemek), az arany pet csillog.
+-- A pet 3D modellje (Shared.PetModel), ha van; különben placeholder blokkos figura (test + fej + fülek + szemek).
+-- Az arany pet csillog (és a modelles arany pet aranyos derengést kap).
 -- Legendás pet kikelésekor chat bejelentés (GDD 8: szerver announcement).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local PetModel = require(ReplicatedStorage.Shared.PetModel)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local Chat = require(script.Parent.Parent.Util.Chat)
+local Effects = require(script.Parent.Parent.UI.Effects)
 local State = require(script.Parent.Parent.UI.State)
 
 local PetConfig = Config.Pets
@@ -24,10 +27,19 @@ local OFFSETS = {
 }
 local FOLLOW_SPEED = 8
 
+-- the ground below the HumanoidRootPart's centre (where a model pet's feet go), from the character's own rig
+local function groundOffset(character: Model, root: BasePart): number
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.RigType == Enum.HumanoidRigType.R15 then
+		return -(humanoid.HipHeight + root.Size.Y / 2)
+	end
+	return -(root.Size.Y / 2 + 2) -- R6: 2 stud legs
+end
+
 type PetVisual = {
 	key: string,
 	model: Model,
-	parts: { [string]: BasePart },
+	parts: { [string]: BasePart }?, -- a blokkos figura részei; nil = 3D modell (PivotTo)
 	cframe: CFrame?,
 }
 
@@ -35,6 +47,7 @@ local PetFollowController = {}
 
 local folder: Folder
 local visuals: { [Player]: { PetVisual } } = {}
+local shownEquipped: unknown = nil -- the local player's EquippedPets as shown, held while an egg reveal plays
 
 local function part(name: string, size: Vector3, color: Color3, parent: Instance): BasePart
 	local p = Instance.new("Part")
@@ -53,7 +66,26 @@ local function part(name: string, size: Vector3, color: Color3, parent: Instance
 	return p
 end
 
-local function buildPet(id: string, golden: boolean): (Model, { [string]: BasePart })
+local function buildPet(id: string, golden: boolean): (Model, { [string]: BasePart }?)
+	local mesh = PetModel.clone(id)
+	if mesh then
+		mesh.Name = id
+		if golden then
+			local glow = Instance.new("Highlight")
+			glow.FillColor = Palette.RarityGold
+			glow.FillTransparency = 0.55
+			glow.OutlineTransparency = 1
+			glow.DepthMode = Enum.HighlightDepthMode.Occluded
+			glow.Parent = mesh
+			local first = mesh:FindFirstChildWhichIsA("BasePart")
+			if first then
+				Ui.sparkles(first, Palette.RarityGold, 4)
+			end
+		end
+		mesh.Parent = folder
+		return mesh, nil
+	end
+
 	local definition = PetConfig.List[id]
 	local color = if golden then Palette.RarityGold else (definition and definition.Color or Palette.White)
 	local model = Instance.new("Model")
@@ -116,14 +148,27 @@ local function update(dt: number)
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		-- Settings: Other Players' Pets off → only your own pets follow
 		local shown = player == Players.LocalPlayer or State.settings().otherPets
-		local wanted = if root and shown then parseEquipped(player:GetAttribute("EquippedPets")) else {}
+		local equipped = player:GetAttribute("EquippedPets")
+		if player == Players.LocalPlayer then
+			-- a freshly hatched pet joins only after the egg reveal; EggCrackingUntil (set by the server before the
+			-- pets) covers the moment before the reveal's remote arrives
+			local crackingUntil = player:GetAttribute("EggCrackingUntil")
+			local cracking = type(crackingUntil) == "number" and workspace:GetServerTimeNow() < crackingUntil
+			if Effects.isRevealing() or cracking then
+				equipped = shownEquipped
+			else
+				shownEquipped = equipped
+			end
+		end
+		local wanted = if root and shown then parseEquipped(equipped) else {}
 
 		-- a lista igazítása a felszerelt petekhez (sorrendben): ami egyezik, marad, a többi újraépül
 		local old = visuals[player] or {}
 		local list: { PetVisual } = {}
 		local kept = {}
 		for i, want in wanted do
-			local key = `{want.id}:{want.golden}`
+			-- the model flag in the key: a pet built before its template replicated is rebuilt once it arrives
+			local key = `{want.id}:{want.golden}:{PetModel.has(want.id)}`
 			local visual = old[i]
 			if visual and visual.key == key then
 				kept[visual] = true
@@ -146,14 +191,22 @@ local function update(dt: number)
 		local rootPart = root :: BasePart
 		local base = rootPart.CFrame
 		local flat = CFrame.new(base.Position) * CFrame.fromOrientation(0, select(2, base:ToOrientation()), 0)
+		local ground = groundOffset(character :: Model, rootPart)
 		for i, visual in list do
 			local offset = OFFSETS[i] or OFFSETS[#OFFSETS]
 			local hop = math.abs(math.sin(now * 6 + i)) * 0.5
-			local target = flat * CFrame.new(offset.X, -2.2 + hop, offset.Z)
+			local parts = visual.parts
+			-- flying pets (Carp, Bee) carry a Hover attribute on their template: studs above the ground
+			local hover = if parts then 0 else (visual.model:GetAttribute("Hover") or 0)
+			local target = flat * CFrame.new(offset.X, (if parts then -2.2 else ground) + hover + hop, offset.Z)
 			local current = visual.cframe or target
 			local alpha = math.clamp(dt * FOLLOW_SPEED, 0, 1)
 			visual.cframe = current:Lerp(target, alpha)
-			poseParts(visual.parts, visual.cframe :: CFrame)
+			if parts then
+				poseParts(parts, visual.cframe :: CFrame)
+			else
+				visual.model:PivotTo(visual.cframe :: CFrame)
+			end
 		end
 	end
 

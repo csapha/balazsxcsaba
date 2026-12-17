@@ -20,6 +20,9 @@ return table.freeze({
 	BoostSpeedMultiplier = 1.5, -- ébresztés utáni Anti-Sleep boost alatt
 	SleepTime = 20, -- ennyi mp után magától felkel (GDD 3.6)
 	WakeDistance = 12, -- ennyi studon belül tudja a játékos felébreszteni
+	-- A játékos felpofozza (Util/Slap): a ChefWoke rögtön megy (mindenki látja a pofonokat), a chef a második
+	-- pofon pillanatában kel fel (mp az animáció kezdetétől).
+	SlapHits = table.freeze({ 0.3, 0.56 }),
 	PickupTime = 0.4, -- ennyi ideig áll a collectornál / asztalnál (vizuál)
 
 	-- Útvonal pontok (telek-lokális X, Z)

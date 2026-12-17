@@ -659,8 +659,9 @@ end
 
 -- Merge szimuláció (GDD 3.3): 2 azonos szintű sütő → 1 eggyel magasabb, kaszkádban alulról felfelé.
 -- Az eredmény az alacsonyabb sorszámú slotba kerül, a másik slot felszabadul.
--- Visszaad: új szint-lista, összevonások száma, összevonások listája.
-function Formulas.merge(levels: { number }): ({ number }, number, { { slot: number, level: number } })
+-- Visszaad: új szint-lista, összevonások száma, összevonások listája (slot: ide került az új sütő, from: a
+-- felszabadult slot, level: az új szint).
+function Formulas.merge(levels: { number }): ({ number }, number, { { slot: number, from: number, level: number } })
 	local result = table.clone(levels)
 	local merges = {}
 	local maxLevel = Formulas.maxLevel()
@@ -675,7 +676,7 @@ function Formulas.merge(levels: { number }): ({ number }, number, { { slot: numb
 		for i = 1, #slots - 1, 2 do
 			result[slots[i]] = level + 1
 			result[slots[i + 1]] = 0
-			table.insert(merges, { slot = slots[i], level = level + 1 })
+			table.insert(merges, { slot = slots[i], from = slots[i + 1], level = level + 1 })
 		end
 	end
 

@@ -191,8 +191,8 @@ local function walk(customer: Customer, points: { Vector3 }, onArrive: (() -> ()
 	end)
 end
 
-local function spawnCustomer(state: PlotService.PlotState, guest: Guest?): Customer?
-	local template = getTemplate(guest)
+local function spawnCustomer(state: PlotService.PlotState, guest: Guest?, look: Model?): Customer?
+	local template = look or getTemplate(guest)
 	if not template or not PlotService.isActive(state) then
 		return nil
 	end
@@ -340,34 +340,107 @@ function CustomerService.endCritic()
 	critic.active = false
 end
 
--- A VIP vendég: alap avatar arany koronával, "⭐ Food Critic" névvel.
+-- The Food Critic's look (built once, then cloned): a navy suit, grey trousers, white gloves, a white shirt front with
+-- a purple bow tie, and a black top hat with a purple band (no catalog items: the parts are welded on).
+local SUIT = Color3.fromRGB(34, 46, 92)
+local TROUSERS = Color3.fromRGB(58, 60, 74)
+local SKIN = Color3.fromRGB(234, 184, 146)
+local WHITE = Color3.fromRGB(245, 245, 240)
+local HAT = Color3.fromRGB(28, 26, 32)
+local criticLook: Model?
+
+local function weldPart(model: Model, to: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3, shape: Enum.PartType?)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Shape = shape or Enum.PartType.Block
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	part.CFrame = to.CFrame * offset
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = to
+	weld.Part1 = part
+	weld.Parent = part
+	part.Parent = model
+	return part
+end
+
+local function getCriticLook(): Model?
+	if criticLook then
+		return criticLook
+	end
+	local template = getTemplate(nil)
+	if not template then
+		return nil
+	end
+	local model = template:Clone()
+	local colors = model:FindFirstChildOfClass("BodyColors")
+	if colors then
+		colors:Destroy()
+	end
+	local paint = {
+		Head = SKIN,
+		UpperTorso = SUIT,
+		LowerTorso = SUIT,
+		LeftUpperArm = SUIT,
+		LeftLowerArm = SUIT,
+		RightUpperArm = SUIT,
+		RightLowerArm = SUIT,
+		LeftHand = WHITE,
+		RightHand = WHITE,
+		LeftUpperLeg = TROUSERS,
+		LeftLowerLeg = TROUSERS,
+		RightUpperLeg = TROUSERS,
+		RightLowerLeg = TROUSERS,
+		LeftFoot = HAT,
+		RightFoot = HAT,
+	}
+	for name, color in paint do
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = color
+		end
+	end
+	local head = model:FindFirstChild("Head") :: BasePart?
+	local torso = model:FindFirstChild("UpperTorso") :: BasePart?
+	if head and torso then
+		-- top hat (cylinders lie along X: turned upright)
+		local up = CFrame.Angles(0, 0, math.pi / 2)
+		local top = head.Size.Y / 2
+		weldPart(model, head, "HatBrim", Vector3.new(0.12, 2, 2), CFrame.new(0, top + 0.02, 0) * up, HAT, Enum.PartType.Cylinder)
+		weldPart(model, head, "TopHat", Vector3.new(1.25, 1.3, 1.3), CFrame.new(0, top + 0.66, 0) * up, HAT, Enum.PartType.Cylinder)
+		weldPart(model, head, "HatBand", Vector3.new(0.24, 1.34, 1.34), CFrame.new(0, top + 0.2, 0) * up, Color3.fromRGB(190, 100, 255), Enum.PartType.Cylinder)
+		-- white shirt front and the bow tie (the torso's front is -Z)
+		local front = -torso.Size.Z / 2
+		local high = torso.Size.Y / 2
+		weldPart(model, torso, "ShirtFront", Vector3.new(0.62, 0.9, 0.06), CFrame.new(0, high - 0.45, front - 0.01), WHITE)
+		local bow = Color3.fromRGB(150, 60, 220)
+		weldPart(model, torso, "BowLeft", Vector3.new(0.34, 0.28, 0.12), CFrame.new(-0.2, high - 0.16, front - 0.06) * CFrame.Angles(0, 0, math.rad(12)), bow)
+		weldPart(model, torso, "BowRight", Vector3.new(0.34, 0.28, 0.12), CFrame.new(0.2, high - 0.16, front - 0.06) * CFrame.Angles(0, 0, math.rad(-12)), bow)
+		weldPart(model, torso, "BowKnot", Vector3.new(0.13, 0.15, 0.16), CFrame.new(0, high - 0.16, front - 0.08), bow)
+	end
+	model.Parent = templateFolder
+	criticLook = model
+	return model
+end
+
 local function spawnCritic(state: PlotService.PlotState): Customer?
-	local customer = spawnCustomer(state, nil)
+	local customer = spawnCustomer(state, nil, getCriticLook())
 	if not customer then
 		return nil
 	end
 	customer.vip = true
 	customer.humanoid.DisplayName = "⭐ Food Critic"
-	local head = customer.model:FindFirstChild("Head")
-	if head and head:IsA("BasePart") then
-		local crown = Instance.new("Part")
-		crown.Name = "Crown"
-		crown.Size = Vector3.new(1.3, 0.5, 1.3)
-		crown.Color = Palette.RarityGold
-		crown.Material = Enum.Material.Neon
-		crown.CanCollide = false
-		crown.Massless = true
-		crown.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.3, 0)
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = head
-		weld.Part1 = crown
-		weld.Parent = crown
-		crown.Parent = customer.model
-	end
+	customer.model:SetAttribute("Critic", true) -- the client's spotlight / rating (CriticController)
 	return customer
 end
 
-local function rewardCritic(state: PlotService.PlotState)
+local function rewardCritic(state: PlotService.PlotState, customer: Customer)
+	customer.model:SetAttribute("CriticResult", "happy")
 	local config = critic.config
 	local data = state.data
 	local raw = data()
@@ -379,6 +452,7 @@ end
 
 -- A VIP kiszolgálás nélkül, dühösen távozik (nincs schnitzel a kezében).
 local function criticLeavesAngry(state: PlotService.PlotState, customer: Customer)
+	customer.model:SetAttribute("CriticResult", "angry")
 	Remotes.EventReward:FireClient(state.player, "😠 The Food Critic left hungry…", Palette.Danger)
 	local x, z = queuePosition(1)
 	walk(customer, {
@@ -480,7 +554,7 @@ local function runQueue(state: PlotService.PlotState)
 			lastServed = now
 			table.remove(queue, 1)
 			if front.vip then
-				rewardCritic(state)
+				rewardCritic(state, front)
 			end
 			leave(state, front)
 			reposition()
@@ -537,7 +611,7 @@ function CustomerService.handServe(
 		-- a schnitzelek átrepülnek (kliens), utána ujjong és elmegy; egymás után, ServeGap-enként
 		task.delay(0.45 + (index - 1) * Orders.ServeGap, function()
 			if customer.vip then
-				rewardCritic(state)
+				rewardCritic(state, customer)
 			end
 			leave(state, customer, "hand")
 		end)

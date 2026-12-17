@@ -18,6 +18,7 @@ local Config = {
 	Security = require(script.Security),
 	Shop = require(script.Shop),
 	VoxelModels = require(script.VoxelModels),
+	MergeAnim = require(script.MergeAnim),
 	Tutorial = require(script.Tutorial),
 	SeasonPass = require(script.SeasonPass),
 	Play = require(script.Play),

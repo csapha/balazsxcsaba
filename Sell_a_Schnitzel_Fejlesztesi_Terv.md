@@ -674,13 +674,44 @@ src/
 
 ## Eddigi kész dolgok
 
-> Állapot: 2026-11-15. A kód a `src/` mappában van (Rojo), minden szám a `src/shared/Config/` modulokban állítható.
-> A vizuálok placeholderek (szürke dobozok, blokkos figurák) – a modelleket a másik fejlesztő készíti.
+> Állapot: 2026-12-16. A kód a `src/` mappában van (Rojo), minden szám a `src/shared/Config/` modulokban állítható.
+> A voxel modellek elkészültek és a játékban vannak (lásd "Modellek – állapot" lent); ami még helyőrző: a chefek és a vendégek (blokkos figurák), a 7 exkluzív pet.
 > Ahol eltértünk az eredeti tervtől, azt **Eltérés** jelöli.
 
-### Nem a mi feladatunk / most nem kell (döntés 2026-11-15, frissítve 2026-11-16)
-- **Modellek:** minden, ami a `Sell_a_Schnitzel_Voxel_Modellek.md` fájlban van (a modelleket a másik fejlesztő készíti).
-- (A 6. Monetizáció, a 4.4 szimulátor és a 7. FTUE eredetileg itt volt, de azóta mind elkészült – lásd lent.)
+### Modellek – állapot (2026-12-16)
+- ✅ **Schnitzelek:** mind a 29 típus (Voxel biblia 5.) + ritkaság-változatok, a fő place-ben: `ReplicatedStorage.Assets.Schnitzels` (Balázs).
+- ✅ **Sütők** Lv1–15, **tojások** (5, a Golden Egg is), **telek elemek** (szalag, collector, slot talapzat, Merge Pad, gombok, pénz raklap, Drop Off asztal, táblák, chef pihenő), **pult** 5 fokozat – `tools/voxel/`, futásidőben töltve (`VoxelModel`).
+- ✅ **Petek:** a 16 tojásos pet modellje a place-ben: `ReplicatedStorage.Assets.Pets.<petId>` (`Shared/PetModel.luau`); a követő pet, a Pets ablak, az Index és a tojásnyitás ezt használja, modell nélkül a régi blokkos figura.
+- ✅ **Tojás fél-héjak** a tojásnyitás animációhoz (`tools/voxel/egg_halves.py`, `assets/models/egg_halves.json`).
+- ❌ Még nincs modell: 7 exkluzív pet (Golden Crackling Pig, Lemon Zest Dragon, Head Chef Bear, Schnitzel King, VIP Golden Poodle, Crispy Hedgehog, Golden Schnitzel Griffin), chef és vendég figura, díszletek (Voxel biblia 10.: klopfoló, fakanál, szakácssapka, tányér, citrom, menütábla, olajos hordó, morzsás zsák, kockás asztal), Nagyi ritkaság fejkendő prop (opcionális).
+- (A 6. Monetizáció, a 4.4 szimulátor és a 7. FTUE eredetileg a "nem a mi feladatunk" listán volt, de azóta mind elkészült – lásd lent.)
+
+### Ami még hiányzik a tervből (átnézve 2026-12-16, kód + Studio)
+**Kiadás előtt kell:**
+1. **Gamepass / dev product ID-k** (B1): mind 0 a `Config/Shop.luau`-ban (53 db) → enélkül nincs bevétel. Group ID is 0.
+2. **Schnitzel Pass 1. szezon ma (2026-12-16 00:00 UTC) lejárt** → élesben a Pass ikon eltűnt. Kell a 2. szezon (új `Id`, dátumok, jutalmak a `Config/SeasonPass.luau`-ban); jó alkalom egy karácsonyi szezonra.
+3. **Mobilon kipróbálni** (szorzók panel, Pass ablak, HUD) – eddig csak PC-n volt teszt.
+4. **Valódi DataStore-ral tesztelni** a mentést és a migrációt (eddig csak Mock).
+
+**Juice (10–11. fejezet) – a "kielégítő merge" pillér még hiányzik:**
+5. **Merge animáció:** most csak a "Lv 7 – Ipari Fritőz!" felirat van. Kell: sütők felemelkednek → óriás klopfoló lecsap (a klopfoló modell is kell) → villanás, shockwave, morzsa, "ÚJ SÜTŐ FELFEDEZVE!" banner.
+6. **VFX:** sütés közbeni buborék / gőz / "lélegzés", schnitzel kiugrás csillanás, ritka schnitzel effektek (Gyémánt fénynyaláb, Nagyi szivárvány oszlop), pénzfelvételkor a HUD-ba repülő bankjegyek, chef ébresztés "pof!", rebirth "összecsukódó" telek.
+7. **Hangok:** csak UI hangok vannak (16 db). Hiányzik: sistergés loop, crunch, merge whoosh → THUD → szintenként emelkedő arpeggio, ritkaság fanfárok, horkolás, fakanál "konk", vendég "mmm!", event csengő. Hangonként 3–5 variáns + pitch random.
+8. **Zene** (11.2) + zene-csúszka a Settingsben.
+
+**Retenció (8. fejezet):**
+9. **Napi / heti questek** + Quest panel a 9. percben (az ikon már fel van töltve: `Ui.Icons.Quests`).
+10. **Ranglisták** (szerver leaderstats + globális táblák a spawnnál).
+11. **Like-cél tábla** a pályán (a kódrendszer kész, csak a tábla és a kódok kellenek).
+
+**Tartalom / később (Nice-to-have):**
+12. Golden Egg a világban (a modell kész, csak a Shopból / rejtett fülről érhető el).
+13. Kozmetikumok: kalapok, kötények, klopfoló / fakanál skinek (modell kell), megvehető aurák, group exkluzív kalap; a telek témák feloldási módja.
+14. Chef gacha (ritkaságok), Főchef auto-merge, világok (rebirth 4 / minden 5.), Lv16+ sütők, event schnitzelek (16–29) bekötése eventekhez (pl. karácsonyi rántott ponty).
+15. Lokalizáció: döntés szerint most csak angol (7.4 eltérés).
+
+### Nem a mi feladatunk / most nem kell (döntés 2026-11-15, frissítve 2026-12-16)
+- Trading (15. fejezet 1. kérdés) – nincs eldöntve.
 
 ### Munkanapló – 2026-11-16
 - **Shop** új "cukorka" kinézet (Gamepasses, Featured, Items), **UI optimalizálás**, új **event bejelentés**, saját **részecske textúrák**, **chef a pihenőn alszik**, **tooltip javítás** (részletek az 5. Shop alatt).
@@ -939,8 +970,8 @@ vár, közben csak eladó fejlesztést tud venni). Az "első merge 1 mp" azért 
 - **Javítások playtest után:** (1) a sütő modellek nem jelentek meg, mert a sütő Part a telekre kerülés előtt kapja a modellt, és a csere-logika ezt kihagyta (`VoxelModel.attach` most szülő nélküli tartóval is épít). (2) A slot talapzat a platformba volt süllyesztve, csak 0,04 stud lógott ki, ami messziről / lapos szögből eltűnt vagy félig kilógónak látszott: most a platformon áll, a sütők 0,38 studdal feljebb, a talapzaton. (3) A voxel meshek `RenderFidelity = Precise`-szel töltődnek (az Automatic távolról szétszedte a vékony lapokat). (4) A gombok párnája nem Neon többé (túl rikító volt), a Next Generation gomb csak a színével jelzi, ha lehet váltani.
 
 ### Későbbre hagyva
-- Lásd fent: "Mit tudnánk még csinálni" (a mi listánk) és "Nem a mi feladatunk / most nem kell" (6., 4.4, 7. fejezet, modellek).
+- Lásd fent: "Ami még hiányzik a tervből" (2026-12-16, a teljes lista) és "Modellek – állapot".
 
 ---
 
-*Utolsó frissítés: 2026-12-13*
+*Utolsó frissítés: 2026-12-16*

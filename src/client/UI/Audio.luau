@@ -20,6 +20,8 @@ local SOUNDS: { [string]: Entry } = {
 	Golden = { id = 9039712090, volume = 0.6 },
 	Victory = { id = 94590027038118, volume = 0.6 },
 	New = { id = 1844278029, volume = 0.45 },
+	-- a new oven level discovered (merge banner): its own brass fanfare, "New" is the Catch it! / tutorial sound
+	Discover = { id = 1842130722, volume = 0.5 }, -- APM "Strike Up the Band (sting)"
 	Impact = { id = 9125484526, volume = 0.8 },
 	Swoosh = { id = 9116416708, volume = 0.55, pitch = 0.05 },
 }

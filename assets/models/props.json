@@ -1,0 +1,35 @@
+{
+ "Prop_Mallet": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Prop_Mallet",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     18,
+     31,
+     8
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "voxels": [
+   18,
+   31,
+   8
+  ],
+  "total": [
+   18,
+   31,
+   8
+  ],
+  "attributes": {
+   "Pivot": "HandleBottom"
+  }
+ }
+}

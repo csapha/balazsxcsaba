@@ -38,6 +38,31 @@ function RebirthService.rebirth(state: PlotService.PlotState): boolean
 	local startChefs = math.min(Formulas.perkValue(raw, "StartChefs"), Formulas.maxChefs(rebirths, raw))
 	local startGeneration = math.min(1 + Formulas.perkValue(raw, "StartGeneration"), Formulas.maxGeneration())
 
+	-- the plot "collapse" (RebirthController) needs the old ovens, but the reset below removes them, and with deferred
+	-- events the client may only see the remote after the removal: copies stay in plot.RebirthGhosts for a moment
+	-- (the owner's client animates them, every other client hides them at once)
+	local ovenFolder = state.plot.model:FindFirstChild("Ovens")
+	if ovenFolder and #ovenFolder:GetChildren() > 0 then
+		local ghosts = Instance.new("Folder")
+		ghosts.Name = "RebirthGhosts"
+		for _, oven in ovenFolder:GetChildren() do
+			if oven:IsA("BasePart") then
+				local copy = oven:Clone()
+				for _, d in copy:GetDescendants() do
+					if d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("ProximityPrompt") or d:IsA("Script") then
+						d:Destroy()
+					end
+				end
+				copy.Parent = ghosts
+			end
+		end
+		ghosts.Parent = state.plot.model
+		task.delay(5, function()
+			ghosts:Destroy()
+		end)
+	end
+	Remotes.Rebirthed:FireClient(state.player, rebirths, Formulas.rebirthMultiplier(rebirths), true)
+
 	-- futó szimulációk leállítása (szalagon lévő sütések, chefek)
 	state.pending = {}
 	state.lastCycle = {}
@@ -76,7 +101,6 @@ function RebirthService.rebirth(state: PlotService.PlotState): boolean
 	data.chefs({ count = startChefs, stack = 0, speed = 0, stamina = 0, antiSleep = 0 })
 	data.counter({ level = 1, xp = 0 })
 
-	Remotes.Rebirthed:FireClient(state.player, rebirths, Formulas.rebirthMultiplier(rebirths))
 	PlotService.teleportHome(state.player)
 	return true
 end

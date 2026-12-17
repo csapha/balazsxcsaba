@@ -7,6 +7,7 @@
 --   Phase, From, To (telek-lokális Vector3), Start (szerveridő), Duration, Carrying (sütés), BoostUntil,
 --   CarryingMix (a vitt sütések szint-összetétele, LevelMix string: melyik modell látszik a kezében).
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -48,6 +49,7 @@ type Chef = {
 	stamina: number,
 	boostUntil: number,
 	carrying: { count: number, units: number, value: number }?,
+	slapped: boolean?, -- being slapped awake (WakeChef): it gets up on the last slap
 }
 
 local ChefService = {}
@@ -357,7 +359,7 @@ local function onWake(player: Player, chefIndex: unknown)
 	end
 	local state = PlotService.get(player)
 	local chef = state and state.chefList and state.chefList[chefIndex]
-	if not state or not chef or chef.phase ~= "sleep" then
+	if not state or not chef or chef.phase ~= "sleep" or chef.slapped then
 		return
 	end
 
@@ -373,9 +375,25 @@ local function onWake(player: Player, chefIndex: unknown)
 		return
 	end
 
-	wake(chef, state.data(), workspace:GetServerTimeNow(), true)
-	TutorialService.event(player, "ChefWoken")
+	-- the player slaps it awake (client animation): everyone sees the slaps now, it gets up on the last one
+	chef.slapped = true
 	Remotes.ChefWoke:FireAllClients(state.plot.index, chef.index)
+	local delay = Settings.SlapHits[#Settings.SlapHits]
+	if RunService:IsStudio() then
+		-- the client's Studio slow motion / freeze of the slap (Util/Slap) stretches it here too
+		local speed = workspace:GetAttribute("SlapSpeed")
+		delay = if workspace:GetAttribute("SlapFreeze") then 30
+			elseif typeof(speed) == "number" and speed > 0 then delay / speed
+			else delay
+	end
+	task.delay(delay, function()
+		chef.slapped = nil
+		if PlotService.get(player) ~= state or state.chefList[chefIndex] ~= chef or chef.phase ~= "sleep" then
+			return
+		end
+		wake(chef, state.data(), workspace:GetServerTimeNow(), true)
+		TutorialService.event(player, "ChefWoken")
+	end)
 end
 
 function ChefService.init()

@@ -2,11 +2,13 @@
 --   Equip / Unequip, "5 → Golden", Delete (two-step confirmation).
 -- Layout follows the Snowboard Gear Shop: detail panel on the left, card grid on the right.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Vide = require(ReplicatedStorage.Packages.Vide)
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Formulas = require(Shared.Formulas)
+local PetModel = require(Shared.PetModel)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
 local Audio = require(script.Parent.Audio)
@@ -141,6 +143,92 @@ function PetsWindow.avatar(color: Color3 | () -> Color3, props: { [any]: any }):
 	} :: Frame
 end
 
+-- Reactive pet picture: the pet's 3D model (Shared.PetModel) in a ViewportFrame when it has one, otherwise the
+-- drawn avatar. The model is swapped when petId() changes. swing: the model gently turns left and right (the
+-- detail panel and the egg reveal; the grid cards stay still, so a full inventory costs no per-frame work).
+local PORTRAIT_VIEW = Vector3.new(0.45, 0.3, -1).Unit -- from the front-right, a little above
+local PORTRAIT_FOV = 30
+local PORTRAIT_FILL = 0.8 -- the model's bounding sphere fills this much of the view
+function PetsWindow.petView(
+	petId: () -> string?,
+	color: Color3 | () -> Color3,
+	props: { [any]: any },
+	swing: boolean?
+): Frame
+	local function hasModel(): boolean
+		local id = petId()
+		return id ~= nil and PetModel.has(id)
+	end
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = PORTRAIT_FOV
+	local viewport = create "ViewportFrame" {
+		Name = "Model",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(190, 190, 190),
+		LightColor = Color3.new(1, 1, 1),
+		LightDirection = Vector3.new(-0.4, -1, 0.6),
+		CurrentCamera = camera,
+		Visible = hasModel,
+		camera,
+	} :: ViewportFrame
+
+	local current: Model? = nil
+	local center, distance = Vector3.zero, 10
+	local function pose(angle: number)
+		local direction = CFrame.Angles(0, angle, 0):VectorToWorldSpace(PORTRAIT_VIEW)
+		camera.CFrame = CFrame.lookAt(center + direction * distance, center)
+	end
+	Vide.effect(function()
+		local id = petId()
+		if current then
+			current:Destroy()
+			current = nil
+		end
+		local model = if id then PetModel.clone(id) else nil
+		if model then
+			local box, size = model:GetBoundingBox()
+			center = box.Position
+			distance = PORTRAIT_FILL * (size.Magnitude / 2) / math.sin(math.rad(PORTRAIT_FOV / 2))
+			model.Parent = viewport
+			current = model
+			pose(0)
+		end
+	end)
+	if swing then
+		local start = os.clock()
+		local connection = RunService.RenderStepped:Connect(function()
+			if current and viewport.Visible then
+				pose(math.sin((os.clock() - start) * 1.2) * math.rad(30))
+			end
+		end)
+		Vide.cleanup(function()
+			connection:Disconnect()
+		end)
+	end
+
+	return create "Frame" {
+		Name = "PetView",
+		SizeConstraint = Enum.SizeConstraint.RelativeYY,
+		BackgroundTransparency = 1,
+		viewport,
+		PetsWindow.avatar(color, {
+			Size = UDim2.fromScale(1, 1),
+			Visible = function()
+				return not hasModel()
+			end,
+		}),
+		props,
+	} :: Frame
+end
+
+-- A fixed pet's picture (the egg reveal card), turning left and right.
+function PetsWindow.portrait(petId: string, color: Color3 | () -> Color3, props: { [any]: any }): Frame
+	return PetsWindow.petView(function()
+		return petId
+	end, color, props, true)
+end
+
 local function isEquipped(uid: number): boolean
 	return table.find(State.pets().equipped, uid) ~= nil
 end
@@ -205,18 +293,26 @@ local function detail(selectedPet: () -> State.Pet?, selected: (number?) -> numb
 					return selectedPet() ~= nil -- no rays behind "Pick a pet"
 				end,
 			} :: ImageLabel, 26),
-			PetsWindow.avatar(function()
+			PetsWindow.petView(function()
+				local pet = selectedPet()
+				return pet and pet.id
+			end, function()
 				local pet = selectedPet()
 				return if pet then PetConfig.List[pet.id].Color else C.Slot
 			end, {
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.55),
-				Size = UDim2.fromScale(0.62, 0.62),
+				Size = function()
+					-- a 3D model gets more room than the round avatar
+					local pet = selectedPet()
+					local scale = if pet and PetModel.has(pet.id) then 0.92 else 0.62
+					return UDim2.fromScale(scale, scale)
+				end,
 				Visible = function()
 					return selectedPet() ~= nil
 				end,
 				ZIndex = 2,
-			}),
+			}, true),
 		},
 		-- nothing selected: the hint sits in the middle of the free space above the buttons
 		Kit.text {
@@ -425,7 +521,9 @@ local function card(item: () -> State.Pet, selected: (number?) -> number?): Fram
 			ImageColor3 = color,
 			ImageTransparency = 0.65,
 		},
-		PetsWindow.avatar(function()
+		PetsWindow.petView(function()
+			return item().id
+		end, function()
 			return definition().Color
 		end, {
 			AnchorPoint = Vector2.new(0.5, 0),

@@ -332,6 +332,9 @@ def group_kind(code, group):
 def build_meshes(model, unit):
     """Visszaad: { meshnév: {"pos", "nrm", "uv", "idx", "bounds", "kind", "color"} } (a pozíció voxel × unit)."""
     vox = model.vox
+    # separate_groups: minden csoport külön zárt felület (a csoportok közti lapok is megmaradnak), pl. a nyitható
+    # tojás két fele, ami szétválik
+    separate = getattr(model, "separate_groups", False)
     by_mesh = {}
     for key, (code, group) in vox.items():
         by_mesh.setdefault(group_kind(code, group), {})[key] = code
@@ -350,7 +353,7 @@ def build_meshes(model, unit):
             slices = {}
             for key, code in cells.items():
                 nb = (key[0] + d[0], key[1] + d[1], key[2] + d[2])
-                if nb in vox:
+                if nb in vox and not (separate and vox[nb][1] != vox[key][1]):
                     # az üveg mögötti / melletti nem üveg felület látszik
                     if not (is_glass(nb) and not glass_mesh):
                         continue

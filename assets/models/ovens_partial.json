@@ -1,0 +1,94 @@
+{
+ "Oven_L06_OilFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L06_OilFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     30,
+     25,
+     27
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_M09": {
+    "node": "Oven_L06_OilFryer_Glow_M09",
+    "kind": "Glow",
+    "color": "M09",
+    "voxels": [
+     1,
+     1,
+     1
+    ],
+    "offset": [
+     0.5,
+     5.0,
+     11.0
+    ]
+   }
+  },
+  "voxels": [
+   30,
+   25,
+   27
+  ],
+  "total": [
+   30,
+   25,
+   27
+  ],
+  "attributes": {}
+ },
+ "Oven_L07_IndustrialFryer": {
+  "unit": 0.15,
+  "meshes": {
+   "Main": {
+    "node": "Oven_L07_IndustrialFryer",
+    "kind": "Textured",
+    "color": null,
+    "voxels": [
+     38,
+     36,
+     28
+    ],
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Glow_E01": {
+    "node": "Oven_L07_IndustrialFryer_Glow_E01",
+    "kind": "Glow",
+    "color": "E01",
+    "voxels": [
+     25,
+     1,
+     1
+    ],
+    "offset": [
+     -3.5,
+     -10.5,
+     12.5
+    ]
+   }
+  },
+  "voxels": [
+   38,
+   36,
+   28
+  ],
+  "total": [
+   38,
+   36,
+   28
+  ],
+  "attributes": {}
+ }
+}

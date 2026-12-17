@@ -20,6 +20,11 @@ local State = {
 	window = source(nil :: string?),
 
 	money = source(0),
+	-- GDD 10 money pickup (Controllers/MoneyFlyController): while banknotes fly to the HUD, the counter shows at
+	-- most moneyCap (the money before the pickup + the notes landed so far), so it counts up as they land.
+	-- nil: no cap. moneyBump ticks on each landing (the counter jumps).
+	moneyCap = source(nil :: number?),
+	moneyBump = source(0),
 	carried = source(0),
 	carriedValue = source(0),
 

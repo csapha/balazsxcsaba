@@ -183,11 +183,37 @@ return table.freeze({
 			Bounds = table.freeze({ Min = Vector3.new(-2.2, -2.6, -2.2), Max = Vector3.new(2.2, 2.6, 2.2) }),
 			Parts = table.freeze({}),
 		}),
+		Egg_01_Breadcrumb_Open = table.freeze({
+			Mesh = "rbxassetid://138741253493921",
+			Size = Vector3.new(4.4, 3, 4.4),
+			Bounds = table.freeze({ Min = Vector3.new(-2.2, -1.5, -2.2), Max = Vector3.new(2.2, 3.7, 2.2) }),
+			Parts = table.freeze({
+				table.freeze({
+					Name = "Top",
+					Mesh = "rbxassetid://124789727562008",
+					Kind = "Textured",
+					Offset = Vector3.new(0, 2.3, 0),
+				}),
+			}),
+		}),
 		Egg_02_Spicy = table.freeze({
 			Mesh = "rbxassetid://112917635762210",
 			Size = Vector3.new(4, 5.6, 4),
 			Bounds = table.freeze({ Min = Vector3.new(-2, -2.8, -2), Max = Vector3.new(2, 2.8, 2) }),
 			Parts = table.freeze({}),
+		}),
+		Egg_02_Spicy_Open = table.freeze({
+			Mesh = "rbxassetid://72023058412222",
+			Size = Vector3.new(4, 3, 4),
+			Bounds = table.freeze({ Min = Vector3.new(-2, -1.5, -2), Max = Vector3.new(2, 4.1, 2) }),
+			Parts = table.freeze({
+				table.freeze({
+					Name = "Top",
+					Mesh = "rbxassetid://91354189159605",
+					Kind = "Textured",
+					Offset = Vector3.new(0, 2.5, 0),
+				}),
+			}),
 		}),
 		Egg_03_Garden = table.freeze({
 			Mesh = "rbxassetid://133181688094898",
@@ -195,17 +221,56 @@ return table.freeze({
 			Bounds = table.freeze({ Min = Vector3.new(-2.2, -3.1, -2.1), Max = Vector3.new(2.2, 3.1, 2.1) }),
 			Parts = table.freeze({}),
 		}),
+		Egg_03_Garden_Open = table.freeze({
+			Mesh = "rbxassetid://81266601102101",
+			Size = Vector3.new(4.4, 3, 4.2),
+			Bounds = table.freeze({ Min = Vector3.new(-2.2, -1.5, -2.1), Max = Vector3.new(2.2, 4.7, 2.1) }),
+			Parts = table.freeze({
+				table.freeze({
+					Name = "Top",
+					Mesh = "rbxassetid://121141005885705",
+					Kind = "Textured",
+					Offset = Vector3.new(0.1, 2.8, 0.1),
+				}),
+			}),
+		}),
 		Egg_04_Grandma = table.freeze({
 			Mesh = "rbxassetid://80338118992966",
 			Size = Vector3.new(4.2, 5.2, 4.4),
 			Bounds = table.freeze({ Min = Vector3.new(-2.1, -2.6, -2.2), Max = Vector3.new(2.1, 2.6, 2.2) }),
 			Parts = table.freeze({}),
 		}),
+		Egg_04_Grandma_Open = table.freeze({
+			Mesh = "rbxassetid://77362088675717",
+			Size = Vector3.new(4.2, 3, 4.4),
+			Bounds = table.freeze({ Min = Vector3.new(-2.1, -1.5, -2.2), Max = Vector3.new(2.1, 3.7, 2.2) }),
+			Parts = table.freeze({
+				table.freeze({
+					Name = "Top",
+					Mesh = "rbxassetid://112399616838923",
+					Kind = "Textured",
+					Offset = Vector3.new(0.1, 2.3, 0.1),
+				}),
+			}),
+		}),
 		Egg_05_Golden = table.freeze({
 			Mesh = "rbxassetid://95394610287587",
 			Size = Vector3.new(4.4, 5.8, 4.4),
 			Bounds = table.freeze({ Min = Vector3.new(-2.2, -2.9, -2.2), Max = Vector3.new(2.2, 2.9, 2.2) }),
 			Parts = table.freeze({}),
+		}),
+		Egg_05_Golden_Open = table.freeze({
+			Mesh = "rbxassetid://118195631099966",
+			Size = Vector3.new(4.4, 3, 4.4),
+			Bounds = table.freeze({ Min = Vector3.new(-2.2, -1.5, -2.2), Max = Vector3.new(2.2, 4.3, 2.2) }),
+			Parts = table.freeze({
+				table.freeze({
+					Name = "Top",
+					Mesh = "rbxassetid://101800289933007",
+					Kind = "Textured",
+					Offset = Vector3.new(0, 2.6, 0),
+				}),
+			}),
 		}),
 		Merge_Pad = table.freeze({
 			Mesh = "rbxassetid://114885422643785",
@@ -561,6 +626,13 @@ return table.freeze({
 					Offset = Vector3.new(0, 0.2, 0),
 				}),
 			}),
+		}),
+		Prop_Mallet = table.freeze({
+			Mesh = "rbxassetid://111945733031608",
+			Size = Vector3.new(2.7, 4.65, 1.2),
+			Bounds = table.freeze({ Min = Vector3.new(-1.35, -2.325, -0.6), Max = Vector3.new(1.35, 2.325, 0.6) }),
+			Pivot = "HandleBottom",
+			Parts = table.freeze({}),
 		}),
 		Sign_Post = table.freeze({
 			Mesh = "rbxassetid://136890475805642",

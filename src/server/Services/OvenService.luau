@@ -22,6 +22,8 @@ local Layout = Config.Plot
 local BAKE_POLL = 0.1
 local MAX_CATCHUP = 50 -- egy sütő legfeljebb ennyi sütést pótol egy tickben (szerver akadás után)
 local MERGE_POP_TIME = 1.8
+-- a merge animációnál (Config.MergeAnim) a felirat csak a landoláskor jelenik meg (a kliens addig rejti)
+local MERGE_ANIM_POP_TIME = 3.4
 
 local rng = Random.new()
 
@@ -147,11 +149,19 @@ function OvenService.mergeAll(state: PlotService.PlotState): number
 		return 0
 	end
 
-	-- "Lv 7 – Ipari Fritőz!" felirat a végső szinttel minden érintett slotnál (a teljes anim a 10. fejezetben)
+	-- "Lv 7 – Ipari Fritőz!" felirat a végső szinttel minden érintett slotnál, és a merge animáció (GDD 3.3 / 10):
+	-- slotonként csak az utolsó összevonás látszik (a kaszkád közbülső lépései nem)
 	state.mergePops = state.mergePops or {}
+	state.mergeAnims = state.mergeAnims or {}
 	for _, merge in merges do
 		if levels[merge.slot] == merge.level then
 			state.mergePops[merge.slot] = merge.level
+			state.mergeAnims[merge.slot] = {
+				slot = merge.slot,
+				from = merge.from,
+				level = merge.level,
+				isNew = IndexService.discoverOven(state.player, merge.level),
+			}
 		end
 	end
 
@@ -287,7 +297,14 @@ local function syncOvens(state: PlotService.PlotState, raw: any)
 	end
 end
 
-local function popText(state: PlotService.PlotState, slot: number, text: string)
+-- A sütő talppontja a slotban (a tartó Part alja, ugyanaz az elforgatás): a merge animáció ebből indul.
+local function ovenGround(state: PlotService.PlotState, slot: number): CFrame
+	local plate = VoxelModel.size("Oven_Slot")
+	local lift = if plate then plate.Y - 0.02 else 0
+	return state.plot.origin * Formulas.slotCFrame(slot) * CFrame.new(0, lift, 0) * CFrame.Angles(0, math.pi, 0)
+end
+
+local function popText(state: PlotService.PlotState, slot: number, text: string, time: number?)
 	local oven = state.ovenParts and state.ovenParts[slot]
 	if not oven then
 		return
@@ -302,15 +319,36 @@ local function popText(state: PlotService.PlotState, slot: number, text: string)
 	local gui = labels.Text.Parent :: BillboardGui
 	gui.Name = "MergePop"
 	gui.AlwaysOnTop = true
-	Debris:AddItem(gui, MERGE_POP_TIME)
+	Debris:AddItem(gui, time or MERGE_POP_TIME)
 end
 
 local function showMergePops(state: PlotService.PlotState)
+	local anims = state.mergeAnims
+	state.mergeAnims = nil
 	local pops = state.mergePops
 	if pops then
 		state.mergePops = nil
 		for slot, level in pops do
-			popText(state, slot, `Lv {level}: {Formulas.levelInfo(level).Name}!`)
+			local animated = anims ~= nil and anims[slot] ~= nil
+			popText(state, slot, `Lv {level}: {Formulas.levelInfo(level).Name}!`, if animated then MERGE_ANIM_POP_TIME else nil)
+		end
+	end
+	if anims and next(anims) then
+		local list = {}
+		for slot, anim in anims do
+			-- csak ha a sütő tényleg ott áll (egy későbbi vásárlás / rebirth közben átírhatta)
+			local oven = state.ovenParts and state.ovenParts[slot]
+			if oven and oven:GetAttribute("Level") == anim.level then
+				anim.target = ovenGround(state, slot)
+				anim.source = ovenGround(state, anim.from)
+				table.insert(list, anim)
+			end
+		end
+		table.sort(list, function(a, b)
+			return a.slot < b.slot
+		end)
+		if #list > 0 then
+			Remotes.OvensMerged:FireAllClients(state.plot.model, list)
 		end
 	end
 

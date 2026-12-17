@@ -205,8 +205,11 @@ function SellService.collect(state: PlotService.PlotState)
 	end
 	AnalyticsService.source(state.player, raw.moneyPile, "Gameplay", "CounterSales")
 	AnalyticsService.step(state.player, "FirstCollect")
-	data.money(raw.money + raw.moneyPile)
+	local amount = raw.moneyPile
+	local newMoney = raw.money + amount -- (raw is live: read before the write)
+	data.money(newMoney)
 	data.moneyPile(0)
+	Remotes.MoneyCollected:FireClient(state.player, amount, newMoney)
 	-- GDD 7.2 "Take your money!" lépés (csak egyszer ír a mentésbe)
 	if not raw.tutorial.done and not raw.tutorial.collected then
 		TutorialService.event(state.player, "Collected")

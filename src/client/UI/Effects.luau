@@ -1,12 +1,15 @@
 -- Full-screen reveal effects in the UI Kit style (GDD 10):
 --   rebirth (white flash + big "x3 MONEY!"), egg reveal (shaking egg → burst → pet card), aura roll (spinning names).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Vide = require(ReplicatedStorage.Packages.Vide)
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local PetModel = require(Shared.PetModel)
 local Ui = require(Shared.Ui)
+local VoxelModel = require(Shared.VoxelModel)
 local Audio = require(script.Parent.Audio)
 local Kit = require(script.Parent.Kit)
 local PetsWindow = require(script.Parent.PetsWindow)
@@ -96,7 +99,7 @@ local function fadeOut(root: Instance, time: number)
 	for _, d in root:GetDescendants() do
 		if d:IsA("TextLabel") then
 			TweenService:Create(d, info, { TextTransparency = 1 }):Play()
-		elseif d:IsA("ImageLabel") then
+		elseif d:IsA("ImageLabel") or d:IsA("ViewportFrame") then
 			TweenService:Create(d, info, { ImageTransparency = 1 }):Play()
 		elseif d:IsA("UIStroke") then
 			TweenService:Create(d, info, { Transparency = 1 }):Play()
@@ -218,7 +221,182 @@ function Effects.purchase(playerGui: Instance, icon: string, title: string, mess
 	end)
 end
 
--- Egg reveal: the egg shakes, bursts open, the pet card pops out in its rarity colour.
+-- GDD 3.3: the first time an oven level is reached by a merge, "NEW OVEN DISCOVERED!" + its name, in the upper
+-- part of the screen (no dim: the merge animation keeps playing in the world below it).
+-- Several discoveries at once (e.g. Merge All) queue up: each banner waits until the one before it is gone.
+local newOvenQueue: { { playerGui: Instance, level: number, name: string } } = {}
+local newOvenShowing = false
+
+local function showNewOven(playerGui: Instance, level: number, name: string, finished: () -> ())
+	local gui, stage, destroy = overlay(playerGui, "NewOvenEffect")
+	Audio.play("Discover")
+	local rays = sunburst(stage, C.Lemon, 420)
+	rays.Position = UDim2.fromScale(0.5, 0.2)
+	rays.ImageTransparency = 0.6
+	popIn(rays, 0.2, 1, 0.5)
+
+	local heading, line
+	build(gui, function()
+		heading = Kit.text {
+			Text = "NEW OVEN DISCOVERED!",
+			TextSize = 58,
+			StrokeThickness = 5,
+			Gradient = ColorSequence.new(Theme.Palettes.Yellow.light, Theme.Palettes.Yellow.bottom),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.17),
+			Size = UDim2.fromOffset(900, 66),
+			ZIndex = 3,
+			Parent = stage,
+		}
+		line = Kit.text {
+			Text = `Lv {level} · {name}`,
+			TextSize = 36,
+			StrokeThickness = 4,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.26),
+			Size = UDim2.fromOffset(900, 44),
+			ZIndex = 3,
+			Parent = stage,
+		}
+	end)
+	popIn(heading, 0.3, 1, 0.5)
+	task.delay(0.12, function()
+		popIn(line, 0.3, 1, 0.45)
+		Kit.burst(stage, UDim2.fromScale(0.5, 0.2), C.Lemon, 14, 1.8)
+	end)
+	task.delay(2.3, function()
+		fadeOut(gui, 0.45)
+		task.delay(0.5, function()
+			destroy()
+			finished()
+		end)
+	end)
+end
+
+function Effects.newOven(playerGui: Instance, level: number, name: string)
+	for _, queued in newOvenQueue do
+		if queued.level == level then
+			return
+		end
+	end
+	table.insert(newOvenQueue, { playerGui = playerGui, level = level, name = name })
+	if newOvenShowing then
+		return
+	end
+	newOvenShowing = true
+	local function nextOne()
+		local item = table.remove(newOvenQueue, 1)
+		if not item then
+			newOvenShowing = false
+			return
+		end
+		showNewOven(item.playerGui, item.level, item.name, function()
+			task.delay(0.15, nextOne)
+		end)
+	end
+	nextOne()
+end
+
+-- The reveal's egg is the egg's own 3D model from the plaza, openable: Config.VoxelModels "<egg>_Open" has the same
+-- voxels, hollow, with the top half a separate part ("Top") cut along a zigzag break line. It sits in a ViewportFrame
+-- over the whole stage, so the top half can fly anywhere. While that model has not loaded: an outlined oval in the
+-- egg's colour. The models start loading as soon as this module is required.
+local EGG_HEIGHT = 380 -- the egg's height on the 1000 × 700 stage
+local STAGE_HEIGHT = 700
+local EGG_VIEW = Vector3.new(0.3, 0.22, -1).Unit -- front-right, a little from above (a model's front is -Z)
+local EGG_FOV = 20
+
+local openEggs = {}
+for _, info in Config.Pets.Eggs do
+	table.insert(openEggs, info.Model .. "_Open")
+end
+table.insert(openEggs, Config.Pets.RobuxEgg.Model .. "_Open")
+VoxelModel.preload(openEggs)
+
+local function round(instance: GuiObject)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = instance
+end
+
+-- The openable egg in a stage-sized viewport, its foot at the origin; returns the viewport, the bottom half (the
+-- model's root) and the top half.
+local function eggView(name: string): (ViewportFrame, BasePart, BasePart?)
+	local viewport = Instance.new("ViewportFrame")
+	viewport.Name = "EggView"
+	viewport.Size = UDim2.fromScale(1, 1)
+	viewport.BackgroundTransparency = 1
+	viewport.Ambient = Color3.fromRGB(200, 200, 200)
+	viewport.LightColor = Color3.new(1, 1, 1)
+	viewport.LightDirection = Vector3.new(-0.4, -1, 0.6)
+	viewport.ZIndex = 1
+	local size = VoxelModel.size(name) :: Vector3
+	-- create() puts the model's foot centre on the given CFrame
+	local root = VoxelModel.create(name, CFrame.identity)
+	root.Parent = viewport
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = EGG_FOV -- vertical
+	local centre = Vector3.new(0, size.Y / 2, 0)
+	local distance = size.Y * STAGE_HEIGHT / EGG_HEIGHT / 2 / math.tan(math.rad(EGG_FOV / 2))
+	camera.CFrame = CFrame.lookAt(centre + EGG_VIEW * distance, centre)
+	camera.Parent = viewport
+	viewport.CurrentCamera = camera
+	return viewport, root, root:FindFirstChild("Top") :: BasePart?
+end
+
+-- The fallback: an outlined oval with two shine spots.
+local function eggOval(color: Color3): Frame
+	local oval = Instance.new("Frame")
+	oval.Name = "EggOval"
+	oval.AnchorPoint = Vector2.new(0.5, 0.5)
+	oval.Position = UDim2.fromScale(0.5, 0.5)
+	oval.Size = UDim2.fromOffset(EGG_HEIGHT * 0.78, EGG_HEIGHT)
+	oval.BackgroundColor3 = color
+	oval.ZIndex = 1
+	round(oval)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = C.Ink
+	stroke.Thickness = 6
+	stroke.Parent = oval
+	local shade = Instance.new("UIGradient")
+	shade.Rotation = 90
+	shade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 150))
+	shade.Parent = oval
+	for _, spot in { { 0.3, 0.26, 44 }, { 0.68, 0.64, 30 } } do
+		local shine = Instance.new("Frame")
+		shine.AnchorPoint = Vector2.new(0.5, 0.5)
+		shine.Position = UDim2.fromScale(spot[1], spot[2])
+		shine.Size = UDim2.fromOffset(spot[3], spot[3])
+		shine.BackgroundColor3 = Color3.new(1, 1, 1)
+		shine.BackgroundTransparency = 0.55
+		round(shine)
+		shine.Parent = oval
+	end
+	return oval
+end
+
+-- A soft round light (Ui.Textures.Soft) at the egg's centre.
+local function eggLight(name: string, color: Color3, size: number, zIndex: number): ImageLabel
+	local light = Instance.new("ImageLabel")
+	light.Name = name
+	light.AnchorPoint = Vector2.new(0.5, 0.5)
+	light.Position = UDim2.fromScale(0.5, 0.5)
+	light.Size = UDim2.fromOffset(size, size)
+	light.BackgroundTransparency = 1
+	light.Image = Ui.Textures.Soft
+	light.ImageColor3 = color
+	light.ImageTransparency = 1
+	light.ZIndex = zIndex
+	return light
+end
+
+-- The shiver of a trembling egg at time t: three fast sines that never line up, so it looks irregular (-1..1 each).
+local function shiver(t: number): (number, number, number)
+	return math.sin(t * 71), math.sin(t * 83 + 1.3), math.sin(t * 59 + 2.1)
+end
+
+-- Egg reveal: the background dims, the egg trembles in pulses (a little stronger each time, the light inside it
+-- growing), its top pops off and flies away, light bursts out and the pet card rises from the bottom half.
 -- Several reveals (Fast Egg x3, Golden Egg x3 / x10) play one after another, not on top of each other.
 local revealQueue: { () -> () } = {}
 local revealing = false
@@ -242,6 +420,11 @@ function Effects.eggReveal(playerGui: Instance, eggIndex: number, petId: string,
 	end
 end
 
+-- true while egg reveals are playing or queued (PetFollowController holds back the new pet until they end)
+function Effects.isRevealing(): boolean
+	return revealing
+end
+
 function Effects.eggRevealNow(playerGui: Instance, eggIndex: number, petId: string, fast: boolean?, onDone: () -> ())
 	local egg = if eggIndex == 0 then Config.Pets.RobuxEgg else Config.Pets.Eggs[eggIndex]
 	local pet = Config.Pets.List[petId]
@@ -249,58 +432,123 @@ function Effects.eggRevealNow(playerGui: Instance, eggIndex: number, petId: stri
 		onDone()
 		return
 	end
-	local shakes = if fast then 5 else 14
+	-- { seconds, strength }: short pauses between them; the last one does not calm down, the egg opens after it
+	local pulses = if fast then { { 0.3, 0.8 } } else { { 0.3, 0.45 }, { 0.3, 0.7 }, { 0.5, 1 } }
 	local hold = if fast then 0.9 else 2.2
 	local rarity = Config.Pets.Rarities[pet.Rarity]
 	local gui, stage, destroy = overlay(playerGui, "EggReveal")
+	local dim = gui:FindFirstChild("Dim") :: Frame
+	TweenService:Create(dim, TweenInfo.new(0.25), { BackgroundTransparency = 0.45 }):Play()
 
-	local eggFrame = Instance.new("Frame")
-	eggFrame.Name = "Egg"
-	eggFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-	eggFrame.Position = UDim2.fromScale(0.5, 0.48)
-	eggFrame.Size = UDim2.fromOffset(150, 190)
-	eggFrame.BackgroundColor3 = egg.Color
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.5, 0)
-	corner.Parent = eggFrame
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = C.Ink
-	stroke.Thickness = 4
-	stroke.Parent = eggFrame
-	local shade = Instance.new("UIGradient")
-	shade.Rotation = 90
-	shade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 150))
-	shade.Parent = eggFrame
-	eggFrame.Parent = stage
-	popIn(eggFrame, 0.4, 1, 0.35)
+	local light = eggLight("Light", rarity.Color:Lerp(Color3.new(1, 1, 1), 0.4), EGG_HEIGHT * 1.5, 0)
+	light.Parent = stage
+	local openName = egg.Model .. "_Open"
+	local view: GuiObject, root: BasePart?, top: BasePart?
+	if VoxelModel.isLoaded(openName) then
+		local viewport
+		viewport, root, top = eggView(openName)
+		view = viewport
+	else
+		view = eggOval(egg.Color)
+	end
+	view.Parent = stage
+	popIn(view, 0.4, 1, if fast then 0.2 else 0.35)
+	local flash = eggLight("Flash", Color3.new(1, 1, 1), EGG_HEIGHT * 1.8, 4)
+	flash.Parent = stage
+
+	-- every frame: the egg shivers about its foot by `shake` (0..1); the top half rides on it, `lift` studs higher
+	local foot = if root then root.CFrame else CFrame.identity -- the root's place with the foot at the origin
+	local topOnRoot = if root and top then root.CFrame:ToObjectSpace(top.CFrame) else CFrame.identity
+	local shake, lift, clock = 0, 0, 0
+	local connection = RunService.RenderStepped:Connect(function(dt)
+		clock += dt
+		local a, b, c = shiver(clock)
+		if root then
+			root.CFrame = CFrame.new(a * 0.06 * shake, 0, c * 0.06 * shake)
+				* CFrame.Angles(math.rad(b * 3 * shake), 0, math.rad(a * 3 * shake))
+				* foot
+			if top then
+				top.CFrame = root.CFrame * topOnRoot * CFrame.new(0, lift, 0)
+			end
+		else
+			view.Rotation = b * 5 * shake
+			view.Position = UDim2.new(0.5, a * 6 * shake, 0.5, c * 4 * shake)
+		end
+	end)
 
 	task.spawn(function()
-		for i = 1, shakes do
-			eggFrame.Rotation = (if i % 2 == 0 then 1 else -1) * (4 + i)
-			if i % 3 == 0 then
-				Audio.play("Tick")
+		task.wait(if fast then 0.15 else 0.35)
+		for i, pulse in pulses do
+			local seconds, strength = pulse[1], pulse[2]
+			local last = i == #pulses
+			Audio.play("Tick")
+			TweenService:Create(light, TweenInfo.new(seconds), { ImageTransparency = 1 - 0.75 * strength }):Play()
+			local start = os.clock()
+			while os.clock() - start < seconds do
+				local p = (os.clock() - start) / seconds
+				-- swells and calms within a pulse; the last one keeps shaking and lifts the lid a little
+				shake = strength * (if last then math.min(1, p * 3) else math.sin(math.pi * p))
+				lift = if last then 0.12 * p else 0
+				task.wait()
 			end
-			task.wait(0.06)
+			if not last then
+				shake = 0
+				TweenService:Create(light, TweenInfo.new(0.16), { ImageTransparency = 1 - 0.4 * strength }):Play()
+				task.wait(0.16)
+			end
 		end
-		eggFrame:Destroy()
-		Audio.play(if rarity.Announce then "Golden" else "Chime")
+		connection:Disconnect()
+		if root then
+			root.CFrame = foot -- upright again, so it sinks straight
+		end
 
-		sunburst(stage, rarity.Color, 520)
-		Kit.burst(stage, UDim2.fromScale(0.5, 0.46), rarity.Color, 18, 2)
+		-- it opens: a flash, the top half pops off spinning and falls away, the bottom half sinks
+		Audio.play(if rarity.Announce then "Golden" else "Chime")
+		flash.ImageTransparency = 0.1
+		TweenService:Create(flash, TweenInfo.new(0.6), { ImageTransparency = 1 }):Play()
+		TweenService:Create(light, TweenInfo.new(0.6), { ImageTransparency = 1 }):Play()
+		if root then
+			local bottom = root :: BasePart
+			if top then
+				local lid = top :: BasePart
+				local from = lid.CFrame
+				task.spawn(function()
+					local t = 0
+					while t < 0.8 and lid.Parent do
+						t += task.wait()
+						-- studs: up 14/s, sideways 3/s, gravity 22; a turn and a half per second
+						local offset = Vector3.new(3 * t, 14 * t - 11 * t * t, 0)
+						lid.CFrame = CFrame.new(offset) * from * CFrame.Angles(0, 0, -9 * t)
+						lid.Transparency = math.clamp((t - 0.35) / 0.4, 0, 1)
+					end
+				end)
+			end
+			TweenService:Create(bottom, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				CFrame = CFrame.new(0, -1.2, 0) * bottom.CFrame,
+				Transparency = 1,
+			}):Play()
+		else
+			view:Destroy() -- the oval just bursts in the flash
+		end
+
+		sunburst(stage, rarity.Color, 620)
+		Kit.burst(stage, UDim2.fromScale(0.5, 0.46), rarity.Color, 22, 2)
 		local card
+		local hasModel = PetModel.has(petId)
 		build(gui, function()
 			card = create "Frame" {
 				Name = "PetCard",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.48),
+				Position = UDim2.fromScale(0.5, 0.6), -- rises out of the bottom half to 0.48
 				Size = UDim2.fromOffset(300, 300),
 				BackgroundTransparency = 1,
 				ZIndex = 2,
 				Parent = stage,
-				PetsWindow.avatar(pet.Color, {
+				-- the pet's 3D model when it has one (Shared.PetModel), otherwise the drawn avatar
+				PetsWindow.portrait(petId, pet.Color, {
 					AnchorPoint = Vector2.new(0.5, 0),
-					Position = UDim2.new(0.5, 0, 0, 22),
-					Size = UDim2.fromOffset(140, 140),
+					Position = UDim2.new(0.5, 0, 0, if hasModel then 0 else 22),
+					Size = if hasModel then UDim2.fromOffset(170, 170) else UDim2.fromOffset(140, 140),
 					ZIndex = 3,
 				}),
 				Kit.text {
@@ -331,6 +579,9 @@ function Effects.eggRevealNow(playerGui: Instance, eggIndex: number, petId: stri
 			}
 		end)
 		popIn(card, 0.3, 1, 0.45)
+		TweenService:Create(card, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Position = UDim2.fromScale(0.5, 0.48),
+		}):Play()
 		task.wait(hold)
 		fadeOut(gui, 0.35)
 		task.wait(0.4)

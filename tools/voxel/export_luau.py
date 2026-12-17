@@ -37,7 +37,7 @@ def main():
     ids = json.load(open(os.path.join(MODELS_DIR, "roblox_ids.json"), encoding="utf-8"))
     parts = ids["parts"]
     manifests = {}
-    for set_name in ("eggs", "ovens", "plot", "counters"):
+    for set_name in ("eggs", "egg_halves", "ovens", "plot", "counters", "props"):
         manifests.update(json.load(open(os.path.join(MODELS_DIR, f"{set_name}.json"), encoding="utf-8")))
 
     lines = [

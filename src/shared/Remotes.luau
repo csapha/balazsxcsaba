@@ -18,7 +18,7 @@ local EVENTS = {
 	"EventReward", -- szerver → játékos: (text, color?) felugró jutalom felirat a feje felett (event)
 	"ClaimOffline", -- kliens → szerver: az offline kereset felvétele
 	"BuyPerk", -- kliens → szerver: (perkId) rebirth-fa perk vásárlás tokenért
-	"Rebirthed", -- szerver → tulajdonos: (rebirths, multiplier) rebirth effekt
+	"Rebirthed", -- szerver → tulajdonos: (rebirths, multiplier, reset) rebirth effekt; reset: a telek összecsukódik
 	"ClaimDaily", -- kliens → szerver: a napi jutalom felvétele
 	"ClaimPlaytime", -- kliens → szerver: (index) egy nyitott playtime ajándék felvétele
 	"RedeemCode", -- kliens → szerver: (code) kód beváltása (Settings ablak, RewardService; GDD 5.1 ⑦)
@@ -34,6 +34,8 @@ local EVENTS = {
 	"SeasonClaim", -- kliens → szerver: ("Free" | "Premium", tier) vagy ("All") Schnitzel Pass jutalom felvétele
 	"SeasonTier", -- szerver → játékos: (tier) új Pass szint (ünneplés a Pass ikonon)
 	"OrdersServed", -- szerver → tulajdonos: (plotIndex, { { customer: Model, pieces: number } }, levelMix) kézből kiszolgált vendégek (Config.Play.Orders)
+	"OvensMerged", -- szerver → összes kliens: (plotModel, { { slot, from, level, isNew, target: CFrame, source: CFrame } }) merge animáció
+	"MoneyCollected", -- szerver → tulajdonos: (amount, newMoney) a Cash raklapról felvett pénz (bankjegyek a HUD-ba, GDD 10)
 	"Caught", -- szerver → tulajdonos: (rarityIndex, position) elkapott ugráló schnitzel (Config.Play.Catch)
 }
 
