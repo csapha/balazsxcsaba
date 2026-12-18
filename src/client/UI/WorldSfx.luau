@@ -1,6 +1,6 @@
 -- World sounds (GDD 11.1): 3D sounds that come from a place in the world (an oven, the counter, a chef), so they fade
--- with distance and pan left / right. They go through the same "Effects" SoundGroup as the UI sounds (Audio), so the
--- Sound Effects slider covers them too.
+-- with distance and pan left / right. They go through Audio's SoundGroups, so the Settings sliders cover them:
+-- one-shots → "Effects" (Sound Effects slider), loops → "Ambience" (Ambience slider).
 --
 -- Every slot has a few Creator Store candidates (the first one is used). In Studio the SFX TEST panel
 -- (SfxTestController) flips through them to listen; the choice is printed to the output, then put first here.
@@ -358,9 +358,7 @@ local folder = Instance.new("Folder")
 folder.Name = "WorldSfx"
 folder.Parent = workspace
 
-local function group(): SoundGroup?
-	return SoundService:FindFirstChild("Effects") :: SoundGroup?
-end
+local Audio = require(script.Parent.Audio)
 
 function WorldSfx.candidate(slot: string): Candidate?
 	local entry = WorldSfx.Slots[slot]
@@ -376,7 +374,7 @@ function WorldSfx.picked(slot: string): number
 	return picks[slot] or 1
 end
 
-local function makeSound(slot: string, parent: Instance): Sound?
+local function makeSound(slot: string, parent: Instance, looped: boolean?): Sound?
 	local entry = WorldSfx.Slots[slot]
 	local candidate = WorldSfx.candidate(slot)
 	if not entry or not candidate then
@@ -389,7 +387,7 @@ local function makeSound(slot: string, parent: Instance): Sound?
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = entry.minDistance or 8
 	sound.RollOffMaxDistance = entry.maxDistance or 60
-	sound.SoundGroup = group()
+	sound.SoundGroup = Audio.group(if looped then "Ambience" else "Effects")
 	sound.Parent = parent
 	return sound
 end
@@ -480,7 +478,7 @@ function WorldSfx.arpeggio(slot: string, level: number, big: boolean?)
 end
 
 function WorldSfx.loop(slot: string, parent: Instance): Sound?
-	local sound = makeSound(slot, parent)
+	local sound = makeSound(slot, parent, true)
 	if not sound then
 		return nil
 	end

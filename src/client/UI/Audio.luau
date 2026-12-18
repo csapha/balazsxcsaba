@@ -21,9 +21,19 @@ local folder = Instance.new("Folder")
 folder.Name = "UiSounds"
 folder.Parent = SoundService
 
-local group = Instance.new("SoundGroup")
-group.Name = "Effects"
-group.Parent = SoundService
+-- One SoundGroup per volume slider (UI/SettingsWindow, Shared/Settings).
+local GROUPS = {
+	Effects = "sfx", -- every one-shot sound: UI (this module) and WorldSfx.play / play2D
+	Ambience = "sfxAmbience", -- loops: sizzle, snore (WorldSfx.loop)
+}
+local groups: { [string]: SoundGroup } = {}
+for name in GROUPS do
+	local g = Instance.new("SoundGroup")
+	g.Name = name
+	g.Parent = SoundService
+	groups[name] = g
+end
+local group = groups.Effects
 
 local templates: { [string]: Sound } = {}
 for name, entry in SOUNDS do
@@ -40,9 +50,16 @@ local random = Random.new()
 local lastPlayed: { [string]: number } = {}
 local MIN_GAP = 0.04
 
--- Effect volume from the settings (0..1, UI/SettingsWindow).
-function Audio.setVolume(volume: number)
-	group.Volume = math.clamp(volume, 0, 1)
+-- The SoundGroup of a volume slider: "Effects" | "Ambience".
+function Audio.group(name: string): SoundGroup
+	return groups[name] or groups.Effects
+end
+
+-- All volumes from the settings (0..1 each, UI/SettingsWindow).
+function Audio.applySettings(settings: { [string]: any })
+	for name, key in GROUPS do
+		groups[name].Volume = math.clamp(settings[key] or 1, 0, 1)
+	end
 end
 
 -- the ids in use (WorldSfx checks that none of its sounds repeats one)

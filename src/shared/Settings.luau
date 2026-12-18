@@ -1,7 +1,8 @@
 -- A játékos beállításai (GDD 11.1, 10): alapértékek + ellenőrzés. A szerver (DataService, mentés) és a kliens
 -- (UI/SettingsWindow, a controllerek) is ezt használja. Új beállításhoz: ide egy sor, a SettingsWindow-ba egy sor,
 -- és ahol hat, ott State.settings().<kulcs>.
---   sfx          effekt-hangerő 0..1 (Audio)
+--   sfx          effekt-hangerő 0..1: minden egyszeri hang (gombok, konyha, merge, eventek; Audio, WorldSfx)
+--   sfxAmbience  háttérhangok 0..1: a folyamatos loopok, sistergés, horkolás (WorldSfx.loop)
 --   lowMode      gyenge gépekre: nincs árnyék, nincs elmosás az ablakok mögött, a többiek szalagján nem gurul
 --                schnitzel, a sajátodon is kevesebb (ConveyorController, Hud)
 --   effects      aura részecskék és fények, az event színes kerete (AuraController, EventController)
@@ -12,6 +13,7 @@ local Settings = {}
 
 export type Settings = {
 	sfx: number,
+	sfxAmbience: number,
 	lowMode: boolean,
 	effects: boolean,
 	popups: boolean,
@@ -21,6 +23,7 @@ export type Settings = {
 
 Settings.Defaults = table.freeze({
 	sfx = 1,
+	sfxAmbience = 1,
 	lowMode = false,
 	effects = true,
 	popups = true,

@@ -1,15 +1,18 @@
 -- Settings window, opened from the TopbarPlus "Settings" icon (Controllers/SettingsController). Two tabs:
---   Settings: volume slider + ON / OFF toggles in sections (Audio, Graphics, Other Players), the same candy
---     slider, toggles and rows as the EggDrop game's settings. Changes apply at once
---     (State.settings) and are sent to the server shortly after (Remotes.SaveSettings, saved with the profile).
+--   Settings: volume sliders (Sound Effects, Ambience; Audio.applySettings) + ON / OFF
+--     toggles in sections (Audio, Graphics, Other Players), the same candy slider, toggles and rows as the EggDrop
+--     game's settings. Changes apply at once (State.settings) and are sent to the server shortly after
+--     (Remotes.SaveSettings, saved with the profile).
 --   Codes (GDD 5.1 ⑦): type a code, REDEEM; the server checks it (Config.Codes) and answers (Remotes.CodeResult).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 
 local Vide = require(ReplicatedStorage.Packages.Vide)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local Motion = require(script.Parent.Motion)
 local State = require(script.Parent.State)
@@ -40,7 +43,7 @@ local function change(key: string, value: any)
 end
 
 -- Candy slider: dark capsule track, coloured fill, white knob at the end; click or drag to set.
-local function slider(key: string, palette: Theme.Palette, preview: string?)
+local function slider(key: string, palette: Theme.Palette, preview: (() -> ())?)
 	local function value(): number
 		return State.settings()[key]
 	end
@@ -75,7 +78,7 @@ local function slider(key: string, palette: Theme.Palette, preview: string?)
 				dragging(false)
 				-- a sample at the new volume on release
 				if preview then
-					Audio.play(preview)
+					preview()
 				end
 			end
 		end),
@@ -238,9 +241,25 @@ local SECTIONS = {
 		rows = {
 			{
 				"Sound Effects",
-				"Buttons, coins, events",
+				"Buttons, kitchen, merge, events",
 				function()
-					return slider("sfx", Theme.Palettes.Blue, "Click")
+					return slider("sfx", Theme.Palettes.Blue, function()
+						Audio.play("Click")
+					end)
+				end,
+				slider = true,
+			},
+			{
+				"Ambience",
+				"Oil sizzle, snoring chefs",
+				function()
+					return slider("sfxAmbience", Theme.Palettes.Blue, function()
+						-- a Sound outside a part plays flat (heard the same everywhere)
+						local sound = WorldSfx.loop("Sizzle", SoundService)
+						if sound then
+							task.delay(1.2, sound.Destroy, sound)
+						end
+					end)
 				end,
 				slider = true,
 			},

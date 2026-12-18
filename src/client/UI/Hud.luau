@@ -598,7 +598,7 @@ function Hud.mount(data: any)
 	Vide.mount(function()
 		local clock = serverClock()
 		Vide.effect(function()
-			Audio.setVolume(State.settings().sfx)
+			Audio.applySettings(State.settings())
 		end)
 		-- Settings: Low Mode → no blur behind windows, no shadows
 		local shadows = Lighting.GlobalShadows
