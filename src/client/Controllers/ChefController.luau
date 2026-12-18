@@ -25,7 +25,7 @@ local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
 local VoxelModel = require(ReplicatedStorage.Shared.VoxelModel)
 local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
-local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
+local WorldSfx = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("WorldSfx"))
 local Slap = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("Slap"))
 
 local Palette = Config.Palette
@@ -41,6 +41,7 @@ local Z_COUNT = 3
 local Z_COLOR = Color3.fromRGB(225, 240, 255)
 local BUBBLE_COLOR = Color3.fromRGB(170, 225, 255)
 local FX_DISTANCE = 120 -- sleep / wake effects only this close to the camera
+local SNORE_DISTANCE = 45
 local SLAP_REACH = 1.6 -- the player stands this far beside the chef's head to slap it
 local SLAP_WALK_TIMEOUT = 1.3
 local JOLT_TIME = 0.4 -- the chef's head snaps aside on a slap
@@ -79,6 +80,7 @@ type Rig = {
 	trails: { Trail },
 	lamp: PointLight, -- Blackout: the chef glows warm in the dark
 	sleepSince: number?, -- os.clock() when it fell asleep (the animation phase)
+	snore: Sound?, -- GDD 11.1: looped snoring while asleep and near the camera
 	speedUntil: number, -- speed lines until (os.clock())
 	slapping: number?, -- os.clock() when the local player started to slap it (the prompt is hidden)
 	joltAt: number?, -- the last slap (os.clock()) and its side
@@ -350,7 +352,15 @@ local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
+local function stopSnore(rig: Rig)
+	if rig.snore then
+		rig.snore:Destroy()
+		rig.snore = nil
+	end
+end
+
 local function hideSleepFx(rig: Rig)
+	stopSnore(rig)
 	rig.sleepSince = nil
 	rig.zzz.Enabled = false
 	rig.bubble.Transparency = 1
@@ -509,6 +519,12 @@ local function update()
 			local near = (rig.parts.Head.Position - camera.CFrame.Position).Magnitude < FX_DISTANCE
 			if sleeping then
 				animateSleep(rig, clock, isOwner, near)
+				local snoreNear = (rig.parts.Head.Position - camera.CFrame.Position).Magnitude < SNORE_DISTANCE
+				if snoreNear and not rig.snore and not rig.slapping then
+					rig.snore = WorldSfx.loop("Snore", rig.parts.Head)
+				elseif not snoreNear and rig.snore then
+					stopSnore(rig)
+				end
 			elseif rig.sleepSince then
 				hideSleepFx(rig)
 			end
@@ -638,7 +654,17 @@ local function slapHit(rig: Rig, index: number)
 	rig.joltSide = if index % 2 == 1 then 1 else -1
 	local near = (rig.parts.Head.Position - camera.CFrame.Position).Magnitude < FX_DISTANCE
 	if near then
-		Audio.play("Impact", if index == 1 then 1.25 else 1)
+		WorldSfx.play2D("ChefSlap", if index == 1 then 1.15 else 1)
+		if index == #Config.Chefs.SlapHits then
+			-- GDD 11.1: the wooden "konk" and a surprised "huh?" a moment later (also with effects off)
+			stopSnore(rig)
+			WorldSfx.play("Bonk", rig.parts.Head)
+			task.delay(0.45, function()
+				if rig.parts.Head.Parent then
+					WorldSfx.play("Huh", rig.parts.Head)
+				end
+			end)
+		end
 	end
 	if not State.settings().effects or not near then
 		return

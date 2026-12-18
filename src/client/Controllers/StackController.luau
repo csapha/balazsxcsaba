@@ -16,6 +16,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
 local LevelMix = require(ReplicatedStorage.Shared.LevelMix)
 local State = require(script.Parent.Parent.UI.State)
+local WorldSfx = require(script.Parent.Parent.UI.WorldSfx)
 
 local Palette = Config.Palette
 local Layout = Config.Plot
@@ -392,6 +393,10 @@ local function onDeposited(plotIndex: number, units: number, mixText: string?)
 		fly(starts[index], tableTop * offset, (i - 1) * FLY_STAGGER, levels[index] or 1)
 	end
 	popup(tableTop, `+{NumberFormat.grouped(units)}`)
+	-- GDD 11.1: the till rings when the pieces land on the counter
+	task.delay(math.min(#starts, FLY_MAX) * FLY_STAGGER * 0.5 + 0.3, function()
+		WorldSfx.play("Register", tableTop.Position)
+	end)
 end
 
 function StackController.init()

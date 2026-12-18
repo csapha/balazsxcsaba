@@ -84,6 +84,19 @@ Auras.List = table.freeze({
 
 Auras.Order = table.freeze({ "Morzsa", "Buborek", "Goz", "Lang", "Citrom", "Jeg", "Villam", "Szivarvany" })
 
+-- Saját aura ikonok: tools/auras/make_icons.py rajzolja (assets/ui/icons/schnitzel-ui-aura-*.png), 2026-12-17.
+-- Amelyiknek nincs, a UI a színezett csillogást mutatja. Zárt aurát a kép sötét sziluettje jelöli.
+Auras.Icons = table.freeze({
+	Morzsa = "rbxassetid://81732338207512",
+	Buborek = "rbxassetid://100613505983831",
+	Goz = "rbxassetid://113987532754338",
+	Lang = "rbxassetid://83990648496149",
+	Citrom = "rbxassetid://109939121580760",
+	Jeg = "rbxassetid://95017523383602",
+	Villam = "rbxassetid://71728740421499",
+	Szivarvany = "rbxassetid://83976965056036",
+} :: { [string]: string })
+
 Auras.MaxLevel = 5
 Auras.FreeTicketInterval = 600 -- mp játékidő → 1 ingyen ticket
 Auras.RollIncomeSeconds = 300 -- pénzes dobás ára: ennyi mp-nyi bevétel...

@@ -12,7 +12,7 @@ local Config = require(Shared.Config)
 local Formulas = require(Shared.Formulas)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
-local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local Multipliers = require(script.Parent.Multipliers)
 local ShopWindow = require(script.Parent.ShopWindow)
@@ -82,7 +82,7 @@ function OfferToast.show(id: string, ignoreSession: boolean?)
 	end
 	lastShown = os.clock()
 	current(id)
-	Audio.play("Ding")
+	WorldSfx.play2D("Toast")
 	Remotes.ToastSeen:FireServer(id)
 	hideToken += 1
 	local token = hideToken

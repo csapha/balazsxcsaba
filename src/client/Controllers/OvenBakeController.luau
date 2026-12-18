@@ -24,6 +24,7 @@ local EventState = require(Shared:WaitForChild("EventState"))
 local Ui = require(Shared:WaitForChild("Ui"))
 local VoxelModel = require(Shared:WaitForChild("VoxelModel"))
 local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
+local WorldSfx = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("WorldSfx"))
 
 local BREATH_DISTANCE = 90 -- studs from the camera
 local PARTICLE_DISTANCE = 60 -- other plots' ovens: particles only this close
@@ -383,6 +384,8 @@ local function breath(progress: number, interval: number): number
 	return 1 + swell + pop
 end
 
+local CRUNCH_DISTANCE = 35
+
 local function update(plots: Instance, now: number)
 	local settings = State.settings()
 	local low = settings.lowMode
@@ -447,6 +450,10 @@ local function update(plots: Instance, now: number)
 				makeEmitters(oven, rig, own, golden, grandma)
 			elseif not wantParticles and rig.emitter then
 				dropEmitters(rig)
+			end
+			-- GDD 11.1: the schnitzel comes out with a crunch (own plot, or another plot close by)
+			if popped and not blackout and (own or distance < CRUNCH_DISTANCE) then
+				WorldSfx.play("Crunch", oven, if own then 1 else 0.95)
 			end
 			if popped and rig.steam and rig.bubbles then
 				rig.steam:Emit(if own then 3 else 1)

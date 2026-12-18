@@ -18,7 +18,7 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
-local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.State)
 local Theme = require(script.Parent.Theme)
@@ -82,7 +82,7 @@ function Tutorial.announce(name: string)
 	if #announced > 1 then
 		return
 	end
-	Audio.play("New")
+	WorldSfx.play2D("TutorialStep")
 	-- a little later, so the last step's "Nice!" (it comes at the same time) shows first
 	task.delay(0.9, function()
 		local text = if #announced == 1 then `New: {announced[1]}!` else "New buttons unlocked!"
@@ -385,7 +385,7 @@ local function playIntro()
 		local endCF = CFrame.lookAt(((origin :: CFrame) * CFrame.new(30, 30, 65)).Position, center)
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = startCF
-		Audio.play("Whoosh")
+		WorldSfx.play2D("TutorialFly")
 		local tween =
 			TweenService:Create(camera, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
 				CFrame = endCF,
@@ -420,7 +420,6 @@ local function showCheer()
 	cheerToken += 1
 	local token = cheerToken
 	cheer(CHEERS[math.random(1, #CHEERS)])
-	Audio.play("Chime")
 	task.delay(1.4, function()
 		if token == cheerToken then
 			cheer(nil)

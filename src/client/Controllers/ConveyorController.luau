@@ -18,7 +18,7 @@ local EventState = require(ReplicatedStorage.Shared.EventState)
 local SchnitzelModel = require(ReplicatedStorage.Shared.SchnitzelModel)
 local Chat = require(script.Parent.Parent.Util.Chat)
 local State = require(script.Parent.Parent.UI.State)
-local Audio = require(script.Parent.Parent.UI.Audio)
+local WorldSfx = require(script.Parent.Parent.UI.WorldSfx)
 
 local Layout = Config.Plot
 local Conveyor = Layout.Conveyor
@@ -307,6 +307,8 @@ local function popLabel(oven: BasePart, title: string, subtitle: string, color: 
 	Debris:AddItem(gui, RARE_POP_TIME)
 end
 
+local RARE_SOUNDS = { Silver = "RareSilver", Gold = "RareGold", Diamond = "RareDiamond", Nagyi = "RareNagyi" }
+
 local function onRareBake(plotIndex: number, slot: number, rarityIndex: number, ownerName: string)
 	local rarity = Config.Rarities.List[rarityIndex]
 	if not rarity then
@@ -328,9 +330,12 @@ local function onRareBake(plotIndex: number, slot: number, rarityIndex: number, 
 
 		local ovens = plot:FindFirstChild("Ovens")
 		local oven = ovens and ovens:FindFirstChild(`Oven{slot}`)
-		-- gyémánt: kristály csilingelés a saját telken
-		if rarity.Id == "Diamond" and plot:GetAttribute("OwnerId") == Players.LocalPlayer.UserId then
-			Audio.play("Chime")
+		-- GDD 11.1: a ritkaságonként egyre nagyobb fanfár a saját telken
+		if plot:GetAttribute("OwnerId") == Players.LocalPlayer.UserId then
+			local fanfare = RARE_SOUNDS[rarity.Id]
+			if fanfare then
+				WorldSfx.play2D(fanfare)
+			end
 		end
 		if oven and oven:IsA("BasePart") then
 			popLabel(oven, `{rarity.Name}!`, `x{rarity.UnitMult} pieces, x{rarity.ValueMult} price`, rarity.Color)

@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Ui = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ui"))
-local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
+local WorldSfx = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("WorldSfx"))
 local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
 
 local DROP_HEIGHT = 16
@@ -107,7 +107,7 @@ local function drop(oven: BasePart)
 			-- only your own plot makes the sound (the others' ovens land quietly)
 			local plot = oven:FindFirstAncestorWhichIsA("Model")
 			if plot and plot:GetAttribute("OwnerId") == player.UserId then
-				Audio.play("Impact")
+				WorldSfx.play("OvenLand", finals[1].Position)
 				kick(finals[1].Position)
 			end
 		end

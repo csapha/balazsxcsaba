@@ -12,7 +12,7 @@ local Ui = require(ReplicatedStorage.Shared.Ui)
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UI = script.Parent.Parent.UI
-local Audio = require(UI.Audio)
+local WorldSfx = require(UI.WorldSfx)
 local Kit = require(UI.Kit)
 local Theme = require(UI.Theme)
 local State = require(script.Parent.Parent.UI.State)
@@ -121,7 +121,12 @@ local function showBanner(id: string, config: any)
 		} :: Frame
 	end)
 
-	Audio.play("Stinger")
+	WorldSfx.play2D("EventBell")
+	-- GDD 11.1: then the event's own signature sound
+	local signature = "Event" .. id
+	if WorldSfx.Slots[signature] then
+		task.delay(0.4, WorldSfx.play2D, signature)
+	end
 	TweenService:Create(holder, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, BANNER_TOP),
@@ -201,7 +206,7 @@ local function onReward(message: string, color: Color3?)
 		} :: BillboardGui
 	end)
 	billboard.Parent = head
-	Audio.play("Coins")
+	WorldSfx.play2D("EventReward")
 
 	local info = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(billboard, info, { StudsOffset = billboard.StudsOffset + Vector3.new(0, 3, 0) }):Play()

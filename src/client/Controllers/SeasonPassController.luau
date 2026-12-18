@@ -9,7 +9,7 @@ local Vide = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Vi
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local UI = script.Parent.Parent.UI
-local Audio = require(UI.Audio)
+local WorldSfx = require(UI.WorldSfx)
 local SeasonPassWindow = require(UI.SeasonPassWindow)
 local State = require(UI.State)
 local Tutorial = require(UI.Tutorial)
@@ -84,7 +84,7 @@ function SeasonPassController.init()
 	end)
 
 	Remotes.SeasonTier.OnClientEvent:Connect(function()
-		Audio.play("Chime")
+		WorldSfx.play2D("SeasonTier")
 	end)
 end
 

@@ -9,7 +9,7 @@ local Formulas = require(Shared.Formulas)
 local NumberFormat = require(Shared.NumberFormat)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
-local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local Motion = require(script.Parent.Motion)
 local State = require(script.Parent.State)
@@ -113,7 +113,7 @@ function OfflineWindow.render(anim: Motion.Anim)
 				Color = "Green",
 				Text = "COLLECT!",
 				Activated = function()
-					Audio.play("Coins")
+					WorldSfx.play2D("OfflineCollect")
 					Remotes.ClaimOffline:FireServer()
 				end,
 			},

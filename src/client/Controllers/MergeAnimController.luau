@@ -22,7 +22,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 local VoxelModel = require(Shared:WaitForChild("VoxelModel"))
 local UI = script.Parent.Parent:WaitForChild("UI")
-local Audio = require(UI:WaitForChild("Audio"))
+local WorldSfx = require(UI:WaitForChild("WorldSfx"))
 local Effects = require(UI:WaitForChild("Effects"))
 local State = require(UI:WaitForChild("State"))
 
@@ -448,17 +448,18 @@ local function play(plot: Instance, merge: Merge, delay: number, event: number):
 	local cues = {
 		{ time = frameTime(Anim.Start), done = false, fn = function()
 			if own then
-				Audio.play("Whoosh")
+				WorldSfx.play2D("MergeWhoosh")
 			end
 		end },
 		{ time = frameTime(Anim.SlamStart), done = false, fn = function()
 			if own then
-				Audio.play("Swoosh", 0.8)
+				WorldSfx.play2D("MergeSlam")
 			end
 		end },
 		{ time = hitTime, done = false, fn = function()
-			if own then
-				Audio.play("Impact")
+			-- GDD 11.1: the mallet THUD, from the oven (others' merges too, when close)
+			if own or WorldSfx.near(targetPos, 60) then
+				WorldSfx.play("MergeThud", targetPos)
 			end
 			local flashPos = fxRow(Anim.Fx.Flash, hitTime)
 			local center = place(flashPos, false)
@@ -476,7 +477,7 @@ local function play(plot: Instance, merge: Merge, delay: number, event: number):
 				rainbowBurst(targetPos + up * 0.3 * g, g, if low then 10 else 28, true)
 			end
 			if own then
-				Audio.play("Ding", 0.85 + 0.03 * merge.level)
+				WorldSfx.arpeggio("MergeNote", merge.level, rainbow)
 				if merge.isNew then
 					Effects.newOven(player:WaitForChild("PlayerGui"), merge.level, Formulas.levelInfo(merge.level).Name)
 				end

@@ -11,6 +11,7 @@ local NumberFormat = require(Shared.NumberFormat)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
 local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local Motion = require(script.Parent.Motion)
 local State = require(script.Parent.State)
@@ -45,6 +46,15 @@ end
 local function bonusText(id: string, level: number): string
 	local aura = AuraConfig.List[id]
 	return `{percent(Formulas.auraBonusValue(id, level))} {Config.Pets.Bonuses[aura.Bonus]}`
+end
+
+-- Own aura image: full colour when found, a dark silhouette when not. Without one: the sparkle in the rarity colour.
+local LOCKED_SILHOUETTE = Color3.fromRGB(28, 26, 36)
+local function iconColor(icon: string?, owned: boolean, rarityColor: Color3): Color3
+	if icon then
+		return if owned then Color3.new(1, 1, 1) else LOCKED_SILHOUETTE
+	end
+	return if owned then rarityColor else C.CardLine
 end
 
 local function rarityOf(id: string)
@@ -93,6 +103,7 @@ end
 local function auraCard(order: number, id: string, view: () -> State.AurasData, selected: (string?) -> string?): Frame
 	local aura = AuraConfig.List[id]
 	local rarity = rarityOf(id)
+	local icon = AuraConfig.Icons[id]
 	local function level(): number
 		return view().owned[id] or 0
 	end
@@ -140,12 +151,13 @@ local function auraCard(order: number, id: string, view: () -> State.AurasData, 
 			Name = "Sparkle",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.3),
-			Size = UDim2.fromScale(0.36, 0.36),
+			Size = if icon then UDim2.fromScale(0.5, 0.5) else UDim2.fromScale(0.36, 0.36),
 			SizeConstraint = Enum.SizeConstraint.RelativeYY,
 			BackgroundTransparency = 1,
-			Image = Ui.Textures.Sparkle,
+			Image = icon or Ui.Textures.Sparkle,
+			ScaleType = Enum.ScaleType.Fit,
 			ImageColor3 = function()
-				return if owned() then rarity.Color else C.CardLine
+				return iconColor(icon, owned(), rarity.Color)
 			end,
 			ZIndex = 2,
 		},
@@ -218,6 +230,10 @@ local function detail(view: () -> State.AurasData, selected: () -> string?, appe
 	local function shown(): Color3
 		return if owned() then color() else C.CardLine
 	end
+	local function icon(): string?
+		local id = selected()
+		return if id then AuraConfig.Icons[id] else nil
+	end
 	return Kit.darkBox {
 		Name = "Detail",
 		Size = UDim2.new(0, LEFT_W, 1, 0),
@@ -249,10 +265,17 @@ local function detail(view: () -> State.AurasData, selected: () -> string?, appe
 				Name = "Sparkle",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.55),
-				Size = UDim2.fromOffset(84, 84),
+				Size = function()
+					return if icon() then UDim2.fromOffset(112, 112) else UDim2.fromOffset(84, 84)
+				end,
 				BackgroundTransparency = 1,
-				Image = Ui.Textures.Sparkle,
-				ImageColor3 = shown,
+				Image = function()
+					return icon() or Ui.Textures.Sparkle
+				end,
+				ScaleType = Enum.ScaleType.Fit,
+				ImageColor3 = function()
+					return iconColor(icon(), owned(), color())
+				end,
 				ZIndex = 2,
 			},
 			Kit.text {
@@ -354,7 +377,7 @@ local function detail(view: () -> State.AurasData, selected: () -> string?, appe
 					if level() >= AuraConfig.MaxLevel then
 						return "Max level!"
 					end
-					return `Roll it again: Lv {level() + 1} gives {bonusText(id, level() + 1)}`
+					return `Roll it again: Lvl {level() + 1} gives {bonusText(id, level() + 1)}`
 				end,
 				TextSize = 14,
 				TextColor3 = C.Muted,
@@ -392,7 +415,7 @@ local function detail(view: () -> State.AurasData, selected: () -> string?, appe
 				if worn() then
 					Remotes.AuraAction:FireServer("unequip")
 				else
-					Audio.play("Chime")
+					WorldSfx.play2D("AuraEquip")
 					Kit.burst(burstLayer, UDim2.new(0.5, 0, 0, 72), color(), 12, 1)
 					Remotes.AuraAction:FireServer("equip", id)
 				end

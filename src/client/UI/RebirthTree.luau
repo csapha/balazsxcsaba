@@ -30,6 +30,7 @@ local NumberFormat = require(Shared.NumberFormat)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
 local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Gamepad = require(script.Parent.Gamepad)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.State)
@@ -463,7 +464,7 @@ return function()
 	local function celebrate(node: Node)
 		local light = P.Purple.light
 		local c = center(node.spec)
-		Audio.play("Chime")
+		WorldSfx.play2D("SkillBuy")
 		local white = hexImage("Flash", Ui.Textures.HexFill, R, C.White, 10)
 		white.Parent = node.button
 		tween(white, 0.35, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0.08)
@@ -1047,7 +1048,7 @@ return function()
 		for step = 0, farthest do
 			task.delay(0.1 + step * 0.07, function()
 				if isOpen then
-					Audio.play("Hover", 0.9 + step * 0.08)
+					WorldSfx.play2D("TreeRipple", 0.9 + step * 0.08)
 				end
 			end)
 		end

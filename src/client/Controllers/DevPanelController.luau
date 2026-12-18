@@ -8,7 +8,7 @@ local RunService = game:GetService("RunService")
 local BUTTONS = {
 	{ "chef", "Sleeping chef (then press E)" },
 	{ "oven", "Buy oven (camera shake)" },
-	{ "rainbow", "Rainbow merge (Lv 10+)" },
+	{ "rainbow", "Rainbow merge (Lvl 10+)" },
 	{ "discover", "3 discoveries (queued)" },
 	{ "rebirth", "Rebirth (plot collapse)" },
 	{ "event", "Event: Breadcrumb Storm", "PanirStorm" },

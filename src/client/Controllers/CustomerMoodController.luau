@@ -11,7 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Ui = require(ReplicatedStorage.Shared.Ui)
-local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
+local WorldSfx = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("WorldSfx"))
 
 local CustomerMoodController = {}
 
@@ -197,8 +197,9 @@ local function cheer(entry: Entry, head: BasePart)
 	hearts:Emit(18)
 	Ui.sparkles(head, HEART_COLOR, 0):Emit(8)
 
+	-- the money ding when your own guest pays (no gibberish voice: it was annoying)
 	if entry.owned then
-		Audio.play("Ding", 1 + math.random() * 0.2)
+		WorldSfx.play2D("SaleDing")
 	end
 	-- the bubble floats up and goes
 	TweenService:Create(gui, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {

@@ -1,29 +1,20 @@
--- UI sounds (taken from the Snowboard game's Audio module; no music here yet, GDD 11).
+-- Shared UI sounds (taken from the Snowboard game's Audio module; no music here yet, GDD 11).
 local SoundService = game:GetService("SoundService")
 
 local Audio = {}
 
 type Entry = { id: number | string, volume: number, pitch: number?, speed: number? }
 
+-- Only the shared UI feedback lives here (every button clicks the same, every window opens the same).
+-- Every moment of the game (merge, reveals, mini games, rewards...) has its OWN sound in WorldSfx.Slots,
+-- none of them is heard anywhere else.
 local SOUNDS: { [string]: Entry } = {
 	Click = { id = 15675059323, volume = 0.5, pitch = 0.04 },
 	Hover = { id = 15675032796, volume = 0.18, pitch = 0.06 },
 	Open = { id = 15675037413, volume = 0.4 },
 	Close = { id = 15675028888, volume = 0.3 },
 	Error = { id = 15675075163, volume = 0.4 },
-	Coins = { id = 1210852193, volume = 0.4 },
-	Tick = { id = 15675032796, volume = 0.55, pitch = 0.03 },
-	Whoosh = { id = 15674975792, volume = 0.5, pitch = 0.05 },
-	Ding = { id = 9126073001, volume = 0.45 },
-	Stinger = { id = 15675043410, volume = 0.6 },
-	Chime = { id = 9116395089, volume = 0.65 },
-	Golden = { id = 9039712090, volume = 0.6 },
-	Victory = { id = 94590027038118, volume = 0.6 },
-	New = { id = 1844278029, volume = 0.45 },
-	-- a new oven level discovered (merge banner): its own brass fanfare, "New" is the Catch it! / tutorial sound
-	Discover = { id = 1842130722, volume = 0.5 }, -- APM "Strike Up the Band (sting)"
-	Impact = { id = 9125484526, volume = 0.8 },
-	Swoosh = { id = 9116416708, volume = 0.55, pitch = 0.05 },
+	Coins = { id = 1210852193, volume = 0.4 }, -- money flies into the counter (the original money sound)
 }
 
 local folder = Instance.new("Folder")
@@ -52,6 +43,17 @@ local MIN_GAP = 0.04
 -- Effect volume from the settings (0..1, UI/SettingsWindow).
 function Audio.setVolume(volume: number)
 	group.Volume = math.clamp(volume, 0, 1)
+end
+
+-- the ids in use (WorldSfx checks that none of its sounds repeats one)
+function Audio.ids(): { [number]: string }
+	local ids = {}
+	for name, entry in SOUNDS do
+		if type(entry.id) == "number" then
+			ids[entry.id] = name
+		end
+	end
+	return ids
 end
 
 function Audio.play(name: string, speed: number?)

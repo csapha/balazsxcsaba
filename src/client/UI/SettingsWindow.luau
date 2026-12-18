@@ -240,7 +240,7 @@ local SECTIONS = {
 				"Sound Effects",
 				"Buttons, coins, events",
 				function()
-					return slider("sfx", Theme.Palettes.Blue, "Coins")
+					return slider("sfx", Theme.Palettes.Blue, "Click")
 				end,
 				slider = true,
 			},

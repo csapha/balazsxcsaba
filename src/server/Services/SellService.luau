@@ -318,7 +318,7 @@ local function showCounterPop(state: PlotService.PlotState)
 			{ name = "Bonus", color = Palette.Money, height = 0.45 },
 		},
 	})
-	labels.Title.Text = `COUNTER Lv {pop.level}!`
+	labels.Title.Text = `COUNTER LVL {pop.level}!`
 	labels.Bonus.Text = `+{NumberFormat.money(pop.bonus)}`
 	local gui = labels.Title.Parent :: BillboardGui
 	gui.Name = "LevelPop"
@@ -394,7 +394,7 @@ local function render(state: PlotService.PlotState, raw: any)
 	-- pult szint + XP
 	local counter = raw.counter
 	local needed = Formulas.counterXpNeeded(counter.level)
-	labels.Counter.Xp.Text = `Lv {counter.level}, XP {NumberFormat.short(counter.xp)}/{NumberFormat.short(needed)}`
+	labels.Counter.Xp.Text = `Lvl {counter.level}, XP {NumberFormat.short(counter.xp)}/{NumberFormat.short(needed)}`
 	state.plot.counterXpFill.Size = UDim2.fromScale(math.clamp(counter.xp / needed, 0, 1), 1)
 	PlotBuilder.setCounterStage(state.plot, Formulas.counterStage(counter.level))
 	showCounterPop(state)

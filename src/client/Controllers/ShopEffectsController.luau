@@ -15,7 +15,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Ui = require(ReplicatedStorage.Shared.Ui)
 local Chat = require(script.Parent.Parent.Util.Chat)
-local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
+local WorldSfx = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("WorldSfx"))
 local ShopWindow = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ShopWindow"))
 local State = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("State"))
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
@@ -239,7 +239,7 @@ function ShopEffectsController.init()
 	Remotes.FunEffect.OnClientEvent:Connect(function(kind: string, name: string)
 		if kind == "Tenderize" then
 			shake(tenderize.Duration)
-			Audio.play("Impact") -- the mallet hit
+			WorldSfx.play2D("Tenderize") -- the mallet hit
 			Chat.announce(`{name} tenderized the server!`, Config.Palette.Gold)
 		elseif kind == "SchnitzelRain" then
 			Chat.announce(`{name} made it rain schnitzels on the street! Grab them!`, Config.Palette.Gold)

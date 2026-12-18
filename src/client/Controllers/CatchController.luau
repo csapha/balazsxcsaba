@@ -9,7 +9,7 @@ local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Ui = require(ReplicatedStorage.Shared.Ui)
-local Audio = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Audio"))
+local WorldSfx = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("WorldSfx"))
 
 local CatchController = {}
 
@@ -63,12 +63,12 @@ local function onLoose(part: BasePart)
 		return
 	end
 	marker(part, rarityColor(rarity))
-	Audio.play("New")
+	WorldSfx.play2D("CatchSpawn")
 end
 
 local function onCaught(rarity: number, position: Vector3)
 	local color = rarityColor(rarity)
-	Audio.play("Golden")
+	WorldSfx.play2D("CatchCaught")
 
 	local burst = Instance.new("Part")
 	burst.Anchored = true

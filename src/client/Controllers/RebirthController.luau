@@ -14,7 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 local UI = script.Parent.Parent:WaitForChild("UI")
-local Audio = require(UI:WaitForChild("Audio"))
+local WorldSfx = require(UI:WaitForChild("WorldSfx"))
 local State = require(UI:WaitForChild("State"))
 
 local COLLAPSE_START = 0.3 -- (the white flash fades first)
@@ -279,7 +279,7 @@ local function play(plot: Instance)
 		local downAt = COLLAPSE_START + COLLAPSE_SPREAD + COLLAPSE_TIME
 		if not shook and t >= downAt then
 			shook = true
-			Audio.play("Impact", 0.8)
+			WorldSfx.play2D("RebirthCollapse")
 		end
 		if humanoid then
 			local s = (t - downAt) / SHAKE_TIME

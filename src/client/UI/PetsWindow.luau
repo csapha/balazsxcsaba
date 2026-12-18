@@ -12,6 +12,7 @@ local PetModel = require(Shared.PetModel)
 local Remotes = require(Shared.Remotes)
 local Ui = require(Shared.Ui)
 local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local Motion = require(script.Parent.Motion)
 local State = require(script.Parent.State)
@@ -418,7 +419,7 @@ local function detail(selectedPet: () -> State.Pet?, selected: (number?) -> numb
 						return
 					end
 					if not equipped then
-						Audio.play("Chime")
+						WorldSfx.play2D("PetEquip")
 						Kit.burst(burstLayer, UDim2.new(0.5, 0, 0, 82), color(), 12, 1)
 					end
 					Remotes.PetAction:FireServer(if equipped then "unequip" else "equip", pet.uid)
@@ -446,7 +447,7 @@ local function detail(selectedPet: () -> State.Pet?, selected: (number?) -> numb
 				Activated = function()
 					local pet = selectedPet()
 					if pet and not pet.golden and sameCount(pet) >= PetConfig.GoldenCount then
-						Audio.play("Golden")
+						WorldSfx.play2D("PetGolden")
 						Remotes.PetAction:FireServer("golden", pet.id)
 						selected(nil)
 					else

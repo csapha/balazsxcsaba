@@ -255,7 +255,7 @@ function Multipliers.render(clock: () -> number): Frame
 		local counter = Formulas.counterPriceMultiplier(level)
 		total *= counter
 		if counter > 1 then
-			table.insert(lines, { label = `Counter Lv {level}`, value = percent(counter - 1) })
+			table.insert(lines, { label = `Counter Lvl {level}`, value = percent(counter - 1) })
 		end
 
 		local pets, aura, auraName = petAndAura()

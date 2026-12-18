@@ -115,7 +115,7 @@ local function categories(): { Category }
 		table.insert(ovens, {
 			color = info.Color,
 			title = info.Name,
-			subtitle = `Lv {level}`,
+			subtitle = `Lvl {level}`,
 			preview = if model then { voxel = model } else nil,
 		})
 	end

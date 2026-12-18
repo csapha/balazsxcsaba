@@ -182,11 +182,11 @@ end
 -- "Lv 15 ★★☆☆☆": a Lv15 sütőn a csillagok is (az üres csillagok jelzik, hogy lehet még venni).
 local function levelText(level: number, stars: number, maxStars: number?): string
 	if level < Formulas.maxLevel() then
-		return `Lv {level}`
+		return `Lvl {level}`
 	end
 	local max = maxStars or Config.Ovens.Stars.Max
 	stars = math.clamp(stars, 0, max)
-	return `Lv {level} {string.rep("★", stars)}{string.rep("☆", max - stars)}`
+	return `Lvl {level} {string.rep("★", stars)}{string.rep("☆", max - stars)}`
 end
 
 -- A sütő egy tartó Part (ütköző, feliratok, attribútumok), rajta a szint voxel modellje (Config.VoxelModels,
@@ -330,7 +330,7 @@ local function showMergePops(state: PlotService.PlotState)
 		state.mergePops = nil
 		for slot, level in pops do
 			local animated = anims ~= nil and anims[slot] ~= nil
-			popText(state, slot, `Lv {level}: {Formulas.levelInfo(level).Name}!`, if animated then MERGE_ANIM_POP_TIME else nil)
+			popText(state, slot, `Lvl {level}: {Formulas.levelInfo(level).Name}!`, if animated then MERGE_ANIM_POP_TIME else nil)
 		end
 	end
 	if anims and next(anims) then
@@ -396,7 +396,7 @@ local function render(state: PlotService.PlotState, raw: any)
 			local maxStars = Formulas.maxStars(raw)
 			local starSlot, stars = Formulas.starTarget(raw.ovens, raw.ovenStars, raw.slots, maxStars)
 			if intoSlot then
-				title, price = `Upgrade Lv {lowest} → {lowest + 1}`, intoPrice
+				title, price = `Upgrade Lvl {lowest} → {lowest + 1}`, intoPrice
 			elseif starSlot then
 				title, price = `Buy Star ★ ({stars + 1}/{maxStars})`, Formulas.starPrice(raw, stars)
 				-- a csillag a sütők értékét növeli; ha az eladó nem győzi, előbb azt érdemes fejleszteni

@@ -1,5 +1,5 @@
 -- Full-screen reveal effects in the UI Kit style (GDD 10):
---   rebirth (white flash + big "x3 MONEY!"), egg reveal (shaking egg → burst → pet card), aura roll (spinning names).
+--   rebirth (white flash + big "x3 MONEY!"), egg reveal (shaking egg → burst → pet card), aura roll (a reel that stops on the result).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -10,7 +10,7 @@ local Config = require(Shared.Config)
 local PetModel = require(Shared.PetModel)
 local Ui = require(Shared.Ui)
 local VoxelModel = require(Shared.VoxelModel)
-local Audio = require(script.Parent.Audio)
+local WorldSfx = require(script.Parent.WorldSfx)
 local Kit = require(script.Parent.Kit)
 local PetsWindow = require(script.Parent.PetsWindow)
 local Theme = require(script.Parent.Theme)
@@ -113,7 +113,12 @@ end
 -- Rebirth: white flash + "REBIRTH #n!" + "xN MONEY!".
 function Effects.rebirth(playerGui: Instance, rebirths: number, multiplier: number)
 	local gui, stage, destroy = overlay(playerGui, "RebirthEffect")
-	Audio.play("Victory")
+	-- GDD 11.1: a big whoosh, then the bass drop and the choir "aaah" together
+	WorldSfx.play2D("RebirthWhoosh")
+	task.delay(0.12, function()
+		WorldSfx.play2D("RebirthDrop")
+		WorldSfx.play2D("RebirthChoir")
+	end)
 	local flash = Instance.new("Frame")
 	flash.Size = UDim2.fromScale(1, 1)
 	flash.BackgroundColor3 = C.White
@@ -151,7 +156,6 @@ function Effects.rebirth(playerGui: Instance, rebirths: number, multiplier: numb
 	popIn(title, 0.3, 1, 0.5)
 	task.delay(0.15, function()
 		popIn(subtitle, 0.3, 1, 0.5)
-		Audio.play("Coins")
 		Kit.burst(stage, UDim2.fromScale(0.5, 0.5), C.Lemon, 16, 2.2)
 	end)
 	task.delay(2.4, function()
@@ -164,7 +168,7 @@ end
 function Effects.purchase(playerGui: Instance, icon: string, title: string, message: string, color: string?)
 	local gui, stage, destroy = overlay(playerGui, "PurchaseEffect", 0.55)
 	local palette = Theme.Palettes[color or "Yellow"] or Theme.Palettes.Yellow
-	Audio.play("Victory")
+	WorldSfx.play2D("Purchase")
 	sunburst(stage, palette.top, 560)
 
 	local image = Instance.new("ImageLabel")
@@ -212,7 +216,6 @@ function Effects.purchase(playerGui: Instance, icon: string, title: string, mess
 	popIn(heading, 0.3, 1, 0.5)
 	task.delay(0.15, function()
 		popIn(line, 0.3, 1, 0.45)
-		Audio.play("Coins")
 		Kit.burst(stage, UDim2.fromScale(0.5, 0.4), palette.light, 16, 2)
 	end)
 	task.delay(2.1, function()
@@ -229,7 +232,7 @@ local newOvenShowing = false
 
 local function showNewOven(playerGui: Instance, level: number, name: string, finished: () -> ())
 	local gui, stage, destroy = overlay(playerGui, "NewOvenEffect")
-	Audio.play("Discover")
+	WorldSfx.play2D("OvenDiscover")
 	local rays = sunburst(stage, C.Lemon, 420)
 	rays.Position = UDim2.fromScale(0.5, 0.2)
 	rays.ImageTransparency = 0.6
@@ -249,7 +252,7 @@ local function showNewOven(playerGui: Instance, level: number, name: string, fin
 			Parent = stage,
 		}
 		line = Kit.text {
-			Text = `Lv {level} · {name}`,
+			Text = `Lvl {level} · {name}`,
 			TextSize = 36,
 			StrokeThickness = 4,
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -481,7 +484,7 @@ function Effects.eggRevealNow(playerGui: Instance, eggIndex: number, petId: stri
 		for i, pulse in pulses do
 			local seconds, strength = pulse[1], pulse[2]
 			local last = i == #pulses
-			Audio.play("Tick")
+			WorldSfx.play2D("EggCrack", 0.9 + 0.08 * i)
 			TweenService:Create(light, TweenInfo.new(seconds), { ImageTransparency = 1 - 0.75 * strength }):Play()
 			local start = os.clock()
 			while os.clock() - start < seconds do
@@ -503,7 +506,10 @@ function Effects.eggRevealNow(playerGui: Instance, eggIndex: number, petId: stri
 		end
 
 		-- it opens: a flash, the top half pops off spinning and falls away, the bottom half sinks
-		Audio.play(if rarity.Announce then "Golden" else "Chime")
+		WorldSfx.play2D("EggPop")
+		if rarity.Announce then
+			WorldSfx.play2D("EggRare")
+		end
 		flash.ImageTransparency = 0.1
 		TweenService:Create(flash, TweenInfo.new(0.6), { ImageTransparency = 1 }):Play()
 		TweenService:Create(light, TweenInfo.new(0.6), { ImageTransparency = 1 }):Play()
@@ -590,7 +596,83 @@ function Effects.eggRevealNow(playerGui: Instance, eggIndex: number, petId: stri
 	end)
 end
 
--- Aura roll: names flicker faster → slower, then the result pops in its rarity colour with "NEW!" / "Lv n!".
+-- Aura roll: a reel of aura tiles races past a pointer, slows down and stops on the result (a rarer result spins
+-- longer, darkens the screen and shakes); then the result pops in big in its rarity colour with "NEW!" / "Lv n!".
+-- Tap anywhere to skip the spin (and again to close the reveal early).
+local REEL_W, REEL_H = 860, 176
+local TILE, GAP = 128, 14
+local STEP = TILE + GAP
+local REEL_TILES = 44
+local REEL_WINNER = 38
+local LOCKED_TINT = Color3.fromRGB(28, 26, 36)
+
+local function pickAura(): string
+	local total = 0
+	for _, id in Config.Auras.Order do
+		total += Config.Auras.List[id].Chance
+	end
+	local roll = math.random() * total
+	for _, id in Config.Auras.Order do
+		roll -= Config.Auras.List[id].Chance
+		if roll <= 0 then
+			return id
+		end
+	end
+	return Config.Auras.Order[1]
+end
+
+-- one of the three rarest auras: the "almost!" tile right after the result
+local function teaseAura(): string
+	local order = Config.Auras.Order
+	return order[#order - math.random(0, 2)]
+end
+
+local function auraImage(label: ImageLabel, id: string, color: Color3)
+	local icon = Config.Auras.Icons[id]
+	label.Image = icon or Ui.Textures.Sparkle
+	label.ImageColor3 = if icon then C.White else color
+	label.ScaleType = Enum.ScaleType.Fit
+	label.BackgroundTransparency = 1
+end
+
+local function reelTile(id: string, index: number): Frame
+	local aura = Config.Auras.List[id]
+	local color = Config.Auras.Rarities[aura.Rarity].Color
+	local tile = Instance.new("Frame")
+	tile.Name = `Tile{index}`
+	tile.Position = UDim2.fromOffset((index - 1) * STEP, (REEL_H - TILE) / 2)
+	tile.Size = UDim2.fromOffset(TILE, TILE)
+	tile.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.62)
+	tile.BorderSizePixel = 0
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 14)
+	corner.Parent = tile
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color
+	stroke.Thickness = 3
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = tile
+	local glow = Instance.new("ImageLabel")
+	glow.Name = "Glow"
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Position = UDim2.fromScale(0.5, 0.42)
+	glow.Size = UDim2.fromScale(1.1, 1.1)
+	glow.BackgroundTransparency = 1
+	glow.Image = Ui.Textures.Soft
+	glow.ImageColor3 = color
+	glow.ImageTransparency = 0.55
+	glow.Parent = tile
+	local image = Instance.new("ImageLabel")
+	image.Name = "Icon"
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Position = UDim2.fromScale(0.5, 0.42)
+	image.Size = UDim2.fromScale(0.62, 0.62)
+	image.ZIndex = 2
+	auraImage(image, id, color)
+	image.Parent = tile
+	return tile
+end
+
 function Effects.auraRoll(playerGui: Instance, id: string, level: number, isNew: boolean, onDone: (() -> ())?)
 	local aura = Config.Auras.List[id]
 	if not aura then
@@ -600,49 +682,267 @@ function Effects.auraRoll(playerGui: Instance, id: string, level: number, isNew:
 		return
 	end
 	local rarity = Config.Auras.Rarities[aura.Rarity]
-	local gui, stage, destroy = overlay(playerGui, "AuraRoll")
-	local label, sub
+	local rare = rarity.Order >= 4 -- Epic and up: longer, darker, shakier
+	local gui, stage, destroy = overlay(playerGui, "AuraRoll", 0.45)
+	local dim = gui:FindFirstChild("Dim") :: Frame
+
+	local skipped = false
+	local skip = Instance.new("TextButton")
+	skip.Name = "Skip"
+	skip.Size = UDim2.fromScale(1, 1)
+	skip.BackgroundTransparency = 1
+	skip.Text = ""
+	skip.ZIndex = 50
+	skip.Parent = gui
+	skip.Activated:Connect(function()
+		skipped = true
+	end)
+
+	-- the reel
+	local reel = Instance.new("Frame")
+	reel.Name = "Reel"
+	reel.AnchorPoint = Vector2.new(0.5, 0.5)
+	reel.Position = UDim2.fromScale(0.5, 0.46)
+	reel.Size = UDim2.fromOffset(REEL_W, REEL_H)
+	reel.BackgroundColor3 = C.Card
+	reel.BackgroundTransparency = 0.15
+	reel.ClipsDescendants = true
+	reel.ZIndex = 2
+	reel.Parent = stage
+	local reelCorner = Instance.new("UICorner")
+	reelCorner.CornerRadius = UDim.new(0, 18)
+	reelCorner.Parent = reel
+	local reelStroke = Instance.new("UIStroke")
+	reelStroke.Color = C.CardLine
+	reelStroke.Thickness = 4
+	reelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	reelStroke.Parent = reel
+	local strip = Instance.new("Frame")
+	strip.Name = "Strip"
+	strip.BackgroundTransparency = 1
+	strip.Size = UDim2.fromOffset(REEL_TILES * STEP, REEL_H)
+	strip.ZIndex = 3
+	strip.Parent = reel
+	local tiles: { Frame } = {}
+	for i = 1, REEL_TILES do
+		local tileId = if i == REEL_WINNER
+			then id
+			elseif i == REEL_WINNER + 1 and math.random() < 0.6 then teaseAura()
+			else pickAura()
+		local tile = reelTile(tileId, i)
+		tile.ZIndex = 3
+		tile.Parent = strip
+		tiles[i] = tile
+	end
+
+	-- the pointer: a line with a diamond at the top and the bottom
+	local pointer = Instance.new("Frame")
+	pointer.Name = "Pointer"
+	pointer.AnchorPoint = Vector2.new(0.5, 0.5)
+	pointer.Position = UDim2.fromScale(0.5, 0.46)
+	pointer.Size = UDim2.fromOffset(6, REEL_H + 26)
+	pointer.BackgroundColor3 = C.Lemon
+	pointer.BackgroundTransparency = 0.2
+	pointer.BorderSizePixel = 0
+	pointer.ZIndex = 8
+	pointer.Parent = stage
+	local pointerScale = Instance.new("UIScale")
+	pointerScale.Parent = pointer
+	for _, y in { 0, 1 } do
+		local diamond = Instance.new("Frame")
+		diamond.AnchorPoint = Vector2.new(0.5, 0.5)
+		diamond.Position = UDim2.fromScale(0.5, y)
+		diamond.Size = UDim2.fromOffset(24, 24)
+		diamond.Rotation = 45
+		diamond.BackgroundColor3 = C.Lemon
+		diamond.BorderSizePixel = 0
+		diamond.ZIndex = 9
+		diamond.Parent = pointer
+		local outline = Instance.new("UIStroke")
+		outline.Color = Color3.new(0, 0, 0)
+		outline.Thickness = 3
+		outline.Parent = diamond
+	end
+
+	local hint
 	build(gui, function()
-		label = Kit.text {
-			Text = "",
-			TextSize = 64,
-			StrokeThickness = 5,
+		hint = Kit.text {
+			Text = "Tap to skip",
+			TextSize = 20,
+			TextColor3 = C.Muted,
 			Gradient = false,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.44),
-			Size = UDim2.fromOffset(800, 76),
-			ZIndex = 3,
-			Parent = stage,
-		}
-		sub = Kit.text {
-			Text = "",
-			TextSize = 32,
-			Gradient = false,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.55),
-			Size = UDim2.fromOffset(600, 40),
+			Position = UDim2.fromScale(0.5, 0.68),
+			Size = UDim2.fromOffset(300, 26),
 			ZIndex = 3,
 			Parent = stage,
 		}
 	end)
+
 	task.spawn(function()
-		for i = 1, 14 do
-			local other = Config.Auras.List[Config.Auras.Order[math.random(1, #Config.Auras.Order)]]
-			label.Text = other.Name
-			label.TextColor3 = Config.Auras.Rarities[other.Rarity].Color
-			Audio.play("Tick")
-			task.wait(0.04 + i * 0.012)
+		local center = REEL_W / 2
+		local startX = center - (2 * STEP + TILE / 2)
+		local jitter = (math.random() - 0.5) * TILE * 0.7
+		local endX = center - ((REEL_WINNER - 1) * STEP + TILE / 2) + jitter
+		local duration = if rare then 5.6 else 4.2
+		local power = if rare then 5 else 4 -- a higher power: a longer, more teasing slow end
+		local elapsed = 0
+		local lastTile = 0
+		local tensed = false
+		local drum: Sound? = nil
+		WorldSfx.play2D("ReelStart")
+		while true do
+			local dt = RunService.Heartbeat:Wait()
+			elapsed += dt
+			local t = if skipped then 1 else math.min(1, elapsed / duration)
+			local x = startX + (endX - startX) * (1 - (1 - t) ^ power)
+			local shake = 0
+			if rare and t > 0.62 and t < 1 then
+				shake = (math.random() - 0.5) * 4 * (t - 0.62) / 0.38
+				if not tensed then
+					tensed = true
+					drum = WorldSfx.play2D("Drumroll")
+					TweenService:Create(dim, TweenInfo.new(0.8), { BackgroundTransparency = 0.15 }):Play()
+					TweenService:Create(reelStroke, TweenInfo.new(0.8), { Color = rarity.Color }):Play()
+				end
+			end
+			strip.Position = UDim2.fromOffset(math.round(x + shake), 0)
+			local under = math.floor((center - x) / STEP) + 1
+			if under ~= lastTile then
+				lastTile = under
+				if not skipped then
+					WorldSfx.play2D("ReelTick")
+				end
+				pointerScale.Scale = 1.15
+				TweenService:Create(pointerScale, TweenInfo.new(0.12), { Scale = 1 }):Play()
+			end
+			if t >= 1 then
+				break
+			end
 		end
-		label.Text = aura.Name
-		label.TextColor3 = rarity.Color
-		sub.Text = if isNew then `NEW! ({rarity.Name})` else `Lv {level}! ({rarity.Name})`
-		sub.TextColor3 = if isNew then C.Lemon else C.Good
-		Audio.play(if rarity.Announce then "Golden" else "Ding")
-		sunburst(stage, rarity.Color, 480)
-		Kit.burst(stage, UDim2.fromScale(0.5, 0.46), rarity.Color, 16, 2)
-		popIn(label, 0.6, 1.1, 0.4)
-		popIn(sub, 0.4, 1, 0.4)
-		task.wait(1.8)
+		skipped = false
+		hint.Visible = false
+		if drum then
+			drum:Stop()
+		end
+
+		-- the stop: the winner tile grows, the rest dims
+		local winner = tiles[REEL_WINNER]
+		WorldSfx.play2D("ReelStop")
+		if rare then
+			WorldSfx.play2D("Cymbal")
+		end
+		for i, tile in tiles do
+			if i ~= REEL_WINNER then
+				TweenService:Create(tile, TweenInfo.new(0.25), { BackgroundTransparency = 0.7 }):Play()
+			end
+		end
+		popIn(winner, 1, 1.12, 0.3)
+		Kit.burst(reel, UDim2.fromOffset(winner.AbsolutePosition.X - reel.AbsolutePosition.X + TILE / 2, REEL_H / 2), rarity.Color, 10, 1)
+		task.wait(if rare then 0.7 else 0.4)
+
+		-- the reveal
+		TweenService:Create(reel, TweenInfo.new(0.2), { Size = UDim2.fromOffset(REEL_W, 0), BackgroundTransparency = 1 }):Play()
+		TweenService:Create(reelStroke, TweenInfo.new(0.2), { Transparency = 1 }):Play()
+		pointer.Visible = false
+		task.wait(0.15)
+		reel.Visible = false
+
+		local flash = Instance.new("Frame")
+		flash.Size = UDim2.fromScale(1, 1)
+		flash.BackgroundColor3 = rarity.Color:Lerp(C.White, 0.6)
+		flash.BackgroundTransparency = if rare then 0.15 else 0.5
+		flash.BorderSizePixel = 0
+		flash.ZIndex = 20
+		flash.Parent = gui
+		TweenService:Create(flash, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+		TweenService:Create(dim, TweenInfo.new(0.4), { BackgroundTransparency = 0.35 }):Play()
+
+		local rays = sunburst(stage, rarity.Color, 560)
+		rays.Position = UDim2.fromScale(0.5, 0.4)
+		if rarity.Announce then
+			local back = sunburst(stage, C.Lemon, 720)
+			back.Position = UDim2.fromScale(0.5, 0.4)
+			back.ImageTransparency = 0.7
+			back.ZIndex = 0
+			TweenService:Create(back, TweenInfo.new(20, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {
+				Rotation = -360,
+			}):Play()
+		end
+		local glow = Instance.new("ImageLabel")
+		glow.AnchorPoint = Vector2.new(0.5, 0.5)
+		glow.Position = UDim2.fromScale(0.5, 0.4)
+		glow.Size = UDim2.fromOffset(340, 340)
+		glow.BackgroundTransparency = 1
+		glow.Image = Ui.Textures.Soft
+		glow.ImageColor3 = rarity.Color
+		glow.ImageTransparency = 0.35
+		glow.ZIndex = 2
+		glow.Parent = stage
+		local big = Instance.new("ImageLabel")
+		big.Name = "Aura"
+		big.AnchorPoint = Vector2.new(0.5, 0.5)
+		big.Position = UDim2.fromScale(0.5, 0.4)
+		big.Size = UDim2.fromOffset(210, 210)
+		big.ZIndex = 3
+		auraImage(big, id, rarity.Color)
+		big.Parent = stage
+		popIn(big, 0.2, 1, 0.5)
+		-- the big image floats gently while the reveal is up
+		TweenService:Create(big, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+			Position = UDim2.fromScale(0.5, 0.385),
+		}):Play()
+
+		build(gui, function()
+			local name = Kit.text {
+				Text = aura.Name,
+				TextSize = 58,
+				StrokeThickness = 5,
+				TextColor3 = rarity.Color,
+				Gradient = false,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.63),
+				Size = UDim2.fromOffset(800, 68),
+				ZIndex = 4,
+				Parent = stage,
+			}
+			local sub = Kit.text {
+				Text = if isNew then `NEW! {string.upper(rarity.Name)}` else `Lvl {level}! {string.upper(rarity.Name)}`,
+				TextSize = 30,
+				TextColor3 = if isNew then C.Lemon else C.Good,
+				Gradient = false,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.715),
+				Size = UDim2.fromOffset(600, 38),
+				ZIndex = 4,
+				Parent = stage,
+			}
+			popIn(name, 0.5, 1, 0.45)
+			popIn(sub, 0.4, 1, 0.5)
+		end)
+		WorldSfx.play2D(if rarity.Announce then "AuraRare" elseif isNew then "AuraNew" else "AuraLevel")
+		Kit.burst(stage, UDim2.fromScale(0.5, 0.4), rarity.Color, if rare then 24 else 16, if rare then 2.6 else 2)
+		if rarity.Announce then
+			-- a second wave and a short shake for Legendary / Mythic
+			task.delay(0.35, function()
+				Kit.burst(stage, UDim2.fromScale(0.5, 0.4), C.Lemon, 20, 3.2)
+			end)
+			task.spawn(function()
+				for _ = 1, 10 do
+					stage.Position = UDim2.new(0.5, math.random(-6, 6), 0.5, math.random(-6, 6))
+					task.wait(0.03)
+				end
+				stage.Position = UDim2.fromScale(0.5, 0.5)
+			end)
+		end
+
+		-- hold (a tap closes it after a short minimum)
+		local hold = if rarity.Announce then 3 else 2.2
+		local shown = 0
+		while shown < hold and not (skipped and shown > 0.6) do
+			shown += task.wait()
+		end
+		skip.Visible = false
 		fadeOut(gui, 0.35)
 		if onDone then
 			onDone() -- the Auras window comes back while the reveal fades
